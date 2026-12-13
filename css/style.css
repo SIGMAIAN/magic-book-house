@@ -86,6 +86,8 @@ code { background: #fff; padding: 1px 5px; border-radius: 5px; font-size: 13px; 
 .map-foot img { width: 22px; height: 22px; vertical-align: middle; margin-right: 4px; }
 .flash { position: absolute; left: 50%; top: 70px; transform: translateX(-50%); background: var(--choco); color: #fff; padding: 10px 20px; border-radius: 999px; font-weight: 700; z-index: 30; opacity: 0; pointer-events: none; max-width: 80%; text-align: center; }
 .flash.show { animation: flash 2.6s ease; }
+.flash.cloud-err { z-index: 90; background: #c0392b; top: 14px; }
+.flash.cloud-err.show { animation: flash 5s ease; }
 @keyframes flash { 0% { opacity: 0; transform: translate(-50%, -10px); } 10%, 80% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; } }
 
 /* 準備 */
@@ -140,6 +142,9 @@ code { background: #fff; padding: 1px 5px; border-radius: 5px; font-size: 13px; 
 .ask-prompt { font-size: 24px; font-weight: 700; line-height: 1.35; }
 .ask-visual { margin-top: 6px; display: flex; justify-content: center; }
 .qv { width: 100%; height: auto; max-height: 190px; }
+.ask-visual.big-grid { margin-top: 2px; }
+.ask-visual.big-grid .qv { max-width: 100% !important; max-height: 240px; }
+.ask-prompt .cmp-expr { display: block; white-space: nowrap; font-size: 40px; letter-spacing: 2px; margin-top: 6px; text-align: center; color: var(--deep); }
 .vert { font-size: 34px; font-weight: 700; font-family: inherit; display: inline-flex; flex-direction: column; align-items: flex-end; background: #fbf8ff; border-radius: 12px; padding: 6px 18px; }
 .vert .r { display: flex; } .vert span { display: inline-block; width: 26px; text-align: center; } .vert .op { width: 30px; color: var(--deep); }
 .vert .line { width: 100%; border-top: 4px solid var(--choco); margin: 2px 0; } .vert .r:last-child span { height: 34px; }

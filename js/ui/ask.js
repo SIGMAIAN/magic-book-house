@@ -86,8 +86,12 @@
       el.querySelector('.ask-title').textContent = opts.title || '回答問題';
       el.querySelector('.ask-tier').textContent = q.isReview ? '錯題複習' : DK.TIER_NAME[q.tier] || '';
       el.querySelector('.ask-tier').className = 'ask-tier t' + (q.isReview ? 'r' : q.tier);
-      el.querySelector('.ask-prompt').textContent = q.prompt;
+      // 大小於題：「130 □ 91」這段算式單獨放一行、字放大，不會被拆成兩行
+      const cmp = /^(.*?：)\s*(\d+\s*□\s*\d+)$/.exec(q.prompt || '');
+      if (cmp) el.querySelector('.ask-prompt').innerHTML = `${DK.esc(cmp[1])}<span class="cmp-expr">${DK.esc(cmp[2])}</span>`;
+      else el.querySelector('.ask-prompt').textContent = q.prompt;
       el.querySelector('.ask-visual').innerHTML = q.visual || '';
+      el.querySelector('.ask-visual').classList.toggle('big-grid', q.topic === 'area'); // 數格子的方格圖放大
       el.querySelector('.ask-visual').classList.toggle('hidden', !q.visual);
       el.querySelector('.ask-feedback').className = 'ask-feedback hidden';
       el.querySelector('.ask-card').classList.remove('glow');

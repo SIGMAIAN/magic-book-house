@@ -51,6 +51,22 @@
     },
   };
 
+  // Firestore 不接受 undefined 欄位：存雲端前先轉成純資料（undefined 欄位會被拿掉，和存在本機時一樣）
+  const clean = (o) => JSON.parse(JSON.stringify(o));
+
+  // 雲端存檔失敗時，在畫面上提醒（10 秒內只提醒一次）
+  let lastWarn = 0;
+  const warnCloudFail = (e) => {
+    console.warn('雲端存檔失敗，下次再試', e);
+    if (DK.now() - lastWarn < 10000 || typeof document === 'undefined') return;
+    lastWarn = DK.now();
+    const stage = document.getElementById('stage'); if (!stage) return;
+    let t = document.getElementById('cloudErr');
+    if (!t) { t = document.createElement('div'); t.id = 'cloudErr'; t.className = 'flash cloud-err'; t.setAttribute('role', 'alert'); stage.appendChild(t); }
+    t.textContent = '雲端存檔失敗：進度先存在這台裝置，稍後會再試';
+    t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
+  };
+
   // Firebase：只在 firebase-config.js 填好時才載入 SDK
   const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
   const FirebaseAdapter = {
@@ -92,7 +108,7 @@
       const batch = fsM.writeBatch(db);
       batch.set(fsM.doc(db, 'parents', uid), { activeChildId: data.activeChildId || null, updatedAt: DK.now(), schema: SCHEMA }, { merge: true });
       (changedChildIds || Object.keys(data.children)).forEach((id) => {
-        if (data.children[id]) batch.set(fsM.doc(db, 'parents', uid, 'children', id), data.children[id]);
+        if (data.children[id]) batch.set(fsM.doc(db, 'parents', uid, 'children', id), clean(data.children[id]));
       });
       await batch.commit();
     },
@@ -124,7 +140,8 @@
             if (!cloudData.activeChildId) cloudData.activeChildId = local.activeChildId;
             this.data = cloudData;
             LocalAdapter.save(this.data);
-            await FirebaseAdapter.save(this.data);
+            try { await FirebaseAdapter.save(this.data); }
+            catch (e) { Object.keys(this.data.children).forEach((i) => this.dirty.add(i)); warnCloudFail(e); }
           } else {
             this.data.parent = { uid: 'local', displayName: '這台裝置', mode: 'local' };
           }
@@ -158,7 +175,7 @@
       LocalAdapter.save(this.data);
       if (FirebaseAdapter.user) {
         const ids = [...this.dirty]; this.dirty.clear();
-        try { await FirebaseAdapter.save(this.data, ids); } catch (e) { console.warn('雲端存檔失敗，下次再試', e); ids.forEach((i) => this.dirty.add(i)); }
+        try { await FirebaseAdapter.save(this.data, ids); } catch (e) { ids.forEach((i) => this.dirty.add(i)); warnCloudFail(e); }
       }
     },
     exportText() { return JSON.stringify(this.data); },

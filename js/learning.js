@@ -29,7 +29,7 @@
       if (ex) { ex.misses++; ex.dueAt = DK.now() + delay; return; }
       const keep = { prompt: q.prompt, speak: q.speak, type: q.type, answer: q.answer, options: q.options, unit: q.unit, visual: q.visual, hint: q.hint, topic: q.topic, tier: q.tier, element: q.element, sig: q.sig };
       child.review.push({ q: keep, dueAt: DK.now() + delay, misses: 1, addedAt: DK.now() });
-      if (child.review.length > 60) child.review.shift();
+      while (child.review.length > 30) child.review.shift(); // 最多留 30 題，太多會超過雲端單筆存檔上限，先拿掉最舊的
     },
     due(child, limit = 3) {
       const t = DK.now();
