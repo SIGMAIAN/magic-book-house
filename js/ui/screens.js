@@ -32,6 +32,13 @@
     if (i === 0) return { ok: true };
     return { ok: stageState(c, st[i - 1].id).stars > 0, why: 'prev' };
   };
+  const heroUrl = (c) => DK.Art.url(DK.Art.hero(c));
+  // Google 登入：開頭畫面和家長設定用同一個
+  const cloudSignIn = () => {
+    const cloud = DK.Store.cloud;
+    if (!cloud.ready) { flash('雲端還在連線中，請等幾秒再按一次'); return; }
+    cloud.signIn().catch((e) => flash('登入沒有完成：' + (e.code || e.message)));
+  };
   const starsHtml = (n, size = 18) => [0, 1, 2].map((i) => `<img src="${DK.Art.url(i < n ? 'star' : 'star_empty')}" width="${size}" height="${size}" alt="">`).join('');
 
   // ---------- 開始 ----------
@@ -40,22 +47,53 @@
     $('.title-bug.b1').src = DK.Art.url('ink'); $('.title-bug.b2').src = DK.Art.url('inkblob');
     const p = DK.Store.data.parent;
     $('#saveNote').textContent = p.mode === 'cloud' ? `已用 ${p.displayName} 的 Google 帳號登入，進度會存到雲端。` : '進度存在這台裝置上（家長設定可以改成 Google 登入雲端存檔）。';
+    // 「全螢幕」旁的 Google 登入按鈕（試玩網頁版和還沒設定雲端時不顯示）
+    const cloud = DK.Store.cloud;
+    let b = $('#btnTitleLogin');
+    if (!b) { b = document.createElement('button'); b.id = 'btnTitleLogin'; b.type = 'button'; b.className = 'btn title-login'; $('#btnFull').after(b); }
+    const can = !DK.SINGLE_FILE && cloud.configured();
+    b.classList.toggle('hidden', !can);
+    if (cloud.user) { b.textContent = `已登入：${cloud.user.displayName || '家長'}`; b.disabled = true; b.classList.add('signed'); b.onclick = null; }
+    else { b.textContent = '用 Google 登入'; b.disabled = false; b.classList.remove('signed'); b.onclick = () => { DK.Sound.tap(); cloudSignIn(); }; }
   };
 
   // ---------- 選角色 ----------
   UI.render.profiles = () => {
     const box = $('#screen-profiles .profiles');
     const kids = DK.Store.children();
-    box.innerHTML = kids.map((c) => `<button class="profile" data-id="${esc(c.id)}" type="button" style="--av:${AVATARS[c.avatar] || AVATARS.pink}"><img src="${DK.Art.url('fox')}" alt=""><b>${esc(c.name)}</b><span>${Object.values(c.progress.stages).reduce((a, s) => a + (s.stars || 0), 0)} 顆星</span></button>`).join('')
+    box.innerHTML = kids.map((c) => `<div class="profile-wrap"><button class="profile" data-id="${esc(c.id)}" type="button" style="--av:${AVATARS[c.avatar] || AVATARS.pink}"><img src="${heroUrl(c)}" alt=""><b>${esc(c.name)}</b><span>${Object.values(c.progress.stages).reduce((a, s) => a + (s.stars || 0), 0)} 顆星</span></button><button class="btn small hero-change" data-hero-for="${esc(c.id)}" type="button">選角色</button></div>`).join('')
       + `<button class="profile add" type="button"><span class="plus">＋</span><b>新增小魔法師</b></button>`;
     box.querySelectorAll('.profile[data-id]').forEach((b) => b.addEventListener('click', () => { DK.Store.selectChild(b.dataset.id); UI.show('map'); }));
     box.querySelector('.add').addEventListener('click', () => openNew());
+    box.querySelectorAll('[data-hero-for]').forEach((b) => b.addEventListener('click', () => { DK.Sound.tap(); openHeroPick(b.dataset.heroFor); }));
+    closeHeroPick();
     if (!kids.length) openNew(); else $('#screen-profiles .new-child').classList.add('hidden');
+  };
+  // 幫已經有的小孩換主角（選擇存在小孩的資料裡）
+  const heroChoices = (name, cur) => DK.HEROES.map((h) => `<label class="hero-opt"><input type="radio" name="${name}" value="${h.key}" ${h.key === cur ? 'checked' : ''}><img src="${DK.Art.url(h.key)}" alt=""><b>${esc(h.name)}</b></label>`).join('');
+  const closeHeroPick = () => { const p = $('#heroPick'); if (p) p.classList.add('hidden'); };
+  const openHeroPick = (id) => {
+    const c = DK.Store.data.children[id]; if (!c) return;
+    let p = $('#heroPick');
+    if (!p) { p = document.createElement('div'); p.id = 'heroPick'; p.className = 'hero-pick'; $('#screen-profiles').appendChild(p); }
+    p.innerHTML = `<h3>${esc(c.name)} 想當哪一位魔法師？</h3><div class="hero-row">${heroChoices('heroPick', DK.Art.hero(c))}</div>
+      <div class="row center"><button class="btn primary" type="button" data-ok>就是牠了</button><button class="btn ghost" type="button" data-no>取消</button></div>`;
+    p.classList.remove('hidden');
+    p.querySelector('[data-no]').onclick = () => closeHeroPick();
+    p.querySelector('[data-ok]').onclick = () => {
+      const v = (p.querySelector('input[name=heroPick]:checked') || {}).value;
+      if (v && v !== DK.Art.hero(c)) { c.hero = v; DK.Store.touch(c); }
+      closeHeroPick(); UI.render.profiles();
+    };
   };
   const openNew = () => {
     const f = $('#screen-profiles .new-child');
     f.classList.remove('hidden');
+    let hr = f.querySelector('.hero-row');
+    if (!hr) { hr = document.createElement('div'); hr.className = 'hero-row'; f.querySelector('.avatars').before(hr); }
+    hr.innerHTML = heroChoices('hero', 'fox');
     f.querySelector('.avatars').innerHTML = Object.entries(AVATARS).map(([k, v], i) => `<label class="av" style="--av:${v}"><input type="radio" name="avatar" value="${k}" ${i === 0 ? 'checked' : ''}><img src="${DK.Art.url('fox')}" alt="${k}"></label>`).join('');
+    hr.querySelectorAll('input').forEach((r) => r.addEventListener('change', () => f.querySelectorAll('.avatars img').forEach((im) => (im.src = DK.Art.url(r.value)))));
     f.querySelector('input[name=name]').value = '';
     setTimeout(() => f.querySelector('input[name=name]').focus(), 50);
   };
@@ -65,7 +103,10 @@
       e.preventDefault();
       const name = f.querySelector('input[name=name]').value.trim(); if (!name) return;
       const av = (f.querySelector('input[name=avatar]:checked') || {}).value || 'pink';
-      DK.Store.addChild(name, av); DK.Store.flush();
+      const hero = (f.querySelector('input[name=hero]:checked') || {}).value || 'fox';
+      const nc = DK.Store.addChild(name, av);
+      if (hero !== 'fox') nc.hero = hero;
+      DK.Store.flush();
       f.classList.add('hidden'); UI.show('map');
     });
     f.querySelector('[data-cancel]').addEventListener('click', () => { if (DK.Store.children().length) f.classList.add('hidden'); });
@@ -98,7 +139,7 @@
   UI.render.map = () => {
     const c = child(); if (!c) return UI.show('profiles');
     const m = MAP();
-    $('#mapWho').innerHTML = `<span class="av-dot" style="--av:${AVATARS[c.avatar]}"><img src="${DK.Art.url('fox')}" alt=""></span>${esc(c.name)}`;
+    $('#mapWho').innerHTML = `<span class="av-dot" style="--av:${AVATARS[c.avatar]}"><img src="${heroUrl(c)}" alt=""></span>${esc(c.name)}`;
     $('#mapTitle').textContent = `${m.name}・${m.sub}`;
     $('#btnPacks').innerHTML = `<img src="${DK.Art.url('pack')}" alt="">神秘書頁 ${c.packs}`;
     $('#btnPacks').classList.toggle('primary', c.packs > 0);
@@ -186,7 +227,7 @@
     DK.Store.touch(c); DK.Store.flush();
     const title = r.win ? (st.kind === 'boss' ? `打倒${st.boss.name}了！` : '守住數字之書了！') : (st.kind === 'boss' ? `${st.boss.name}好強，再試一次！` : '書頁被偷光了，再試一次！');
     const box = $('#screen-result .result');
-    box.innerHTML = `<img class="res-hero" src="${DK.Art.url(r.win ? 'fox' : 'ink')}" alt=""><h2>${title}</h2>
+    box.innerHTML = `<img class="res-hero" src="${r.win ? heroUrl(c) : DK.Art.url('ink')}" alt=""><h2>${title}</h2>
       <div class="stars-big">${starsHtml(r.stars, 44)}</div>
       <ul class="res-stats"><li>答對 <b>${r.correct}</b> 題</li><li>答錯 <b>${r.wrong}</b> 題</li>${r.bestCombo ? `<li>最高連擊 <b>${r.bestCombo}</b></li>` : ''}${r.reviewed ? `<li>錯題複習完成 <b>${r.reviewed}</b></li>` : ''}</ul>
       <div class="rewards">${frag ? `<span><img src="${DK.Art.url('fragment')}" alt="">書頁碎片 +${frag}</span>` : ''}${packs ? `<span><img src="${DK.Art.url('pack')}" alt="">神秘書頁 +${packs}</span>` : ''}${newCard ? `<span class="new"><img src="${DK.Art.url(DK.CARDS[newCard].art)}" alt="">新卡：${esc(DK.CARDS[newCard].name)}</span>` : ''}</div>
@@ -299,10 +340,10 @@
     $('#pReset').onclick = async () => {
       if (!(await UI.confirm(`確定要清除 ${c.name} 的全部進度、卡牌和錯題嗎？清除後無法復原。`))) return;
       await DK.Store.removeChild(c.id);
-      const fresh = DK.Store.addChild(c.name, c.avatar); DK.Store.flush();
+      const fresh = DK.Store.addChild(c.name, c.avatar); if (c.hero) fresh.hero = c.hero; DK.Store.flush();
       flash(`已重新開始 ${fresh.name} 的進度`); UI.show('map');
     };
-    if ($('#pSignIn')) $('#pSignIn').onclick = () => cloud.signIn().catch((e) => flash('登入沒有完成：' + (e.code || e.message)));
+    if ($('#pSignIn')) $('#pSignIn').onclick = () => cloudSignIn();
     if ($('#pSignOut')) $('#pSignOut').onclick = () => cloud.signOut();
   };
 

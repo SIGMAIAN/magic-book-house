@@ -22,6 +22,9 @@ no text, no watermark, centered subject, transparent background, PNG.
 | 檔名 | 內容 | 建議尺寸 | 提示詞（接在共通風格後面） |
 |---|---|---|---|
 | `art/fox.png` | 主角：小狐狸魔法師 | 512×512 | A small orange fox wizard with a big purple pointed hat with a gold star, a little cape, holding a magic wand with a star tip, cheerful pose, facing right |
+| `art/cat.png` | 主角（可選）：小貓咪魔法師 | 512×512 | A small grey-and-white kitten wizard with a big mint-green pointed hat with a gold star, a mint-green robe, a curly tail, holding a magic wand with a star tip, cheerful pose, facing right |
+| `art/owl.png` | 主角（可選）：貓頭鷹魔法師 | 512×512 | A small round brown owl wizard with big round cream eye patches, ear tufts, a blue pointed hat with a gold star, a blue robe, holding a magic wand with a star tip with one wing, cheerful pose, facing right |
+| `art/bear.png` | 主角（可選）：小熊魔法師 | 512×512 | A small brown bear cub wizard with round ears, a berry-red pointed hat with a gold star, a berry-red robe, holding a magic wand with a star tip, cheerful pose, facing right |
 | `art/ink.png` | 一般墨水怪（墨水滴） | 256×256 | A small round black-blue ink droplet monster with big white eyes and a tiny mischievous grin, little drips at the bottom, facing right |
 | `art/bookworm.png` | 快速怪（書蟲，跑得快、血少） | 256×256 | A slim green bookworm with round glasses, wiggling fast, nibbling a corner of paper, facing right |
 | `art/inkblob.png` | 胖墨水團（跑得慢、血多） | 256×256 | A big chubby dark-purple ink blob monster with a full round belly and a sleepy happy face, facing right |

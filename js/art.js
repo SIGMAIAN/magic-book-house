@@ -218,6 +218,49 @@
   S.star_empty = svg(`<path d="M50 8 L61 36 L91 38 L68 57 L76 87 L50 70 L24 87 L32 57 L9 38 L39 36 Z" fill="#ebe4f7" stroke="#b7a9d6" stroke-width="4" stroke-linejoin="round"/>`);
   S.lock = svg(`<rect x="22" y="44" width="56" height="44" rx="8" fill="#ffd166" stroke="${O}" stroke-width="3.5"/><path d="M34 44 v-12 a16 16 0 0 1 32 0 v12" fill="none" stroke="${O}" stroke-width="7"/><circle cx="50" cy="64" r="6" fill="${O}"/>`);
 
+  // 其他主角：小貓咪、貓頭鷹、小熊魔法師（和小狐狸同一種畫法：魔法袍、尖帽、星星魔杖）
+  const wizard = ({ back = '', ears = '', head, face, robe, robeDark, trim = '#ffd166' }) => svg(`${shadow(50, 95, 24)}
+    ${back}
+    <path d="M35 70 Q50 64 65 70 L71 92 Q50 97 29 92 Z" fill="${robe}" stroke="${O}" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M30 89 Q50 94 70 89" fill="none" stroke="${trim}" stroke-width="3"/>
+    ${starPath(42, 82, 0.45, '#ffd166')}${starPath(59, 78, 0.35, '#ffd166')}
+    ${ears}${head}${face}
+    <path d="M32 38 Q44 30 60 6 Q66 2 68 10 L68 38 Z" fill="${robeDark}" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>
+    <ellipse cx="50" cy="38" rx="25" ry="5.5" fill="${robe}" stroke="${O}" stroke-width="2.4"/>
+    ${starPath(54, 24, 0.6, '#ffd166')}${sparkle(40, 30, 0.45)}
+    <g transform="rotate(-38 74 80)"><rect x="72" y="58" width="4" height="26" rx="2" fill="#a8743d" stroke="${O}" stroke-width="1.8"/></g>
+    ${starPath(86, 62, 0.65, '#ffe27a')}${sparkle(94, 52, 0.5)}`, '0 0 104 100');
+  const cheeks = `<ellipse cx="33" cy="60" rx="4" ry="2.4" fill="#ffb199"/><ellipse cx="67" cy="60" rx="4" ry="2.4" fill="#ffb199"/>`;
+  const smile = `<path d="M46 65 Q50 68.5 54 65" fill="none" stroke="${O}" stroke-width="1.8" stroke-linecap="round"/>`;
+  // 小貓咪魔法師：灰白貓、薄荷綠魔法袍
+  S.cat = wizard({
+    robe: '#4fc7a2', robeDark: '#2f9e7e',
+    back: `<path d="M66 86 Q90 86 86 66 Q84 58 90 54" fill="none" stroke="${O}" stroke-width="7.5" stroke-linecap="round"/><path d="M66 86 Q90 86 86 66 Q84 58 90 54" fill="none" stroke="#b8b0cc" stroke-width="4.5" stroke-linecap="round"/>`,
+    ears: `<g stroke="${O}" stroke-width="2.3" stroke-linejoin="round"><path d="M28 50 L28 26 L44 38 Z" fill="#b8b0cc"/><path d="M72 50 L72 26 L56 38 Z" fill="#b8b0cc"/></g><path d="M30 44 L30 32 L38 38 Z M70 44 L70 32 L62 38 Z" fill="#ffc2d4"/>`,
+    head: `<ellipse cx="50" cy="55" rx="24" ry="19" fill="#b8b0cc" stroke="${O}" stroke-width="2.5"/><path d="M50 40 L50 46 M44 41 L45 46 M56 41 L55 46" stroke="#8c83a6" stroke-width="2" stroke-linecap="round"/><ellipse cx="50" cy="64" rx="11" ry="7" fill="#fff"/>`,
+    face: `${eyes(41, 59, 54, 3.6)}${cheeks}<path d="M48 60 L52 60 L50 62.5 Z" fill="#ff8fab" stroke="${O}" stroke-width="1"/>${smile}
+      <path d="M26 60 L36 62 M26 66 L36 65 M74 60 L64 62 M74 66 L64 65" stroke="${O}" stroke-width="1.2" stroke-linecap="round"/>`,
+  });
+  // 貓頭鷹魔法師：棕色貓頭鷹、藍色魔法袍
+  S.owl = wizard({
+    robe: '#5b7cff', robeDark: '#3d58d6',
+    back: `<path d="M28 66 Q16 76 24 88 Q30 80 34 74 Z M72 66 Q84 76 76 88 Q70 80 66 74 Z" fill="#a8743d" stroke="${O}" stroke-width="2.3" stroke-linejoin="round"/>`,
+    ears: `<g stroke="${O}" stroke-width="2.3" stroke-linejoin="round"><path d="M30 46 L24 30 L40 38 Z" fill="#a8743d"/><path d="M70 46 L76 30 L60 38 Z" fill="#a8743d"/></g>`,
+    head: `<ellipse cx="50" cy="55" rx="25" ry="20" fill="#c48a5a" stroke="${O}" stroke-width="2.5"/>
+      <circle cx="40" cy="55" r="9" fill="#fff6e0" stroke="${O}" stroke-width="1.8"/><circle cx="60" cy="55" r="9" fill="#fff6e0" stroke="${O}" stroke-width="1.8"/>`,
+    face: `${eyes(40, 60, 55, 4)}<path d="M46 62 L54 62 L50 69 Z" fill="#ffb000" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M44 72 l2 2 l2 -2 M52 72 l2 2 l2 -2" fill="none" stroke="#8a5a2e" stroke-width="1.4" stroke-linecap="round"/>`,
+  });
+  // 小熊魔法師：咖啡色小熊、莓果紅魔法袍
+  S.bear = wizard({
+    robe: '#ef476f', robeDark: '#c8304f',
+    ears: `<circle cx="30" cy="40" r="9" fill="#b07a4f" stroke="${O}" stroke-width="2.3"/><circle cx="70" cy="40" r="9" fill="#b07a4f" stroke="${O}" stroke-width="2.3"/><circle cx="30" cy="40" r="4.5" fill="#e8b98f"/><circle cx="70" cy="40" r="4.5" fill="#e8b98f"/>`,
+    head: `<ellipse cx="50" cy="55" rx="24" ry="20" fill="#b07a4f" stroke="${O}" stroke-width="2.5"/><ellipse cx="50" cy="63" rx="11" ry="8" fill="#e8c9a6"/>`,
+    face: `${eyes(40, 60, 53, 3.6)}${cheeks}<ellipse cx="50" cy="60" rx="4" ry="2.8" fill="#2a1f40"/>${smile}`,
+  });
+  // 可以選的主角（存在小孩資料的 hero 欄位；沒有選過的舊存檔用小狐狸）
+  DK.HEROES = [{ key: 'fox', name: '小狐狸' }, { key: 'cat', name: '小貓咪' }, { key: 'owl', name: '貓頭鷹' }, { key: 'bear', name: '小熊' }];
+
   // 背景（守塔戰場與地圖）由程式現場畫；若放了 art/field_bg.png 或 art/map_bg.png 會改用圖片。
   const KEYS = Object.keys(S).concat(['field_bg', 'map_bg']);
   const urls = {}, imgs = {};
@@ -243,6 +286,8 @@
       })));
     },
     keys: KEYS,
+    // 這個小孩選的主角圖 key（沒選過或不認得的值一律用小狐狸）
+    hero: (c) => (c && DK.HEROES.some((h) => h.key === c.hero) ? c.hero : 'fox'),
     // 怪物種類 → 圖的 key（存檔和關卡資料沿用舊的種類代號，圖用新名字）
     monster: { bug: 'ink', fast: 'bookworm', fat: 'inkblob', elite: 'elite' },
   };

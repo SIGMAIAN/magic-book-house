@@ -42,6 +42,7 @@ code { background: #fff; padding: 1px 5px; border-radius: 5px; font-size: 13px; 
 .title-box { position: relative; z-index: 2; text-align: center; background: rgba(255, 255, 255, .88); border: 4px solid var(--choco); border-radius: 30px; padding: 18px 40px 16px; box-shadow: 0 8px 0 var(--choco); max-width: 560px; }
 .title-box h1 { font-size: 60px; color: var(--pink); -webkit-text-stroke: 3px var(--choco); paint-order: stroke fill; letter-spacing: 4px; }
 .title-box .sub { margin: 2px 0 0; font-size: 19px; }
+.title-login.signed:disabled { opacity: 1; box-shadow: none; border-color: var(--line); color: var(--deep); font-size: 15px; }
 .title-bunny { width: 150px; height: 150px; display: block; margin: 4px auto; animation: bob 2s ease-in-out infinite; }
 .title-bug { position: absolute; width: 110px; bottom: 40px; z-index: 1; animation: bob 1.6s ease-in-out infinite; }
 .title-bug.b1 { left: 70px; } .title-bug.b2 { right: 80px; animation-delay: .5s; width: 130px; }
@@ -53,6 +54,18 @@ code { background: #fff; padding: 1px 5px; border-radius: 5px; font-size: 13px; 
 .profile img { width: 92px; height: 92px; }
 .profile b { font-size: 21px; } .profile span { font-size: 14px; }
 .profile.add { background: #fff; border-style: dashed; } .profile .plus { font-size: 54px; line-height: 1; }
+/* 選角色：每個小孩下面的「選角色」按鈕、選主角的面板 */
+.profile-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.profile-wrap .profile { height: 170px; }
+.hero-pick { position: absolute; inset: 90px 140px 40px; z-index: 20; background: #fff; border: 4px solid var(--choco); border-radius: 26px; padding: 16px 24px; display: flex; flex-direction: column; justify-content: center; gap: 14px; box-shadow: 0 8px 0 var(--choco); text-align: center; }
+.hero-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.hero-opt { cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; position: relative; }
+.hero-opt input { position: absolute; opacity: 0; }
+.hero-opt img { width: 76px; height: 76px; border-radius: 20px; border: 4px solid transparent; background: #fbf8ff; padding: 2px; }
+.hero-opt b { font-size: 15px; }
+.hero-opt input:checked + img { border-color: var(--choco); background: #fff1a8; }
+.hero-opt input:focus-visible + img { outline: 4px solid #4cc9f0; }
+.new-child .hero-row { justify-content: flex-start; }
 .new-child { position: absolute; inset: 70px 160px 30px; background: #fff; border: 4px solid var(--choco); border-radius: 26px; padding: 18px 26px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 8px 0 var(--choco); }
 .new-child label { font-weight: 700; display: flex; gap: 10px; align-items: center; }
 .new-child input[name=name] { font: inherit; font-size: 20px; padding: 8px 14px; border: 3px solid var(--line); border-radius: 14px; flex: 1; }
