@@ -321,7 +321,7 @@
   DK.HEROES = [{ key: 'fox', name: '小狐狸' }, { key: 'cat', name: '小貓咪' }, { key: 'owl', name: '貓頭鷹' }, { key: 'bear', name: '小熊' }];
 
   // 背景（守塔戰場與地圖）由程式現場畫；若放了 art/field_bg.png 或 art/map_bg.png 會改用圖片。
-  const BG_KEYS = ['field_bg', 'map_bg', 'title_bg', 'boss_bg', 'win_bg']; // 背景圖是 art/<key>.jpg，其他是 art/<key>.png
+  const BG_KEYS = ['field_bg', 'map_bg', 'title_bg', 'boss_bg', 'win_bg', 'carpet']; // 背景圖和地毯長條圖是 art/<key>.jpg，其他是 art/<key>.png
   const KEYS = Object.keys(S).concat(BG_KEYS);
   const urls = {}, imgs = {};
   Object.keys(S).forEach((k) => (urls[k] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(S[k])));

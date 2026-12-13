@@ -122,7 +122,9 @@
   // ---------- 冒險地圖 ----------
   const drawMapBg = () => {
     const svg = $('#screen-map .map-bg');
-    if (DK.Art.custom.map_bg) { svg.innerHTML = `<image href="${DK.Art.url('map_bg')}" x="0" y="0" width="960" height="484" preserveAspectRatio="xMidYMid slice"/>`; return; }
+    // 有 3D 地圖背景：整張鋪滿地圖畫面（標題列和下方說明浮在圖上），這裡的 svg 留空
+    setBg('#screen-map', 'map_bg');
+    if (DK.Art.custom.map_bg) { svg.innerHTML = ''; return; }
     const pts = NODE_POS.map(([x, y]) => [x, y - 56]);
     let d = `M${pts[0][0]} ${pts[0][1]}`;
     for (let i = 1; i < pts.length; i++) { const [px, py] = pts[i - 1], [x, y] = pts[i]; d += ` Q${(px + x) / 2} ${Math.min(py, y) - 40} ${x} ${y}`; }

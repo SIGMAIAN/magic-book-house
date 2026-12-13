@@ -3,7 +3,10 @@
 // 答錯不扣血，只是魔法沒放出去並顯示提示，同類題很快再出現。發光的錯題菁英怪要直接點它答題（錯題複習）。
 (function (DK) {
   const W = 960, H = 540;
-  const PATH = [[-30, 140], [220, 140], [220, 390], [480, 390], [480, 150], [735, 150], [735, 410], [995, 410]];
+  // 最後一點停在背景圖右下角的魔法書上（3D 背景的書頁中央大約在 (845, 420)）
+  const PATH = [[-30, 140], [220, 140], [220, 390], [480, 390], [480, 150], [735, 150], [735, 410], [850, 420]];
+  // 地毯畫到書的左邊緣就收尾，最後一小段怪物直接走上書頁
+  const CARPET_END = 775;
   const SLOTS = [[118, 255], [352, 290], [608, 272], [860, 300], [350, 490]];
   const MON = {
     bug: { hp: 10, speed: 50, size: 46, steal: 1 },
@@ -56,13 +59,64 @@
   }) || SLOTS.some(([sx, sy]) => Math.hypot(x - sx, y - sy) < r + 10) || (x > 850 && y > 320);
   const decoOk = deco.filter((d) => !nearPath(d.x, d.y, 50));
   const BOOK = ['#ef476f', '#7b5cff', '#4fc7a2', '#ffb000', '#5b7cff'];
-  // 魔法地毯（怪物走的路）
-  function drawCarpet(ctx) {
+  // 魔法地毯（怪物走的路）：沒有地毯圖時畫平面的紫色地毯
+  function drawCarpetFlat(ctx) {
     ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-    const stroke = (w, c) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); PATH.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); };
+    const pts = DK.Art.custom.field_bg ? carpetPts() : PATH; // 有 3D 背景時不蓋住圖上的書
+    const stroke = (w, c) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); };
     stroke(66, '#3d2c5e'); stroke(60, '#ffd166'); stroke(50, '#8a5fd6');
     ctx.setLineDash([3, 20]); stroke(6, '#ffe27a'); ctx.setLineDash([]);
     ctx.restore();
+  }
+  // 有 art/carpet.jpg：把長條地毯圖沿著每一段路鋪上去，轉角用斜角接起來再修成圓角，加上厚度和陰影。
+  // 只在第一次畫的時候做一張整個戰場大小的地毯圖存起來，之後每格直接貼上。
+  const CW = 64, HW = CW / 2; // 地毯寬度
+  let carpetCache = null;
+  // 地毯走的點：前面和怪物路線一樣，最後一段停在書的左邊緣
+  const carpetPts = () => {
+    const pts = PATH.slice(0, -1).map((p) => p.slice()), [ax, ay] = PATH[PATH.length - 2], [bx, by] = PATH[PATH.length - 1];
+    const t = (CARPET_END - ax) / (bx - ax); pts.push([CARPET_END, ay + (by - ay) * t]); return pts;
+  };
+  function buildCarpet(tex) {
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const c = cv.getContext('2d'); if (!c) return null;
+    const pts = carpetPts(), n = pts.length;
+    const unit = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [dx / l, dy / l]; };
+    // 一層：只有地毯圖案（每段用斜接的四邊形裁切，圖案順著路走）
+    const tile = (tex.naturalWidth || tex.width) * CW / (tex.naturalHeight || tex.height);
+    const layer = document.createElement('canvas'); layer.width = W; layer.height = H;
+    const g = layer.getContext('2d');
+    let along = 0;
+    for (let i = 0; i < n - 1; i++) {
+      const a = pts[i], b = pts[i + 1], d = unit(a, b), nr = [-d[1], d[0]], len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const R = HW + 2;
+      // 起點、終點的斜接線（和前後段法線的平均方向）；路的兩頭往外多延伸一點
+      const miter = (p, other, isStart) => {
+        if (!other) { const e = isStart ? -R : R; return [[p[0] + nr[0] * R + d[0] * e, p[1] + nr[1] * R + d[1] * e], [p[0] - nr[0] * R + d[0] * e, p[1] - nr[1] * R + d[1] * e]]; }
+        const od = isStart ? unit(other, p) : unit(p, other), on = [-od[1], od[0]];
+        const k = 1 + nr[0] * on[0] + nr[1] * on[1], mx = (nr[0] + on[0]) / k, my = (nr[1] + on[1]) / k;
+        return [[p[0] + mx * R, p[1] + my * R], [p[0] - mx * R, p[1] - my * R]];
+      };
+      const [s1, s2] = miter(a, pts[i - 1], true), [e1, e2] = miter(b, pts[i + 2], false);
+      g.save(); g.beginPath(); g.moveTo(s1[0], s1[1]); g.lineTo(e1[0], e1[1]); g.lineTo(e2[0], e2[1]); g.lineTo(s2[0], s2[1]); g.closePath(); g.clip();
+      g.translate(a[0], a[1]); g.rotate(Math.atan2(d[1], d[0]));
+      for (let x = -((along % tile) + tile); x < len + R + tile; x += tile) g.drawImage(tex, x, -HW, tile + 0.5, CW);
+      g.restore(); along += len;
+    }
+    // 修成圓角：只留下圓角粗線範圍內的圖案
+    const line = (ctx, w, color) => { ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.lineWidth = w; ctx.strokeStyle = color; ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); };
+    g.globalCompositeOperation = 'destination-in'; line(g, CW, '#000'); g.globalCompositeOperation = 'source-over';
+    // 陰影和厚度：先畫一條往下偏的深紫色邊（地毯的厚度，帶柔和陰影），再貼上圖案
+    c.save(); c.shadowColor = 'rgba(40, 20, 70, .38)'; c.shadowBlur = 12; c.shadowOffsetY = 7;
+    c.translate(0, 5); line(c, CW, '#5b3f8c'); c.restore();
+    c.drawImage(layer, 0, 0);
+    return cv;
+  }
+  function drawCarpet(ctx) {
+    const tex = DK.Art.custom.carpet && DK.Art.img('carpet');
+    if (!tex) return drawCarpetFlat(ctx);
+    if (!carpetCache || carpetCache.tex !== tex) { const cv = buildCarpet(tex); carpetCache = cv ? { tex, cv } : null; }
+    if (carpetCache) ctx.drawImage(carpetCache.cv, 0, 0); else drawCarpetFlat(ctx);
   }
   function drawBackground(ctx) {
     const bg = DK.Art.custom.field_bg && DK.Art.img('field_bg');

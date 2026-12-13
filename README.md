@@ -5,7 +5,7 @@
 遊戲網址（GitHub Pages）：https://sigmaian.github.io/magic-book-house/
 完整設計見 `DESIGN.md`；設定雲端存檔和上線步驟見 `SETUP.md`；換圖清單見 `ART_PROMPTS.md`。
 
-正式網站用 `art/` 裡的 3D 圖（主角、怪物、頭目、小圖示和 5 張背景）；幻想生物卡還是程式畫的平面圖。私人試玩網頁是單一檔案，只有程式畫的圖。
+正式網站用 `art/` 裡的 3D 圖（主角、怪物、頭目、9 隻幻想生物卡、小圖示、5 張背景和戰場地毯）。私人試玩網頁是單一檔案，只有程式畫的圖。
 
 ## 怎麼玩
 
@@ -54,7 +54,7 @@ index.html               所有畫面
 css/style.css            樣式（固定 960×540 畫面，自動縮放到螢幕）
 js/util.js               小工具
 js/firebase-config.js    Firebase 設定（空白＝只存在這台裝置）
-js/art.js                程式畫的 Q 版圖；art/ 裡有同名 PNG（背景是 JPG）會自動替換
+js/art.js                程式畫的 Q 版圖；art/ 裡有同名 PNG（背景和地毯是 JPG）會自動替換
 js/sound.js              音效、唸題目
 js/data/cards.js         五科屬性、卡牌數值
 js/data/map-g2-math.js   二年級數學地圖、8 關設定、三種難度
@@ -68,7 +68,7 @@ js/ui/screens.js         標題、檔案、地圖、選卡、結算、卡包、�
 js/main.js               啟動
 sw.js, manifest.webmanifest, icons/   PWA（加到主畫面、離線可玩）
 firestore.rules          資料庫存取規則（每個帳號只能讀寫自己的資料）
-art/                     3D 版的圖：主角 4、怪物和頭目 12、小圖示 6、背景 5（見 ART_PROMPTS.md）
+art/                     3D 版的圖：主角 4、怪物和頭目 12、幻想生物卡 9、小圖示 6、背景 5、地毯 1（見 ART_PROMPTS.md）
 tools/build-single.py    把全部檔案打包成一個 HTML（dist/index.html，用於 Claude 私人試玩頁）
 ```
 
