@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>魔法書屋</title>
+<meta name="claude:search" content="魔法書屋是給國小二年級的數學學習遊戲，玩家扮演小狐狸魔法師，用答題讓幻想生物施放魔法，擋住偷吃書頁的墨水怪，也有回合制卡牌對戰。畫面是可愛的 Q 版魔法圖書館，有冒險地圖、星星與幻想生物卡牌收集。類型為守塔遊戲加卡牌收集的教育遊戲。">
+<meta name="theme-color" content="#7b5cff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="viewport">
+  <div id="stage">
+
+    <!-- 開始畫面 -->
+    <section id="screen-title" class="screen">
+      <div class="title-sky"></div>
+      <div class="title-box">
+        <h1>魔法書屋</h1>
+        <p class="sub">小狐狸魔法師的數學冒險</p>
+        <img class="title-bunny" alt="小狐狸魔法師">
+        <div class="row center">
+          <button class="btn primary big" id="btnStart" type="button">開始冒險</button>
+          <button class="btn ghost" id="btnFull" type="button">全螢幕</button>
+        </div>
+        <p class="note" id="saveNote"></p>
+      </div>
+      <img class="title-bug b1" alt=""><img class="title-bug b2" alt="">
+    </section>
+
+    <!-- 選角色 -->
+    <section id="screen-profiles" class="screen hidden">
+      <header class="bar"><button class="btn ghost" data-go="title" type="button">返回</button><h2>誰要來玩？</h2><span></span></header>
+      <div class="profiles"></div>
+      <form class="new-child hidden">
+        <h3>新增小魔法師</h3>
+        <label>名字 <input name="name" maxlength="8" required autocomplete="off" placeholder="例如：QQ"></label>
+        <div class="avatars"></div>
+        <div class="row"><button class="btn primary" type="submit">建立</button><button class="btn ghost" type="button" data-cancel>取消</button></div>
+      </form>
+    </section>
+
+    <!-- 冒險地圖 -->
+    <section id="screen-map" class="screen hidden">
+      <header class="bar">
+        <button class="who" id="mapWho" type="button"></button>
+        <h2 id="mapTitle"></h2>
+        <div class="row">
+          <button class="btn small" id="btnPacks" type="button"></button>
+          <button class="btn small" id="btnCards" type="button">卡牌</button>
+          <button class="btn small ghost" id="btnParent" type="button">家長</button>
+        </div>
+      </header>
+      <div class="map-area"><svg class="map-bg" viewBox="0 0 960 484" preserveAspectRatio="none"></svg><div class="nodes"></div></div>
+      <div class="map-foot"><span id="reviewNote"></span><span id="fragNote"></span></div>
+    </section>
+
+    <!-- 關卡準備 -->
+    <section id="screen-prep" class="screen hidden">
+      <header class="bar"><button class="btn ghost" data-go="map" type="button">返回地圖</button><h2 id="prepTitle"></h2><span></span></header>
+      <div class="prep">
+        <div class="prep-left">
+          <div id="prepInfo"></div>
+          <h3>選擇遊戲難度</h3>
+          <div class="modes"></div>
+        </div>
+        <div class="prep-right">
+          <h3 id="deckTitle"></h3>
+          <div class="deck-pick"></div>
+          <button class="btn primary big" id="btnGo" type="button">出發！</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 守塔關 -->
+    <section id="screen-td" class="screen hidden">
+      <canvas id="tdCanvas"></canvas>
+      <div class="td-hud">
+        <div class="pill" id="tdCakes"></div>
+        <div class="pill wide"><span id="tdBugs"></span><div class="prog"><div id="tdProg"></div></div></div>
+        <div class="pill" id="tdCombo"></div>
+        <button class="btn small" id="btnPause" type="button">暫停</button>
+      </div>
+      <div id="tdToast" class="toast"></div>
+      <div class="overlay hidden" id="pauseMenu"><div class="panel"><h2>暫停中</h2><div class="col"><button class="btn primary" data-pause="resume" type="button">繼續</button><button class="btn" data-pause="restart" type="button">重新開始</button><button class="btn ghost" data-pause="quit" type="button">回地圖</button></div></div></div>
+    </section>
+
+    <!-- Boss 卡牌戰 -->
+    <section id="screen-boss" class="screen hidden">
+      <div class="boss-top"><span class="boss-turn"></span><span class="boss-weak"></span><button class="btn small ghost" id="btnBossQuit" type="button">離開</button></div>
+      <div class="arena">
+        <div class="side hero"><div class="hero-fig fig"><img alt="小狐狸魔法師"></div><div class="bar-hp hero-hp"><div class="fill"></div><span class="txt"></span></div><span class="badge hero-shield hidden"></span><b>小狐狸魔法師</b></div>
+        <div class="boss-log"></div>
+        <div class="side boss"><div class="boss-intent"></div><div class="boss-fig fig"><img alt="算盤蟲王"></div><div class="bar-hp boss-hp"><div class="fill"></div><span class="txt"></span></div><span class="badge boss-shield hidden"></span><b class="boss-name"></b></div>
+      </div>
+      <div class="boss-hand"></div>
+    </section>
+
+    <!-- 結算 -->
+    <section id="screen-result" class="screen hidden"><div class="panel result"></div></section>
+
+    <!-- 卡牌圖鑑 -->
+    <section id="screen-cards" class="screen hidden">
+      <header class="bar"><button class="btn ghost" data-go="map" type="button">返回地圖</button><h2>卡牌圖鑑</h2><button class="btn small primary" id="btnOpenPack" type="button"></button></header>
+      <div class="elements"></div>
+      <div class="collection"></div>
+    </section>
+
+    <!-- 打開神秘書頁（卡包） -->
+    <section id="screen-pack" class="screen hidden">
+      <div class="pack-stage"><p class="pack-tip">點神秘書頁打開！</p><button class="pack-btn" type="button"><img alt="神秘書頁"></button><div class="pack-cards"></div></div>
+      <div class="row center pack-actions hidden"><button class="btn primary" id="btnPackMore" type="button"></button><button class="btn ghost" data-go="cards" type="button">去看卡牌</button><button class="btn ghost" data-go="map" type="button">回地圖</button></div>
+    </section>
+
+    <!-- 家長設定 -->
+    <section id="screen-parent" class="screen hidden">
+      <header class="bar"><button class="btn ghost" data-go="map" type="button">返回地圖</button><h2>家長設定</h2><span></span></header>
+      <div class="parent"></div>
+    </section>
+
+    <div class="overlay hidden" id="confirmBox"><div class="panel"><p class="msg"></p><div class="row center"><button class="btn danger" data-yes type="button">確定</button><button class="btn ghost" data-no type="button">取消</button></div></div></div>
+  </div>
+  <div id="rotate" class="hidden"><div><p>請把手機<b>橫過來</b>玩</p><button class="btn" id="btnRotateOk" type="button">直接玩</button></div></div>
+</div>
+
+<script src="js/util.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/art.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/data/cards.js"></script>
+<script src="js/data/map-g2-math.js"></script>
+<script src="js/questions/grade2-math.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/learning.js"></script>
+<script src="js/ui/ask.js"></script>
+<script src="js/modes/td.js"></script>
+<script src="js/modes/boss.js"></script>
+<script src="js/ui/screens.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

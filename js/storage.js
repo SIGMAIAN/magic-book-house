@@ -1,0 +1,167 @@
+// 存檔。從一開始就支援「一個家長帳號、多個小孩」。
+// 結構：
+//   SaveData = { schema, parent:{uid,displayName,mode:'local'|'cloud'}, activeChildId, children:{[id]:Child} }
+//   Child = { id, name, avatar, createdAt, updatedAt, progress, cards, fragments, packs, adaptive, review, stats, settings }
+// 兩種存法：
+//   LocalAdapter：存在這台裝置（localStorage；不能用時改存記憶體）。
+//   FirebaseAdapter：家長 Google 登入後，存到 Firestore parents/{uid} 與 parents/{uid}/children/{childId}。
+(function (DK) {
+  const KEY = 'dessertKingdom.save.v1';
+  const SCHEMA = 1;
+
+  DK.newChild = (name, avatar) => {
+    const cards = {};
+    DK.STARTER_CARDS.forEach((k) => (cards[k] = { level: 1, count: 1 }));
+    const t = DK.now();
+    return {
+      id: 'c_' + DK.uid(), name: name || '小魔法師', avatar: avatar || 'pink', createdAt: t, updatedAt: t,
+      progress: { stages: {} }, // stageId -> { stars, clears, bestMode }
+      cards, deck: DK.STARTER_CARDS.slice(0, 5),
+      fragments: 0, packs: 1, // 送一個新手卡包
+      adaptive: {}, // topic -> { tier, streak, wrongStreak }
+      review: [], // 錯題：{ q, dueAt, misses, addedAt }
+      stats: { correct: 0, wrong: 0, byElement: {}, byTopic: {} },
+      settings: { lockUpTo: 0, reviewDelayDays: 1, sound: true }, // lockUpTo 0 = 不鎖
+    };
+  };
+  const emptySave = () => ({ schema: SCHEMA, parent: { uid: 'local', displayName: '這台裝置', mode: 'local' }, activeChildId: null, children: {} });
+
+  // 舊存檔升級用（之後改結構時在這裡轉換，已存的進度才不會壞掉）
+  const migrate = (data) => {
+    if (!data || typeof data !== 'object' || !data.children) return emptySave();
+    Object.values(data.children).forEach((c) => {
+      const base = DK.newChild(c.name, c.avatar);
+      for (const k of Object.keys(base)) if (c[k] === undefined) c[k] = base[k];
+      for (const k of Object.keys(base.settings)) if (c.settings[k] === undefined) c.settings[k] = base.settings[k];
+      for (const k of Object.keys(base.stats)) if (c.stats[k] === undefined) c.stats[k] = base.stats[k];
+    });
+    data.schema = SCHEMA;
+    return data;
+  };
+
+  const LocalAdapter = {
+    mem: null,
+    load() {
+      try { const raw = localStorage.getItem(KEY); return raw ? migrate(JSON.parse(raw)) : null; }
+      catch (e) { return this.mem ? JSON.parse(this.mem) : null; }
+    },
+    save(data) {
+      const s = JSON.stringify(data);
+      try { localStorage.setItem(KEY, s); } catch (e) { this.mem = s; }
+    },
+  };
+
+  // Firebase：只在 firebase-config.js 填好時才載入 SDK
+  const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
+  const FirebaseAdapter = {
+    ready: false, user: null, fb: null,
+    configured() { const c = DK.FIREBASE_CONFIG || {}; return !!(c.apiKey && c.projectId && c.appId); },
+    async init(onUser) {
+      if (!this.configured()) return false;
+      const [appM, authM, fsM] = await Promise.all([import(SDK + 'firebase-app.js'), import(SDK + 'firebase-auth.js'), import(SDK + 'firebase-firestore.js')]);
+      const app = appM.initializeApp(DK.FIREBASE_CONFIG);
+      const auth = authM.getAuth(app);
+      let db;
+      try { db = fsM.initializeFirestore(app, { localCache: fsM.persistentLocalCache() }); } catch (e) { db = fsM.getFirestore(app); }
+      this.fb = { authM, fsM, auth, db };
+      this.ready = true;
+      authM.onAuthStateChanged(auth, (u) => { this.user = u; onUser && onUser(u); });
+      return true;
+    },
+    async signIn() {
+      const { authM, auth } = this.fb;
+      const provider = new authM.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      try { await authM.signInWithPopup(auth, provider); }
+      catch (e) { if (String(e.code).includes('popup')) await authM.signInWithRedirect(auth, provider); else throw e; }
+    },
+    async signOut() { await this.fb.authM.signOut(this.fb.auth); },
+    async load() {
+      const { fsM, db } = this.fb, uid = this.user.uid;
+      const pRef = fsM.doc(db, 'parents', uid);
+      const pSnap = await fsM.getDoc(pRef);
+      const kids = await fsM.getDocs(fsM.collection(db, 'parents', uid, 'children'));
+      const data = emptySave();
+      data.parent = { uid, displayName: this.user.displayName || '家長', mode: 'cloud' };
+      if (pSnap.exists()) data.activeChildId = pSnap.data().activeChildId || null;
+      kids.forEach((d) => (data.children[d.id] = d.data()));
+      return migrate(data);
+    },
+    async save(data, changedChildIds) {
+      const { fsM, db } = this.fb, uid = this.user.uid;
+      const batch = fsM.writeBatch(db);
+      batch.set(fsM.doc(db, 'parents', uid), { activeChildId: data.activeChildId || null, updatedAt: DK.now(), schema: SCHEMA }, { merge: true });
+      (changedChildIds || Object.keys(data.children)).forEach((id) => {
+        if (data.children[id]) batch.set(fsM.doc(db, 'parents', uid, 'children', id), data.children[id]);
+      });
+      await batch.commit();
+    },
+    async removeChild(id) {
+      const { fsM, db } = this.fb;
+      await fsM.deleteDoc(fsM.doc(db, 'parents', this.user.uid, 'children', id));
+    },
+  };
+
+  // 對外：DK.Store
+  const Store = {
+    data: null, cloud: FirebaseAdapter, dirty: new Set(), timer: null, listeners: [],
+    boot() {
+      this.data = LocalAdapter.load() || emptySave();
+      return this.data;
+    },
+    async bootCloud() {
+      if (!FirebaseAdapter.configured() || DK.SINGLE_FILE) return false;
+      try {
+        await FirebaseAdapter.init(async (u) => {
+          if (u) {
+            const cloudData = await FirebaseAdapter.load();
+            // 合併：同一個小孩以較新的為準；本機新建的小孩一併上傳
+            const local = this.data;
+            Object.values(local.children).forEach((c) => {
+              const cc = cloudData.children[c.id];
+              if (!cc || (c.updatedAt || 0) > (cc.updatedAt || 0)) cloudData.children[c.id] = c;
+            });
+            if (!cloudData.activeChildId) cloudData.activeChildId = local.activeChildId;
+            this.data = cloudData;
+            LocalAdapter.save(this.data);
+            await FirebaseAdapter.save(this.data);
+          } else {
+            this.data.parent = { uid: 'local', displayName: '這台裝置', mode: 'local' };
+          }
+          this.emit();
+        });
+        return true;
+      } catch (e) { console.warn('Firebase 無法啟動', e); return false; }
+    },
+    on(fn) { this.listeners.push(fn); },
+    emit() { this.listeners.forEach((f) => f(this.data)); },
+    child() { return this.data.children[this.data.activeChildId] || null; },
+    children() { return Object.values(this.data.children).sort((a, b) => a.createdAt - b.createdAt); },
+    addChild(name, avatar) {
+      const c = DK.newChild(name, avatar);
+      this.data.children[c.id] = c; this.data.activeChildId = c.id;
+      this.touch(c); return c;
+    },
+    selectChild(id) { this.data.activeChildId = id; this.saveSoon(); },
+    async removeChild(id) {
+      delete this.data.children[id];
+      if (this.data.activeChildId === id) this.data.activeChildId = null;
+      LocalAdapter.save(this.data);
+      if (FirebaseAdapter.user) { try { await FirebaseAdapter.removeChild(id); } catch (e) { console.warn(e); } }
+    },
+    touch(child) { child.updatedAt = DK.now(); this.dirty.add(child.id); this.saveSoon(); },
+    saveSoon() {
+      clearTimeout(this.timer);
+      this.timer = setTimeout(() => this.flush(), 600);
+    },
+    async flush() {
+      LocalAdapter.save(this.data);
+      if (FirebaseAdapter.user) {
+        const ids = [...this.dirty]; this.dirty.clear();
+        try { await FirebaseAdapter.save(this.data, ids); } catch (e) { console.warn('雲端存檔失敗，下次再試', e); ids.forEach((i) => this.dirty.add(i)); }
+      }
+    },
+    exportText() { return JSON.stringify(this.data); },
+  };
+  DK.Store = Store;
+})(window.DK);

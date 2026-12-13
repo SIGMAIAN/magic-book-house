@@ -1,0 +1,28 @@
+rules_version = '2';
+// 甜點王國的資料庫規則：每個家長帳號只能讀寫自己的資料。
+// 結構：parents/{家長的 uid}            家長資料（目前在玩的小孩）
+//       parents/{家長的 uid}/children/{小孩 id}   每個小孩的進度、卡牌、錯題
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    match /parents/{uid} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['activeChildId', 'updatedAt', 'schema']);
+
+      match /children/{childId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && request.resource.data.id == childId
+          && request.resource.data.name is string
+          && request.resource.data.name.size() <= 20;
+      }
+    }
+    // 其他路徑一律拒絕
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

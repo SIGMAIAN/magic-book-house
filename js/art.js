@@ -1,0 +1,250 @@
+// 美術：樣品階段用程式畫的 Q 版 SVG（魔法書屋世界觀）。
+// 換圖方式：把 PNG 放進 art/ 資料夾，檔名用下面的 key（例如 art/fox.png），重新整理就會自動換上，程式不用改。
+// 完整清單和每張圖的提示詞見 ART_PROMPTS.md。
+(function (DK) {
+  const O = '#3d2c5e'; // 外框：墨水紫
+  const svg = (inner, vb = '0 0 100 100') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}">${inner}</svg>`;
+  const shadow = (cx = 50, cy = 93, rx = 26) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="4.5" fill="#000" opacity=".13"/>`;
+  const eyes = (lx, rx, y, r = 3.6) => `<ellipse cx="${lx}" cy="${y}" rx="${r}" ry="${r * 1.2}" fill="#2a1f40"/><ellipse cx="${rx}" cy="${y}" rx="${r}" ry="${r * 1.2}" fill="#2a1f40"/><circle cx="${lx + 1.2}" cy="${y - 1.5}" r="${r * 0.38}" fill="#fff"/><circle cx="${rx + 1.2}" cy="${y - 1.5}" r="${r * 0.38}" fill="#fff"/>`;
+  // 深色身體用的大白眼
+  const wEyes = (lx, rx, y, r = 5) => `<circle cx="${lx}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${rx}" cy="${y}" r="${r}" fill="#fff"/>${eyes(lx + 0.6, rx + 0.6, y + 0.6, r * 0.6)}`;
+  const sparkle = (x, y, s = 1, c = '#ffe27a') => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 -6 L1.6 -1.6 L6 0 L1.6 1.6 L0 6 L-1.6 1.6 L-6 0 L-1.6 -1.6 Z" fill="${c}" stroke="#e0a800" stroke-width="1"/>`;
+  const starPath = (x, y, s = 1, fill = '#ffd166') => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 -10 L2.9 -3.6 L9.5 -3.1 L4.6 1.4 L6 8 L0 4.6 L-6 8 L-4.6 1.4 L-9.5 -3.1 L-2.9 -3.6 Z" fill="${fill}" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/>`;
+  // 幻想生物腳下的魔法陣
+  const circle = (main = '#efe8ff', ring = '#a88bff') => `<ellipse cx="50" cy="86" rx="34" ry="8.5" fill="${main}" stroke="${O}" stroke-width="2.5"/><ellipse cx="50" cy="86" rx="25" ry="5.2" fill="none" stroke="${ring}" stroke-width="2" stroke-dasharray="4 3"/>`;
+  const crown = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-14 6 L-14 -8 L-7 -1 L0 -12 L7 -1 L14 -8 L14 6 Z" fill="#ffd166" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/><circle cx="0" cy="-1" r="2.6" fill="#ef476f"/></g>`;
+
+  const S = {};
+  // 主角：小狐狸魔法師
+  S.fox = svg(`${shadow(50, 95, 24)}
+    <path d="M66 84 Q92 80 88 58 Q86 48 78 52 Q80 70 62 74 Z" fill="#ff9a3c" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M88 58 Q86 48 78 52 Q79 58 77 62 Q85 64 88 58 Z" fill="#fff"/>
+    <path d="M35 70 Q50 64 65 70 L71 92 Q50 97 29 92 Z" fill="#7b5cff" stroke="${O}" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M30 89 Q50 94 70 89" fill="none" stroke="#ffd166" stroke-width="3"/>
+    ${starPath(42, 82, 0.45, '#ffd166')}${starPath(59, 78, 0.35, '#ffd166')}
+    <g stroke="${O}" stroke-width="2.3" stroke-linejoin="round">
+      <path d="M26 48 L22 22 L42 36 Z" fill="#ff9a3c"/><path d="M74 48 L78 22 L58 36 Z" fill="#ff9a3c"/>
+    </g>
+    <path d="M27 42 L25 28 L36 36 Z M73 42 L75 28 L64 36 Z" fill="#ffd9b8"/>
+    <ellipse cx="50" cy="54" rx="24" ry="20" fill="#ff9a3c" stroke="${O}" stroke-width="2.5"/>
+    <path d="M30 60 Q38 74 50 72 Q62 74 70 60 Q62 64 56 60 Q50 66 44 60 Q38 64 30 60 Z" fill="#fff"/>
+    ${eyes(41, 59, 53, 3.6)}
+    <ellipse cx="33" cy="60" rx="4" ry="2.4" fill="#ffb199"/><ellipse cx="67" cy="60" rx="4" ry="2.4" fill="#ffb199"/>
+    <ellipse cx="50" cy="61" rx="3.4" ry="2.4" fill="#2a1f40"/>
+    <path d="M46 65 Q50 68.5 54 65" fill="none" stroke="${O}" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M32 38 Q44 30 60 6 Q66 2 68 10 L68 38 Z" fill="#5b3fd1" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>
+    <ellipse cx="50" cy="38" rx="25" ry="5.5" fill="#7b5cff" stroke="${O}" stroke-width="2.4"/>
+    ${starPath(54, 24, 0.6, '#ffd166')}${sparkle(40, 30, 0.45)}
+    <g transform="rotate(-38 74 80)"><rect x="72" y="58" width="4" height="26" rx="2" fill="#a8743d" stroke="${O}" stroke-width="1.8"/></g>
+    ${starPath(86, 62, 0.65, '#ffe27a')}${sparkle(94, 52, 0.5)}`, '0 0 104 100');
+
+  // 怪物：墨水滴（一般）
+  const inkDrop = (body, shine, extra = '') => `${shadow(50, 93, 26)}
+    <g stroke="${O}" stroke-width="2.4" stroke-linecap="round"><line x1="38" y1="84" x2="36" y2="91"/><line x1="62" y1="84" x2="64" y2="91"/></g>
+    <path d="M50 10 Q36 34 28 52 Q18 76 36 85 Q50 92 64 85 Q82 76 72 52 Q64 34 50 10 Z" fill="${body}" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M40 34 Q34 46 33 56" fill="none" stroke="${shine}" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+    ${wEyes(42, 60, 58, 6)}
+    <ellipse cx="34" cy="68" rx="4" ry="2.4" fill="#ff9eb5" opacity=".85"/><ellipse cx="68" cy="68" rx="4" ry="2.4" fill="#ff9eb5" opacity=".85"/>
+    <path d="M45 70 Q51 76 57 70" fill="#fff" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>
+    ${extra}`;
+  S.ink = svg(inkDrop('#4b4fc9', '#9fa6ff'));
+
+  // 怪物：書蟲（跑得快）
+  S.bookworm = svg(`${shadow(52, 92, 32)}
+    <g stroke="${O}" stroke-width="2.4"><circle cx="22" cy="72" r="12" fill="#8ad65b"/><circle cx="37" cy="68" r="14" fill="#8ad65b"/></g>
+    <g stroke="${O}" stroke-width="2.4" stroke-linecap="round"><line x1="20" y1="83" x2="20" y2="89"/><line x1="34" y1="81" x2="34" y2="89"/><line x1="50" y1="81" x2="50" y2="89"/><line x1="66" y1="81" x2="66" y2="89"/></g>
+    <g transform="translate(29 50) rotate(-12)"><rect x="-13" y="-9" width="26" height="16" rx="2" fill="#ef476f" stroke="${O}" stroke-width="2"/><path d="M0 -9 V7" stroke="${O}" stroke-width="2"/><path d="M-10 -5 h7 M3 -5 h7 M-10 0 h7 M3 0 h7" stroke="#ffe0e8" stroke-width="1.6"/></g>
+    <circle cx="62" cy="57" r="22" fill="#8ad65b" stroke="${O}" stroke-width="2.5"/>
+    <path d="M56 36 Q52 22 45 20" fill="none" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/><circle cx="44" cy="20" r="3.6" fill="#ffd166" stroke="${O}" stroke-width="1.8"/>
+    <path d="M70 36 Q75 22 83 21" fill="none" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/><circle cx="84" cy="21" r="3.6" fill="#ffd166" stroke="${O}" stroke-width="1.8"/>
+    ${eyes(55, 70, 55, 3.4)}
+    <g fill="none" stroke="${O}" stroke-width="2"><circle cx="55" cy="55" r="7"/><circle cx="70" cy="55" r="7"/><path d="M62 55 h1"/></g>
+    <ellipse cx="50" cy="65" rx="3.6" ry="2.2" fill="#ff9eb5"/><ellipse cx="77" cy="65" rx="3.6" ry="2.2" fill="#ff9eb5"/>
+    <path d="M58 66 Q63 72 68 66" fill="#fff" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M6 60 h8 M4 68 h8 M8 76 h6" stroke="#9fd8ff" stroke-width="2.6" stroke-linecap="round"/>`);
+
+  // 怪物：胖墨水團（血多）
+  S.inkblob = svg(`${shadow(50, 93, 36)}
+    <path d="M18 70 Q10 40 34 26 Q50 16 66 26 Q90 40 82 70 Q86 84 76 86 Q72 78 68 86 Q58 92 50 86 Q42 92 34 86 Q28 78 24 86 Q14 84 18 70 Z" fill="#6a4fd6" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>
+    <circle cx="30" cy="46" r="5" fill="#8a72ea"/><circle cx="70" cy="74" r="6" fill="#5a40c2"/><circle cx="32" cy="74" r="4" fill="#5a40c2"/>
+    <path d="M36 32 Q30 40 30 48" fill="none" stroke="#b8a8ff" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+    ${wEyes(40, 60, 52, 6.4)}
+    <ellipse cx="31" cy="63" rx="5" ry="3" fill="#ff9eb5" opacity=".85"/><ellipse cx="69" cy="63" rx="5" ry="3" fill="#ff9eb5" opacity=".85"/>
+    <path d="M42 66 Q50 74 58 66" fill="#fff" stroke="#fff" stroke-width="1.6"/>
+    <circle cx="86" cy="40" r="4" fill="#6a4fd6" stroke="${O}" stroke-width="1.8"/><circle cx="12" cy="52" r="3" fill="#6a4fd6" stroke="${O}" stroke-width="1.6"/>`);
+
+  // 怪物：錯題菁英怪（發光、戴王冠）
+  S.elite = svg(inkDrop('#ffc93c', '#fff3b0', '') + crown(50, 16, 0.85) + sparkle(14, 40, 0.8) + sparkle(88, 70, 0.7) + sparkle(84, 26, 0.55));
+
+  // 房間 Boss：算盤蟲王
+  const beads = (y, cols) => cols.map((c, i) => `<ellipse cx="${24 + i * 9}" cy="${y}" rx="4.2" ry="3.4" fill="${c}" stroke="${O}" stroke-width="1.4"/>`).join('');
+  S.boss = svg(`${shadow(50, 95, 42)}
+    <rect x="8" y="48" width="84" height="40" rx="5" fill="#c98a4b" stroke="${O}" stroke-width="2.6"/>
+    <rect x="14" y="54" width="72" height="28" rx="2" fill="#fff3dc" stroke="${O}" stroke-width="1.6"/>
+    <g stroke="#a8743d" stroke-width="1.6"><line x1="14" y1="60" x2="86" y2="60"/><line x1="14" y1="68" x2="86" y2="68"/><line x1="14" y1="76" x2="86" y2="76"/></g>
+    ${beads(60, ['#ef476f', '#ef476f', '#ffd166', '#06d6a0', '#7b5cff', '#ef476f', '#ffd166', '#06d6a0'])}
+    ${beads(68, ['#06d6a0', '#ffd166', '#ffd166', '#ef476f', '#06d6a0', '#7b5cff', '#7b5cff', '#ffd166'])}
+    ${beads(76, ['#7b5cff', '#06d6a0', '#ef476f', '#ffd166', '#ef476f', '#06d6a0', '#ffd166', '#7b5cff'])}
+    <circle cx="50" cy="34" r="24" fill="#8ad65b" stroke="${O}" stroke-width="2.6"/>
+    <path d="M38 13 Q32 2 24 2 M62 13 Q68 2 76 2" fill="none" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="23" cy="2" r="4" fill="#ffd166" stroke="${O}" stroke-width="2"/><circle cx="77" cy="2" r="4" fill="#ffd166" stroke="${O}" stroke-width="2"/>
+    ${crown(50, 10, 1.05)}
+    ${eyes(41, 59, 32, 4.4)}
+    <path d="M33 25 L45 28 M67 25 L55 28" stroke="${O}" stroke-width="2.6" stroke-linecap="round"/>
+    <ellipse cx="31" cy="42" rx="5" ry="3" fill="#ff9eb5"/><ellipse cx="69" cy="42" rx="5" ry="3" fill="#ff9eb5"/>
+    <path d="M40 44 Q50 54 60 44 Z" fill="#fff" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M44 45 l2 3 l2 -3 M52 45 l2 3 l2 -3" fill="none" stroke="${O}" stroke-width="1.2"/>`, '-2 -8 104 108');
+
+  // 幻想生物（每張卡＝一座魔法塔）
+  S.c_dragon = svg(`${circle()}
+    <path d="M66 74 Q84 76 86 62 Q80 66 72 64 Z" fill="#4fc7a2" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M30 50 Q14 36 18 26 Q28 34 38 44 Z M70 50 Q86 36 82 26 Q72 34 62 44 Z" fill="#b49bff" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/>
+    <ellipse cx="50" cy="68" rx="19" ry="16" fill="#5fd3b0" stroke="${O}" stroke-width="2.5"/>
+    <ellipse cx="50" cy="71" rx="11" ry="10" fill="#fff3d6"/>
+    <path d="M50 65 v12 M44 71 h12" stroke="#ef476f" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="50" cy="40" r="18" fill="#5fd3b0" stroke="${O}" stroke-width="2.5"/>
+    <path d="M38 26 L34 14 L44 23 Z M62 26 L66 14 L56 23 Z" fill="#ffd166" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>
+    ${eyes(43, 57, 39, 3.2)}
+    <ellipse cx="37" cy="46" rx="3.4" ry="2" fill="#ff9eb5"/><ellipse cx="63" cy="46" rx="3.4" ry="2" fill="#ff9eb5"/>
+    <path d="M45 48 Q50 52 55 48" fill="none" stroke="${O}" stroke-width="1.8" stroke-linecap="round"/>`);
+  S.c_hummingbird = svg(`${circle()}
+    <path d="M44 52 Q20 30 10 40 Q22 50 40 58 Z" fill="#bde9ff" stroke="${O}" stroke-width="2" opacity=".95"/>
+    <path d="M44 48 Q26 18 14 24 Q24 40 40 54 Z" fill="#dff4ff" stroke="${O}" stroke-width="2" opacity=".9"/>
+    <path d="M50 74 L42 84 L52 80 L58 86 L56 74 Z" fill="#ff6fa0" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>
+    <ellipse cx="52" cy="58" rx="14" ry="18" fill="#ff8fc1" stroke="${O}" stroke-width="2.4"/>
+    <ellipse cx="54" cy="62" rx="7" ry="10" fill="#ffe0ef"/>
+    <circle cx="56" cy="38" r="13" fill="#4fc7a2" stroke="${O}" stroke-width="2.4"/>
+    <path d="M68 38 L92 34 L68 42 Z" fill="#ffd166" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/>
+    ${eyes(53, 63, 36, 2.6)}
+    <text x="78" y="24" font-size="13" font-weight="700" fill="#7b5cff" font-family="sans-serif">1</text><text x="84" y="56" font-size="11" font-weight="700" fill="#ef476f" font-family="sans-serif">2</text>`);
+  S.c_penguin = svg(`${circle('#eaf6ff', '#7cc6ff')}
+    <ellipse cx="50" cy="60" rx="22" ry="26" fill="#3d4f7a" stroke="${O}" stroke-width="2.5"/>
+    <ellipse cx="50" cy="66" rx="15" ry="18" fill="#fff"/>
+    <path d="M28 58 Q18 66 24 76 Q30 70 32 64 Z M72 58 Q82 66 76 76 Q70 70 68 64 Z" fill="#3d4f7a" stroke="${O}" stroke-width="2"/>
+    <path d="M30 50 Q50 58 70 50 L70 56 Q50 64 30 56 Z" fill="#7cc6ff" stroke="${O}" stroke-width="1.8"/>
+    <path d="M64 56 l6 12 l-8 -2 Z" fill="#7cc6ff" stroke="${O}" stroke-width="1.6"/>
+    ${eyes(43, 57, 42, 3)}
+    <path d="M46 47 L54 47 L50 52 Z" fill="#ffb000" stroke="${O}" stroke-width="1.4" stroke-linejoin="round"/>
+    <g stroke="#4ab2f0" stroke-width="2" stroke-linecap="round" transform="translate(50 70)"><line x1="0" y1="-7" x2="0" y2="7"/><line x1="-6" y1="-3.5" x2="6" y2="3.5"/><line x1="-6" y1="3.5" x2="6" y2="-3.5"/></g>
+    <path d="M42 84 h7 M51 84 h7" stroke="#ffb000" stroke-width="3.4" stroke-linecap="round"/>
+    ${sparkle(18, 36, 0.7, '#dff4ff')}${sparkle(84, 32, 0.6, '#dff4ff')}`);
+  S.c_jellyfish = svg(`${circle()}
+    <g fill="none" stroke="${O}" stroke-width="2.4" stroke-linecap="round">
+      <path d="M36 58 Q32 68 38 74 Q42 80 36 84"/><path d="M46 60 Q44 70 48 76 Q50 82 46 86"/><path d="M56 60 Q58 70 54 76 Q52 82 56 86"/><path d="M66 58 Q70 68 64 74 Q60 80 66 84"/>
+    </g>
+    <path d="M24 58 Q22 26 50 24 Q78 26 76 58 Q70 62 64 58 Q57 63 50 58 Q43 63 36 58 Q30 62 24 58 Z" fill="#c9a6ff" stroke="${O}" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M34 36 Q40 30 48 30" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".8"/>
+    ${eyes(42, 58, 46, 3.2)}
+    <ellipse cx="35" cy="52" rx="3.6" ry="2" fill="#ff9eb5"/><ellipse cx="65" cy="52" rx="3.6" ry="2" fill="#ff9eb5"/>
+    <path d="M46 53 Q50 56 54 53" fill="none" stroke="${O}" stroke-width="1.8" stroke-linecap="round"/>
+    <g fill="#e3f4ff" stroke="#7cc6ff" stroke-width="1.8"><circle cx="16" cy="30" r="6"/><circle cx="84" cy="22" r="5"/><circle cx="86" cy="44" r="3.5"/><circle cx="12" cy="50" r="3"/></g>`);
+  S.c_fairy = svg(`${circle('#eafff3', '#6fdca5')}
+    <g stroke="${O}" stroke-width="2" opacity=".95">
+      <ellipse cx="30" cy="44" rx="14" ry="20" fill="#d8fff0" transform="rotate(-24 30 44)"/><ellipse cx="70" cy="44" rx="14" ry="20" fill="#d8fff0" transform="rotate(24 70 44)"/>
+      <ellipse cx="32" cy="66" rx="9" ry="12" fill="#ffe6f2" transform="rotate(-30 32 66)"/><ellipse cx="68" cy="66" rx="9" ry="12" fill="#ffe6f2" transform="rotate(30 68 66)"/>
+    </g>
+    <path d="M40 66 Q50 60 60 66 L64 84 Q50 88 36 84 Z" fill="#7ee0a8" stroke="${O}" stroke-width="2.3" stroke-linejoin="round"/>
+    <circle cx="50" cy="48" r="16" fill="#ffe8d4" stroke="${O}" stroke-width="2.4"/>
+    <path d="M34 44 Q36 28 50 28 Q64 28 66 44 Q60 36 50 38 Q40 36 34 44 Z" fill="#6fdca5" stroke="${O}" stroke-width="2"/>
+    <g transform="translate(50 26)"><circle r="5" fill="#ff8fc1" stroke="${O}" stroke-width="1.6"/><circle r="2" fill="#ffd166"/></g>
+    ${eyes(44, 56, 49, 2.8)}
+    <ellipse cx="39" cy="55" rx="3" ry="1.8" fill="#ff9eb5"/><ellipse cx="61" cy="55" rx="3" ry="1.8" fill="#ff9eb5"/>
+    <path d="M47 56 Q50 59 53 56" fill="none" stroke="${O}" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M78 66 c-4 -6 -12 -2 -8 4 l8 8 l8 -8 c4 -6 -4 -10 -8 -4 Z" fill="#ff6f91" stroke="${O}" stroke-width="1.8"/>`);
+  S.c_owl = svg(`${circle()}
+    <ellipse cx="50" cy="60" rx="24" ry="26" fill="#a9784b" stroke="${O}" stroke-width="2.5"/>
+    <ellipse cx="50" cy="68" rx="15" ry="16" fill="#f4dcb4"/>
+    <path d="M40 64 q3 3 6 0 M54 64 q3 3 6 0 M46 72 q3 3 6 0" fill="none" stroke="#c99b63" stroke-width="1.8"/>
+    <path d="M28 40 L26 24 L40 34 Z M72 40 L74 24 L60 34 Z" fill="#a9784b" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/>
+    <circle cx="40" cy="46" r="10" fill="#fff" stroke="${O}" stroke-width="2"/><circle cx="60" cy="46" r="10" fill="#fff" stroke="${O}" stroke-width="2"/>
+    ${eyes(40, 60, 46, 3.8)}
+    <circle cx="60" cy="46" r="12" fill="none" stroke="#ffd166" stroke-width="2.6"/><path d="M71 52 Q76 60 72 70" fill="none" stroke="#ffd166" stroke-width="1.6"/>
+    <path d="M46 54 L54 54 L50 60 Z" fill="#ffb000" stroke="${O}" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M26 60 Q18 70 26 80 M74 60 Q82 70 74 80" fill="none" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>
+    ${starPath(84, 22, 0.5, '#ffd166')}`);
+  S.c_pegasus = svg(`${circle()}
+    <path d="M38 56 Q16 40 14 24 Q30 30 44 46 Z M62 56 Q84 40 86 24 Q70 30 56 46 Z" fill="#fff" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M22 34 Q30 38 36 44 M78 34 Q70 38 64 44" fill="none" stroke="#c9b6ff" stroke-width="2"/>
+    <ellipse cx="50" cy="68" rx="18" ry="14" fill="#fff" stroke="${O}" stroke-width="2.5"/>
+    <g stroke="${O}" stroke-width="2.2" stroke-linecap="round"><line x1="40" y1="78" x2="40" y2="86"/><line x1="60" y1="78" x2="60" y2="86"/></g>
+    <ellipse cx="50" cy="42" rx="15" ry="16" fill="#fff" stroke="${O}" stroke-width="2.5"/>
+    <ellipse cx="50" cy="51" rx="10" ry="6" fill="#ffe3f2" stroke="${O}" stroke-width="1.6"/>
+    <path d="M38 30 Q42 18 56 22 Q50 26 52 32 Q44 26 38 30 Z" fill="#a88bff" stroke="${O}" stroke-width="1.8"/>
+    <path d="M42 28 L40 18 L47 25 Z M58 28 L60 18 L53 25 Z" fill="#fff" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/>
+    ${eyes(44, 56, 41, 2.8)}
+    <circle cx="47" cy="51" r="1.2" fill="${O}"/><circle cx="53" cy="51" r="1.2" fill="${O}"/>
+    <path d="M14 70 q8 -8 16 0 q8 8 16 0 M58 72 q8 -8 16 0 q6 6 12 0" fill="none" stroke="#7cc6ff" stroke-width="2.6" stroke-linecap="round"/>`);
+  S.c_turtle = svg(`${circle()}
+    <ellipse cx="22" cy="68" rx="9" ry="8" fill="#7ee0a8" stroke="${O}" stroke-width="2.2"/>
+    ${eyes(19, 25, 66, 1.8)}
+    <g stroke="${O}" stroke-width="2.2"><ellipse cx="34" cy="80" rx="6" ry="4" fill="#7ee0a8"/><ellipse cx="66" cy="80" rx="6" ry="4" fill="#7ee0a8"/></g>
+    <path d="M26 76 Q26 44 50 40 Q74 44 76 76 Z" fill="#5b7cff" stroke="${O}" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M50 40 V76" stroke="${O}" stroke-width="2.2"/>
+    <path d="M30 72 Q30 50 48 45 V72 Z M70 72 Q70 50 52 45 V72 Z" fill="#fff8e6" stroke="${O}" stroke-width="1.6"/>
+    <path d="M34 54 h10 M34 60 h11 M34 66 h11 M56 54 h10 M55 60 h11 M55 66 h11" stroke="#c9b6ff" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M22 78 Q50 84 78 78" fill="none" stroke="#ffd166" stroke-width="3"/>
+    <path d="M78 34 L90 30 L90 44 Q90 54 84 58 Q78 54 78 44 Z" fill="#ffd166" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>`);
+  S.c_kingdragon = svg(`<ellipse cx="50" cy="88" rx="38" ry="9" fill="#fff3c2" stroke="${O}" stroke-width="2.5"/><ellipse cx="50" cy="88" rx="28" ry="5.5" fill="none" stroke="#ffb000" stroke-width="2" stroke-dasharray="4 3"/>
+    <path d="M70 78 Q96 80 96 58 Q88 64 78 62 Z" fill="#ffc93c" stroke="${O}" stroke-width="2.3" stroke-linejoin="round"/>
+    <path d="M30 52 Q4 34 8 14 Q24 24 40 42 Z M70 52 Q96 34 92 14 Q76 24 60 42 Z" fill="#ff8f5a" stroke="${O}" stroke-width="2.3" stroke-linejoin="round"/>
+    <path d="M14 22 Q24 30 32 40 M86 22 Q76 30 68 40" fill="none" stroke="#ffd0a8" stroke-width="2"/>
+    <ellipse cx="50" cy="70" rx="22" ry="17" fill="#ffc93c" stroke="${O}" stroke-width="2.6"/>
+    <ellipse cx="50" cy="73" rx="13" ry="11" fill="#fff3d6"/>
+    <text x="50" y="78" text-anchor="middle" font-size="12" font-weight="700" fill="#ef476f" font-family="sans-serif">9×9</text>
+    <circle cx="50" cy="40" r="20" fill="#ffc93c" stroke="${O}" stroke-width="2.6"/>
+    <path d="M36 26 L30 12 L42 22 Z M64 26 L70 12 L58 22 Z" fill="#fff" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>
+    ${crown(50, 18, 0.8)}
+    ${eyes(42, 58, 40, 3.4)}
+    <ellipse cx="35" cy="47" rx="3.6" ry="2.2" fill="#ff9eb5"/><ellipse cx="65" cy="47" rx="3.6" ry="2.2" fill="#ff9eb5"/>
+    <path d="M44 49 Q50 54 56 49" fill="none" stroke="${O}" stroke-width="1.9" stroke-linecap="round"/>
+    ${sparkle(12, 60, 0.8)}${sparkle(90, 8, 0.6)}`);
+
+  // 小圖示
+  // 書頁（守塔關的生命，被墨水怪偷走就少一張）
+  S.page = svg(`<path d="M22 10 H64 L80 26 V90 H22 Z" fill="#fffaf0" stroke="${O}" stroke-width="3.5" stroke-linejoin="round"/><path d="M64 10 V26 H80" fill="#efe2c8" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
+    <text x="50" y="52" text-anchor="middle" font-size="22" font-weight="700" fill="#7b5cff" font-family="sans-serif">123</text>
+    <path d="M32 64 H70 M32 74 H62" stroke="#c9b6ff" stroke-width="4" stroke-linecap="round"/>`);
+  // 神秘書頁（卡包）
+  S.pack = svg(`<path d="M16 14 Q50 4 84 14 V88 Q50 96 16 88 Z" fill="#7b5cff" stroke="${O}" stroke-width="3.2" stroke-linejoin="round"/>
+    <path d="M24 20 Q50 12 76 20 V82 Q50 89 24 82 Z" fill="none" stroke="#ffd166" stroke-width="2.4" stroke-dasharray="5 4"/>
+    <circle cx="50" cy="52" r="17" fill="#fff6d6" stroke="${O}" stroke-width="2.6"/>
+    <text x="50" y="61" text-anchor="middle" font-size="26" font-weight="700" fill="#7b5cff" font-family="sans-serif">?</text>
+    ${sparkle(26, 30, 0.9)}${sparkle(76, 74, 0.8)}${sparkle(74, 28, 0.55)}`);
+  // 書頁碎片
+  S.fragment = svg(`<path d="M20 16 L70 12 L80 40 L70 48 L82 64 L66 88 L18 84 L26 62 L16 48 L26 34 Z" fill="#fff6dd" stroke="${O}" stroke-width="3.2" stroke-linejoin="round"/>
+    <path d="M30 32 H62 M30 44 H58 M32 56 H64 M30 68 H54" stroke="#c9b6ff" stroke-width="3.6" stroke-linecap="round"/>
+    ${sparkle(76, 20, 0.9)}`);
+  S.star = svg(`<path d="M50 8 L61 36 L91 38 L68 57 L76 87 L50 70 L24 87 L32 57 L9 38 L39 36 Z" fill="#ffd166" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>`);
+  S.star_empty = svg(`<path d="M50 8 L61 36 L91 38 L68 57 L76 87 L50 70 L24 87 L32 57 L9 38 L39 36 Z" fill="#ebe4f7" stroke="#b7a9d6" stroke-width="4" stroke-linejoin="round"/>`);
+  S.lock = svg(`<rect x="22" y="44" width="56" height="44" rx="8" fill="#ffd166" stroke="${O}" stroke-width="3.5"/><path d="M34 44 v-12 a16 16 0 0 1 32 0 v12" fill="none" stroke="${O}" stroke-width="7"/><circle cx="50" cy="64" r="6" fill="${O}"/>`);
+
+  // 背景（守塔戰場與地圖）由程式現場畫；若放了 art/field_bg.png 或 art/map_bg.png 會改用圖片。
+  const KEYS = Object.keys(S).concat(['field_bg', 'map_bg']);
+  const urls = {}, imgs = {};
+  Object.keys(S).forEach((k) => (urls[k] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(S[k])));
+
+  const Art = {
+    svg: (k) => S[k] || '',
+    url: (k) => urls[k],
+    has: (k) => !!urls[k],
+    custom: {},
+    img(k) {
+      if (!imgs[k] && urls[k]) { const im = new Image(); im.src = urls[k]; imgs[k] = im; }
+      return imgs[k];
+    },
+    // 試著載入 art/<key>.png，成功就換掉內建圖
+    loadOverrides() {
+      if (DK.SINGLE_FILE) return Promise.resolve();
+      return Promise.all(KEYS.map((k) => new Promise((res) => {
+        const im = new Image();
+        im.onload = () => { urls[k] = im.src; imgs[k] = im; Art.custom[k] = true; res(); };
+        im.onerror = () => res();
+        im.src = `art/${k}.png`;
+      })));
+    },
+    keys: KEYS,
+    // 怪物種類 → 圖的 key（存檔和關卡資料沿用舊的種類代號，圖用新名字）
+    monster: { bug: 'ink', fast: 'bookworm', fat: 'inkblob', elite: 'elite' },
+  };
+  DK.Art = Art;
+})(window.DK);

@@ -1,0 +1,84 @@
+// 學習引擎：題目難度自動調整、錯題複習（錯題變菁英怪）、關卡出題順序。
+(function (DK) {
+  // ---- 難度：每個主題三級，連對 3 題升一級，連錯 2 題降一級 ----
+  const UP_STREAK = 3, DOWN_STREAK = 2;
+  const Adaptive = {
+    state(child, topic) {
+      return child.adaptive[topic] || (child.adaptive[topic] = { tier: 1, streak: 0, wrongStreak: 0 });
+    },
+    tier(child, topic) { return this.state(child, topic).tier; },
+    record(child, topic, correct) {
+      const s = this.state(child, topic);
+      let change = 0;
+      if (correct) {
+        s.streak++; s.wrongStreak = 0;
+        if (s.streak >= UP_STREAK && s.tier < 3) { s.tier++; s.streak = 0; change = 1; }
+      } else {
+        s.wrongStreak++; s.streak = 0;
+        if (s.wrongStreak >= DOWN_STREAK && s.tier > 1) { s.tier--; s.wrongStreak = 0; change = -1; }
+      }
+      return change;
+    },
+  };
+
+  // ---- 錯題：答錯的題目幾天後變成發光菁英怪回來 ----
+  const Review = {
+    add(child, q) {
+      const ex = child.review.find((r) => r.q.sig === q.sig);
+      const delay = (child.settings.reviewDelayDays ?? 1) * DK.DAY;
+      if (ex) { ex.misses++; ex.dueAt = DK.now() + delay; return; }
+      const keep = { prompt: q.prompt, speak: q.speak, type: q.type, answer: q.answer, options: q.options, unit: q.unit, visual: q.visual, hint: q.hint, topic: q.topic, tier: q.tier, element: q.element, sig: q.sig };
+      child.review.push({ q: keep, dueAt: DK.now() + delay, misses: 1, addedAt: DK.now() });
+      if (child.review.length > 60) child.review.shift();
+    },
+    due(child, limit = 3) {
+      const t = DK.now();
+      return child.review.filter((r) => r.dueAt <= t).sort((a, b) => a.dueAt - b.dueAt).slice(0, limit);
+    },
+    countDue(child) { const t = DK.now(); return child.review.filter((r) => r.dueAt <= t).length; },
+    done(child, sig) { child.review = child.review.filter((r) => r.q.sig !== sig); },
+  };
+
+  // ---- 一場關卡的出題器 ----
+  // topics: { topicId: weight }。答錯的主題會很快再出現一次（換數字）。
+  class Quiz {
+    constructor(child, topics) {
+      this.child = child; this.topics = topics; this.redo = []; this.last = null;
+      this.bag = [];
+    }
+    pickTopic() {
+      if (this.redo.length && Math.random() < 0.7) return this.redo.shift();
+      if (!this.bag.length) {
+        Object.entries(this.topics).forEach(([t, w]) => { for (let i = 0; i < w; i++) this.bag.push(t); });
+        this.bag = DK.shuffle(this.bag);
+      }
+      return this.bag.pop();
+    }
+    next() {
+      const topic = this.pickTopic();
+      const tier = Adaptive.tier(this.child, topic);
+      let q, guard = 0;
+      do { q = DK.Q.make(topic, tier); } while (this.last && q.sig === this.last && guard++ < 5);
+      this.last = q.sig;
+      return q;
+    }
+    // 回報答題結果；回傳 { tierChange }
+    report(q, correct, ms) {
+      const child = this.child;
+      const change = Adaptive.record(child, q.topic, correct);
+      const st = child.stats;
+      st.byTopic[q.topic] = st.byTopic[q.topic] || { correct: 0, wrong: 0 };
+      if (correct) {
+        st.correct++; st.byElement[q.element] = (st.byElement[q.element] || 0) + 1; st.byTopic[q.topic].correct++;
+      } else {
+        st.wrong++; st.byTopic[q.topic].wrong++;
+        if (!q.isReview) Review.add(child, q);
+        this.redo.push(q.topic);
+      }
+      return { tierChange: change };
+    }
+  }
+
+  DK.Adaptive = Adaptive; DK.Review = Review; DK.Quiz = Quiz;
+  DK.TIER_NAME = { 1: '基礎', 2: '熟練', 3: '挑戰' };
+})(window.DK);

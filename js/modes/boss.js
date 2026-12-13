@@ -1,0 +1,123 @@
+// 戰鬥模式二：Boss 卡牌對戰（回合制，不拚手速）
+// 每回合抽 3 張，選一張出手並回答它的題目。答對發動：攻擊打 Boss、護盾擋傷害、治療補血。
+// Boss 有弱點屬性（樣品：數學），弱點屬性的攻擊 ×1.5。
+(function (DK) {
+  const HERO_HP = 40;
+  const PATTERN = [{ atk: 7, say: '啃書頁' }, { atk: 8, say: '甩算盤珠' }, { atk: 4, shield: 10, say: '躲進算盤框' }, { atk: 12, say: '墨水大噴射', big: true }];
+  let B = null;
+
+  const el = (s) => DK.$(s, DK.$('#screen-boss'));
+  const render = () => {
+    const b = B;
+    el('.boss-hp .fill').style.width = `${(b.bossHp / b.bossMax) * 100}%`;
+    el('.boss-hp .txt').textContent = `${Math.max(0, Math.ceil(b.bossHp))} / ${b.bossMax}`;
+    el('.boss-shield').textContent = b.bossShield > 0 ? `護盾 ${b.bossShield}` : '';
+    el('.boss-shield').classList.toggle('hidden', !(b.bossShield > 0));
+    el('.hero-hp .fill').style.width = `${(b.hp / HERO_HP) * 100}%`;
+    el('.hero-hp .txt').textContent = `${Math.max(0, Math.ceil(b.hp))} / ${HERO_HP}`;
+    el('.hero-shield').textContent = b.shield > 0 ? `護盾 ${b.shield}` : '';
+    el('.hero-shield').classList.toggle('hidden', !(b.shield > 0));
+    const nx = b.nextMove;
+    el('.boss-intent').innerHTML = `下一招：<b>${nx.say}</b>　${nx.atk ? `攻擊 ${Math.round(nx.atk * b.mode.bossAtk)}` : ''}${nx.shield ? `　護盾 ${nx.shield}` : ''}`;
+    el('.boss-turn').textContent = `第 ${b.turn} 回合`;
+    el('.boss-weak').textContent = `弱點：${DK.ELEMENTS[b.weak].name}屬性 ×1.5`;
+  };
+  const log = (html) => { const l = el('.boss-log'); l.innerHTML = html; l.classList.remove('pop'); void l.offsetWidth; l.classList.add('pop'); };
+  const shake = (sel) => { const x = el(sel); x.classList.remove('shake'); void x.offsetWidth; x.classList.add('shake'); };
+  const num = (sel, text, cls) => { const host = el(sel); const n = document.createElement('div'); n.className = 'dmg ' + (cls || ''); n.textContent = text; host.appendChild(n); setTimeout(() => n.remove(), 1100); };
+
+  const draw = () => {
+    const b = B; b.hand = [];
+    for (let i = 0; i < 3; i++) {
+      if (!b.pile.length) b.pile = DK.shuffle(b.deck);
+      b.hand.push(b.pile.pop());
+    }
+    const hand = el('.boss-hand');
+    hand.innerHTML = b.hand.map((id, i) => {
+      const c = DK.CARDS[id], pw = DK.cardPower(b.child, id);
+      return `<button class="bcard ${c.battle.kind}" data-i="${i}" type="button"><span class="key">${i + 1}</span><img src="${DK.Art.url(c.art)}" alt=""><b>${c.name}</b><span class="eff">${c.battle.text}</span><span class="lv">Lv.${pw.level}</span></button>`;
+    }).join('');
+    hand.querySelectorAll('.bcard').forEach((btn) => btn.addEventListener('click', () => play(Number(btn.dataset.i))));
+    b.busy = false;
+  };
+
+  const play = (i) => {
+    const b = B; if (!b || b.busy || b.over) return;
+    b.busy = true; DK.Sound.tap();
+    const id = b.hand[i], card = DK.CARDS[id];
+    el('.boss-hand').querySelectorAll('.bcard').forEach((x, k) => x.classList.toggle('picked', k === i));
+    const q = b.quiz.next();
+    DK.Ask.open(q, { title: `${card.name}：${card.battle.text}`, fastMs: 15000, onDone: (ok, ms) => {
+      b.quiz.report(q, ok, ms); DK.Store.touch(b.child);
+      if (ok) { b.res.correct++; act(id, ms < 15000); } else { b.res.wrong++; log(`<b>${card.name}</b> 沒有發動……沒關係，下一回合再試！`); }
+      setTimeout(bossTurn, ok ? 900 : 700);
+    } });
+  };
+
+  const act = (id, fast) => {
+    const b = B, c = DK.CARDS[id], bt = c.battle, pw = DK.cardPower(b.child, id);
+    const weak = c.element === b.weak ? 1.5 : 1, bonus = fast ? 1.2 : 1;
+    if (bt.kind === 'attack') {
+      const hits = bt.hits || 1; let total = 0;
+      for (let h = 0; h < hits; h++) {
+        let d = Math.round(bt.power * pw.mult * weak * bonus);
+        if (b.bossShield > 0 && !bt.pierce) { const ab = Math.min(b.bossShield, d); b.bossShield -= ab; d -= ab; }
+        b.bossHp -= d; total += d;
+      }
+      if (bt.shield) b.shield += Math.round(bt.shield * pw.mult);
+      shake('.boss-fig'); num('.boss-fig', `-${total}`, weak > 1 ? 'weak' : '');
+      log(`<b>${c.name}</b> 打中${b.name} ${total} 點！${weak > 1 ? '（弱點！）' : ''}${fast ? '（答得快 +20%）' : ''}`);
+    } else if (bt.kind === 'shield') {
+      const s = Math.round(bt.power * pw.mult * bonus); b.shield += s; num('.hero-fig', `+${s} 盾`, 'shield');
+      log(`<b>${c.name}</b> 張開護盾 ${s} 點！`);
+    } else if (bt.kind === 'heal') {
+      const h = Math.min(HERO_HP - b.hp, Math.round(bt.power * pw.mult * bonus)); b.hp += h; num('.hero-fig', `+${h}`, 'heal');
+      log(`<b>${c.name}</b> 補回 ${h} 點體力！`);
+    }
+    DK.Sound.pop(); render();
+    if (b.bossHp <= 0) finish(true);
+  };
+
+  const bossTurn = () => {
+    const b = B; if (!b || b.over) return;
+    const mv = b.nextMove;
+    let atk = Math.round((mv.atk || 0) * b.mode.bossAtk);
+    if (mv.shield) b.bossShield += mv.shield;
+    if (atk) {
+      const ab = Math.min(b.shield, atk); b.shield -= ab; const dmg = atk - ab; b.hp -= dmg;
+      shake('.hero-fig'); num('.hero-fig', dmg ? `-${dmg}` : '擋住了！', dmg ? '' : 'shield'); DK.Sound.steal();
+      el('.boss-fig').classList.add('lunge'); setTimeout(() => el('.boss-fig').classList.remove('lunge'), 400);
+      log(`${b.name}使出<b>${mv.say}</b>！${ab ? `護盾擋下 ${ab} 點，` : ''}小狐狸受到 ${dmg} 點傷害。`);
+    } else log(`${b.name}使出<b>${mv.say}</b>！`);
+    b.turn++; b.nextMove = PATTERN[(b.turn - 1) % PATTERN.length];
+    render();
+    if (b.hp <= 0) return finish(false);
+    setTimeout(draw, 500);
+  };
+
+  const finish = (win) => {
+    const b = B; if (b.over) return; b.over = true; DK.Ask.close();
+    win ? DK.Sound.win() : DK.Sound.lose();
+    if (win) el('.boss-fig').classList.add('beaten');
+    const ratio = b.hp / HERO_HP;
+    const stars = win ? (ratio >= 0.7 ? 3 : ratio >= 0.35 ? 2 : 1) : 0;
+    setTimeout(() => b.onEnd({ win, stars, ...b.res, turns: b.turn }), 1200);
+  };
+
+  DK.Boss = {
+    start(opts) {
+      const st = opts.stage, mode = DK.MODES[opts.mode];
+      const bossMax = Math.round(st.boss.hp * mode.bossHp);
+      B = { child: opts.child, mode, deck: opts.deck.slice(), pile: DK.shuffle(opts.deck), quiz: new DK.Quiz(opts.child, st.topics), weak: st.boss.weak,
+        bossHp: bossMax, bossMax, bossShield: 0, hp: HERO_HP, shield: 0, turn: 1, nextMove: PATTERN[0], hand: [], res: { correct: 0, wrong: 0 }, onEnd: opts.onEnd, over: false, name: st.boss.name };
+      el('.boss-name').textContent = st.boss.name;
+      el('.boss-fig img').src = DK.Art.url('boss');
+      el('.hero-fig img').src = DK.Art.url('fox');
+      el('.boss-fig').classList.remove('beaten');
+      log(`${st.boss.name}想把數字之書的書頁全部吃掉！選一張卡，回答題目來發動魔法。`);
+      render(); draw();
+    },
+    key(e) { if (!B || B.busy || B.over || DK.Ask.isOpen()) return; const n = Number(e.key); if (n >= 1 && n <= 3) play(n - 1); },
+    stop() { if (B) B.over = true; B = null; },
+  };
+})(window.DK);

@@ -1,0 +1,104 @@
+// 答題面板：數字題（鍵盤直接打數字、Enter 送出；觸控用大數字鍵）、選擇題（點選或按 1-4）。
+// DK.Ask.open(q, { title, onDone(correct, ms) })
+(function (DK) {
+  let el, state = null;
+  const build = () => {
+    el = document.createElement('div');
+    el.id = 'ask';
+    el.className = 'ask hidden';
+    el.innerHTML = `<div class="ask-card" role="dialog" aria-modal="true" aria-labelledby="askPrompt">
+      <div class="ask-head"><span class="ask-title"></span><span class="ask-tier"></span><button class="btn small ghost ask-speak" type="button">唸題目</button><button class="btn small ghost ask-close hidden" type="button">取消</button></div>
+      <div class="ask-body"><div class="ask-left"><div id="askPrompt" class="ask-prompt"></div><div class="ask-visual"></div></div>
+      <div class="ask-right"></div></div>
+      <div class="ask-feedback hidden"></div>
+    </div>`;
+    DK.$('#stage').appendChild(el);
+    el.querySelector('.ask-close').addEventListener('click', () => { const s = state; close(); s && s.opts.onCancel && s.opts.onCancel(); });
+    el.querySelector('.ask-speak').addEventListener('click', () => state && DK.Sound.speak(state.q.speak || state.q.prompt));
+    document.addEventListener('keydown', onKey);
+  };
+  const close = () => { if (el) el.classList.add('hidden'); state = null; };
+
+  const submit = (val) => {
+    if (!state || state.answered) return;
+    const q = state.q;
+    if (q.type === 'num' && (val === '' || val === null)) return;
+    const correct = q.type === 'num' ? Number(val) === Number(q.answer) : String(val) === String(q.answer);
+    state.answered = true;
+    const ms = DK.now() - state.t0;
+    const fb = el.querySelector('.ask-feedback');
+    if (correct) {
+      DK.Sound.right();
+      fb.className = 'ask-feedback good';
+      fb.innerHTML = `<b>答對了！</b>${ms < (state.opts.fastMs || 8000) ? '<span class="fast">好快！</span>' : ''}`;
+      el.querySelector('.ask-card').classList.add('glow');
+      setTimeout(() => { const s = state; close(); s && s.opts.onDone(true, ms); }, 650);
+    } else {
+      DK.Sound.wrong();
+      fb.className = 'ask-feedback bad';
+      const ans = `${DK.esc(q.answer)}${q.unit ? ' ' + DK.esc(q.unit) : ''}`;
+      fb.innerHTML = `<div><b>再想想看</b>　正確答案是 <b class="ans">${ans}</b></div><div class="hint">提示：${DK.esc(q.hint || '')}</div><button class="btn primary" type="button">知道了</button>`;
+      const btn = fb.querySelector('button');
+      btn.addEventListener('click', () => { const s = state; close(); s && s.opts.onDone(false, ms); });
+      setTimeout(() => btn.focus(), 30);
+      state.waitAck = true;
+    }
+  };
+
+  const renderNum = (right, q) => {
+    right.innerHTML = `<div class="num-display"><span class="num-val"></span><span class="num-unit">${DK.esc(q.unit || '')}</span></div>
+      <div class="numpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button type="button" data-k="${n}">${n}</button>`).join('')}<button type="button" data-k="del" class="del">刪除</button><button type="button" data-k="0">0</button><button type="button" data-k="ok" class="ok">確定</button></div>`;
+    right.querySelectorAll('.numpad button').forEach((b) => b.addEventListener('click', () => press(b.dataset.k)));
+  };
+  const renderChoice = (right, q) => {
+    right.innerHTML = `<div class="choices ${q.options.length > 3 ? 'four' : ''}">${q.options.map((o, i) => `<button type="button" data-v="${DK.esc(o)}"><small>${i + 1}</small>${DK.esc(o)}</button>`).join('')}</div>`;
+    right.querySelectorAll('.choices button').forEach((b) => b.addEventListener('click', () => submit(b.dataset.v)));
+  };
+  const press = (k) => {
+    if (!state || state.answered) return;
+    DK.Sound.tap();
+    if (k === 'ok') return submit(state.val);
+    if (k === 'del') state.val = state.val.slice(0, -1);
+    else if (state.val.length < 4) state.val += k;
+    el.querySelector('.num-val').textContent = state.val;
+  };
+  const onKey = (e) => {
+    if (!state) return;
+    if (state.waitAck) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.querySelector('.ask-feedback button').click(); } return; }
+    if (state.answered) return;
+    if (state.q.type === 'num') {
+      if (/^[0-9]$/.test(e.key)) press(e.key);
+      else if (e.key === 'Backspace') { e.preventDefault(); press('del'); }
+      else if (e.key === 'Enter') { e.preventDefault(); press('ok'); }
+    } else {
+      const i = Number(e.key) - 1;
+      if (i >= 0 && i < state.q.options.length) submit(state.q.options[i]);
+      const map = { '>': '>', '<': '<', '=': '=' };
+      if (map[e.key] && state.q.options.includes(map[e.key])) submit(map[e.key]);
+    }
+    if (e.key === 'Escape' && state.opts.cancelable) { const s = state; close(); s.opts.onCancel && s.opts.onCancel(); }
+  };
+
+  DK.Ask = {
+    open(q, opts) {
+      if (!el) build();
+      state = { q, opts, val: '', t0: DK.now(), answered: false };
+      el.querySelector('.ask-title').textContent = opts.title || '回答問題';
+      el.querySelector('.ask-tier').textContent = q.isReview ? '錯題複習' : DK.TIER_NAME[q.tier] || '';
+      el.querySelector('.ask-tier').className = 'ask-tier t' + (q.isReview ? 'r' : q.tier);
+      el.querySelector('.ask-prompt').textContent = q.prompt;
+      el.querySelector('.ask-visual').innerHTML = q.visual || '';
+      el.querySelector('.ask-visual').classList.toggle('hidden', !q.visual);
+      el.querySelector('.ask-feedback').className = 'ask-feedback hidden';
+      el.querySelector('.ask-card').classList.remove('glow');
+      el.classList.toggle('wide', !!q.visual);
+      el.querySelector('.ask-close').classList.toggle('hidden', !opts.cancelable);
+      const right = el.querySelector('.ask-right');
+      if (q.type === 'num') renderNum(right, q); else renderChoice(right, q);
+      el.classList.remove('hidden');
+      if (opts.autoSpeak) DK.Sound.speak(q.speak || q.prompt);
+    },
+    isOpen: () => !!state,
+    close,
+  };
+})(window.DK);

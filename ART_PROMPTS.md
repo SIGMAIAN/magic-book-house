@@ -1,0 +1,71 @@
+# 換圖清單（給其他 AI 生圖用）
+
+目前遊戲裡的圖都是程式畫的簡單 Q 版圖。想換成更漂亮的圖時，照下表請其他 AI（例如 Muse、Midjourney、Gemini）生成，
+存成 PNG、檔名照表格，放進 `art/` 資料夾，重新整理網頁就會自動換上，**程式不用改**。
+沒放的圖會繼續用程式畫的版本，所以可以一張一張慢慢換。
+
+> 注意：只有放在 GitHub Pages（或其他正式網址）的版本會讀 `art/` 資料夾；Claude 的私人試玩網頁是單一檔案，固定用程式畫的圖。
+
+## 共通風格（每張圖的提示詞前面都加上這段）
+
+```
+Cute chibi (Q-version) illustration for a children's learning game, "Magic Book House" theme
+(a cozy magical library), soft pastel colors (lavender purple, warm gold, cream, mint, sky blue),
+thick rounded dark-purple outlines, flat shading with a little soft highlight, friendly and not scary,
+no text, no watermark, centered subject, transparent background, PNG.
+```
+
+背景圖（field_bg、map_bg）不要透明背景，其他都要透明背景。所有角色、怪物、生物請保持同一個畫風。
+
+## 主角、怪物、Boss
+
+| 檔名 | 內容 | 建議尺寸 | 提示詞（接在共通風格後面） |
+|---|---|---|---|
+| `art/fox.png` | 主角：小狐狸魔法師 | 512×512 | A small orange fox wizard with a big purple pointed hat with a gold star, a little cape, holding a magic wand with a star tip, cheerful pose, facing right |
+| `art/ink.png` | 一般墨水怪（墨水滴） | 256×256 | A small round black-blue ink droplet monster with big white eyes and a tiny mischievous grin, little drips at the bottom, facing right |
+| `art/bookworm.png` | 快速怪（書蟲，跑得快、血少） | 256×256 | A slim green bookworm with round glasses, wiggling fast, nibbling a corner of paper, facing right |
+| `art/inkblob.png` | 胖墨水團（跑得慢、血多） | 256×256 | A big chubby dark-purple ink blob monster with a full round belly and a sleepy happy face, facing right |
+| `art/elite.png` | 錯題菁英怪（錯題變成的發光大怪） | 384×384 | A larger ink monster wearing a glowing golden shield and a tiny crown, sparkling aura, still cute, facing right |
+| `art/boss.png` | Boss：算盤蟲王 | 512×512 | A king bug boss made with an abacus: its body is an abacus frame with colorful beads, a small gold crown, ink-stained hands, playful villain smile, facing left |
+
+## 幻想生物（卡牌，同一張圖用在守塔和卡牌）
+
+| 檔名 | 卡名 | 建議尺寸 | 提示詞 |
+|---|---|---|---|
+| `art/c_dragon.png` | 算數小龍 | 256×256 | A baby purple dragon that breathes a small fireball shaped like a number, tiny wings |
+| `art/c_hummingbird.png` | 數字蜂鳥 | 256×256 | A tiny bright hummingbird with sparkling fast wings and number-shaped feathers |
+| `art/c_penguin.png` | 雪花小企鵝 | 256×256 | A small round penguin with a snowflake scarf, blowing snowflakes |
+| `art/c_jellyfish.png` | 泡泡水母 | 256×256 | A floating pink jellyfish surrounded by shiny bubbles |
+| `art/c_fairy.png` | 治癒小精靈 | 256×256 | A tiny flower fairy with leaf wings sprinkling glowing pollen, a little heart nearby |
+| `art/c_owl.png` | 望遠貓頭鷹 | 256×256 | A wise round owl with a small telescope and big glasses |
+| `art/c_pegasus.png` | 旋風小飛馬 | 256×256 | A small white pegasus with flapping wings making a little whirlwind |
+| `art/c_turtle.png` | 書殼烏龜 | 256×256 | A turtle whose shell is a thick closed book, calm and sturdy, shield pose |
+| `art/c_kingdragon.png` | 九九神龍（傳說） | 256×256 | A legendary golden dragon wrapped around a glowing book of multiplication, majestic but cute, shiny rare look |
+
+## 小圖示
+
+| 檔名 | 內容 | 建議尺寸 | 提示詞 |
+|---|---|---|---|
+| `art/page.png` | 要守護的書頁（血量圖示） | 128×128 | A single glowing magic book page with a gold corner, simple icon |
+| `art/pack.png` | 神秘書頁（卡包） | 256×256 | A sealed magic scroll page tied with a purple ribbon and a star seal, sparkles |
+| `art/fragment.png` | 書頁碎片 | 128×128 | A small torn piece of glowing magic paper, simple icon |
+| `art/star.png` | 星星（拿到） | 128×128 | A shiny gold star with a cute face, simple icon |
+| `art/star_empty.png` | 星星（沒拿到） | 128×128 | A pale lavender outlined star, simple icon |
+| `art/lock.png` | 關卡鎖住 | 128×128 | A cute gold padlock with a small star, simple icon |
+
+## 背景（不要透明背景）
+
+| 檔名 | 內容 | 尺寸 | 提示詞 |
+|---|---|---|---|
+| `art/field_bg.png` | 守塔戰場（書房地板） | 1920×1080 | A top-down cozy magic library floor with light wooden planks, a row of bookshelves along the top edge, candles, potion bottles and stacks of books as decoration, a purple carpet path with gold edges that enters at the upper left, goes down, then up, then down again, and leaves at the lower right, where an open glowing magic book sits on a small wooden stand, no characters, no text. |
+| `art/map_bg.png` | 冒險地圖「數字之書房間」 | 1920×968 | A cute storybook map of a big magical library room, bookshelves around the edges, a dotted purple carpet trail with 8 small round spots winding from the bottom-left up to the top-right, ending at a glowing magic door with a star, no text |
+
+field_bg 的路線要大致符合遊戲裡的路線，否則怪物會走在地毯外面。遊戲畫面是 960×540，路線轉角大約在這些位置（左上角是 0,0）：
+從左邊 (0,140) 進來 → (220,140) → 往下到 (220,390) → (480,390) → 往上到 (480,150) → (735,150) → 往下到 (735,410) → 從右邊 (960,410) 離開。
+放了 field_bg 後，遊戲就不會再畫右下角那本「數字之書」，所以圖裡要記得畫出那本攤開的魔法書（大約在 905,400 附近）。
+
+## 放進遊戲
+
+1. 把圖存成上表的檔名（全部小寫、`.png`）。
+2. 放到專案的 `art/` 資料夾，推上 GitHub。
+3. 打開遊戲網頁重新整理。如果沒換上，可能是瀏覽器還在用舊的快取，關掉再開一次就好。
