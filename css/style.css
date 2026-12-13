@@ -47,6 +47,9 @@ code { background: #fff; padding: 1px 5px; border-radius: 5px; font-size: 13px; 
 .title-bug { position: absolute; width: 110px; bottom: 40px; z-index: 1; animation: bob 1.6s ease-in-out infinite; }
 .title-bug.b1 { left: 70px; } .title-bug.b2 { right: 80px; animation-delay: .5s; width: 130px; }
 @keyframes bob { 50% { transform: translateY(-8px); } }
+/* 3D 背景圖（標題、Boss 戰、勝利畫面；有載到圖時由程式加上 has-bg） */
+.screen.has-bg { background-size: cover; background-position: center; background-repeat: no-repeat; }
+#screen-boss.has-bg .boss-top > * { text-shadow: 0 1px 0 rgba(255, 255, 255, .8); }
 
 /* 選角色 */
 .profiles { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; align-content: center; flex: 1; padding: 16px; }

@@ -6,6 +6,18 @@
 
 > 注意：只有放在 GitHub Pages（或其他正式網址）的版本會讀 `art/` 資料夾；Claude 的私人試玩網頁是單一檔案，固定用程式畫的圖。
 
+## 目前狀態：3D 版（2026-12-13 換上）
+
+`art/` 裡已經有 27 張 3D 立體風格的圖，取代程式畫的版本：
+
+- 主角 4 張：fox、cat、owl、bear（512×512 透明 PNG）
+- 怪物和頭目 12 張：ink、bookworm、inkblob、elite、paperplane、bookcover、bubble、bubblet、ghostink、abacusbug、glutton、boss（512×512 透明 PNG）
+- 小圖示 6 張：page、pack、fragment、star、star_empty、lock（256×256 透明 PNG）
+- 背景 5 張：title_bg、map_bg、field_bg、boss_bg、win_bg（1600×900 JPG）
+
+原圖是 1600×1600（背景 1920×1080），放進遊戲前縮小、壓成 256 色 PNG（背景壓成 JPG），讓手機載得快。
+還沒換的是 9 張幻想生物卡（`c_` 開頭），目前仍是程式畫的平面圖；之後換的話也照下表檔名放進 `art/`，風格請跟上面 3D 圖一致。
+
 ## 共通風格（每張圖的提示詞前面都加上這段）
 
 ```
@@ -15,7 +27,7 @@ thick rounded dark-purple outlines, flat shading with a little soft highlight, f
 no text, no watermark, centered subject, transparent background, PNG.
 ```
 
-背景圖（field_bg、map_bg）不要透明背景，其他都要透明背景。所有角色、怪物、生物請保持同一個畫風。
+背景圖（`_bg` 結尾）不要透明背景，其他都要透明背景。所有角色、怪物、生物請保持同一個畫風（現在是 3D 立體風格，上面這段平面風格的提示詞是第一版用的）。
 
 ## 主角、怪物、Boss
 
@@ -67,15 +79,21 @@ no text, no watermark, centered subject, transparent background, PNG.
 
 | 檔名 | 內容 | 尺寸 | 提示詞 |
 |---|---|---|---|
-| `art/field_bg.png` | 守塔戰場（書房地板） | 1920×1080 | A top-down cozy magic library floor with light wooden planks, a row of bookshelves along the top edge, candles, potion bottles and stacks of books as decoration, a purple carpet path with gold edges that enters at the upper left, goes down, then up, then down again, and leaves at the lower right, where an open glowing magic book sits on a small wooden stand, no characters, no text. |
-| `art/map_bg.png` | 冒險地圖「數字之書房間」 | 1920×968 | A cute storybook map of a big magical library room, bookshelves around the edges, a dotted purple carpet trail with 8 small round spots winding from the bottom-left up to the top-right, ending at a glowing magic door with a star, no text |
+| `art/field_bg.jpg` | 守塔戰場（書房地板） | 1920×1080 | A top-down cozy magic library floor with light wooden planks, a row of bookshelves along the top edge, candles, potion bottles and stacks of books as decoration, a purple carpet path with gold edges that enters at the upper left, goes down, then up, then down again, and leaves at the lower right, where an open glowing magic book sits on a small wooden stand, no characters, no text. |
+| `art/map_bg.jpg` | 冒險地圖「數字之書房間」 | 1920×968 | A cute storybook map of a big magical library room, bookshelves around the edges, a dotted purple carpet trail with 8 small round spots winding from the bottom-left up to the top-right, ending at a glowing magic door with a star, no text |
 
-field_bg 的路線要大致符合遊戲裡的路線，否則怪物會走在地毯外面。遊戲畫面是 960×540，路線轉角大約在這些位置（左上角是 0,0）：
+| `art/title_bg.jpg` | 開始畫面 | 1920×1080 | 魔法書屋房間，中間留空放標題和按鈕 |
+| `art/boss_bg.jpg` | 頭目戰（遊戲會蓋一層淡霧讓角色和血條清楚） | 1920×1080 | 書房中間有發光魔法陣 |
+| `art/win_bg.jpg` | 過關畫面（輸的時候不用） | 1920×1080 | 彩帶和書頁飄落的慶祝畫面，中間留空 |
+
+背景圖存成 `.jpg`（檔名照上表），其他圖存成 `.png`。
+
+放了 field_bg 後，遊戲會照下面的路線在圖上畫魔法地毯（所以圖上不用畫地毯），也不會再畫程式的小裝飾和右下角的「數字之書」，所以圖裡要有那本攤開的魔法書。遊戲畫面是 960×540，路線轉角大約在這些位置（左上角是 0,0）：
 從左邊 (0,140) 進來 → (220,140) → 往下到 (220,390) → (480,390) → 往上到 (480,150) → (735,150) → 往下到 (735,410) → 從右邊 (960,410) 離開。
-放了 field_bg 後，遊戲就不會再畫右下角那本「數字之書」，所以圖裡要記得畫出那本攤開的魔法書（大約在 905,400 附近）。
+現在的 3D 戰場圖，魔法書在右下角大約 (840,445)，地毯最後一段在 y=410，會從書的上緣經過再出畫面。
 
 ## 放進遊戲
 
-1. 把圖存成上表的檔名（全部小寫、`.png`）。
+1. 把圖存成上表的檔名（全部小寫；背景 `.jpg`，其他 `.png`）。
 2. 放到專案的 `art/` 資料夾，推上 GitHub。
 3. 打開遊戲網頁重新整理。如果沒換上，可能是瀏覽器還在用舊的快取，關掉再開一次就好。

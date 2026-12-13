@@ -42,7 +42,14 @@
   const starsHtml = (n, size = 18) => [0, 1, 2].map((i) => `<img src="${DK.Art.url(i < n ? 'star' : 'star_empty')}" width="${size}" height="${size}" alt="">`).join('');
 
   // ---------- 開始 ----------
+  // 3D 背景圖（art/<key>.jpg 有載到才用；haze 是蓋在上面的一層淡霧，讓角色和血條看得清楚）
+  const setBg = (sel, key, haze) => {
+    const el = $(sel), on = !!(key && DK.Art.custom[key]);
+    el.classList.toggle('has-bg', on);
+    el.style.backgroundImage = on ? `${haze ? `linear-gradient(${haze}, ${haze}), ` : ''}url("${DK.Art.url(key)}")` : '';
+  };
   UI.render.title = () => {
+    setBg('#screen-title', 'title_bg');
     $('.title-bunny').src = DK.Art.url('fox');
     $('.title-bug.b1').src = DK.Art.url('ink'); $('.title-bug.b2').src = DK.Art.url('inkblob');
     const p = DK.Store.data.parent;
@@ -210,7 +217,7 @@
     const c = child(), st = MAP().stages[prep.i];
     c.deck = prep.deck.slice(); DK.Store.touch(c);
     const opts = { child: c, stage: st, stageIndex: prep.i, mode: prep.mode, deck: prep.deck.slice(), onEnd: (r) => finishStage(r), onPause: () => pause(true) };
-    if (st.kind === 'boss') { UI.show('boss'); DK.Boss.start(opts); }
+    if (st.kind === 'boss') { setBg('#screen-boss', 'boss_bg', 'rgba(255, 255, 255, .38)'); UI.show('boss'); DK.Boss.start(opts); }
     else { UI.show('td'); DK.TD.start(opts); }
   };
   const pause = (p) => { DK.TD.setPaused(p); $('#pauseMenu').classList.toggle('hidden', !p); };
@@ -231,6 +238,7 @@
     if (first && st.kind === 'boss') { c.packs++; packs++; }
     DK.Store.touch(c); DK.Store.flush();
     const title = r.win ? (st.kind === 'boss' ? `打倒${st.boss.name}了！` : '守住數字之書了！') : (st.kind === 'boss' ? `${st.boss.name}好強，再試一次！` : r.why === 'glutton' ? '大胃書蟲把數字之書吃掉了，再試一次！' : '書頁被偷光了，再試一次！');
+    setBg('#screen-result', r.win ? 'win_bg' : null); // 輸的時候不用勝利背景
     const box = $('#screen-result .result');
     box.innerHTML = `<img class="res-hero" src="${r.win ? heroUrl(c) : DK.Art.url(r.why === 'glutton' ? 'glutton' : 'ink')}" alt=""><h2>${title}</h2>
       <div class="stars-big">${starsHtml(r.stars, 44)}</div>

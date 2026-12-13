@@ -56,9 +56,18 @@
   }) || SLOTS.some(([sx, sy]) => Math.hypot(x - sx, y - sy) < r + 10) || (x > 850 && y > 320);
   const decoOk = deco.filter((d) => !nearPath(d.x, d.y, 50));
   const BOOK = ['#ef476f', '#7b5cff', '#4fc7a2', '#ffb000', '#5b7cff'];
+  // 魔法地毯（怪物走的路）
+  function drawCarpet(ctx) {
+    ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    const stroke = (w, c) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); PATH.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); };
+    stroke(66, '#3d2c5e'); stroke(60, '#ffd166'); stroke(50, '#8a5fd6');
+    ctx.setLineDash([3, 20]); stroke(6, '#ffe27a'); ctx.setLineDash([]);
+    ctx.restore();
+  }
   function drawBackground(ctx) {
     const bg = DK.Art.custom.field_bg && DK.Art.img('field_bg');
-    if (bg) { ctx.drawImage(bg, 0, 0, W, H); return; }
+    // 有 3D 背景圖：只在圖上照原路線畫魔法地毯（背景圖本身已經有書架和右下角的魔法書，不再畫程式的小裝飾和書）
+    if (bg) { ctx.drawImage(bg, 0, 0, W, H); drawCarpet(ctx); return; }
     // 木頭地板
     const g = ctx.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, '#ecdff9'); g.addColorStop(1, '#dccbf2');
@@ -72,11 +81,7 @@
     // 飄浮的小星星
     ctx.fillStyle = 'rgba(255,214,102,.55)';
     for (let i = 0; i < 40; i++) { const x = (i * 137) % W, y = 70 + ((i * 89) % (H - 80)); ctx.beginPath(); ctx.arc(x, y, 1.8 + (i % 3), 0, 7); ctx.fill(); }
-    // 魔法地毯（怪物走的路）
-    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-    const stroke = (w, c) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); PATH.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); };
-    stroke(66, '#3d2c5e'); stroke(60, '#ffd166'); stroke(50, '#8a5fd6');
-    ctx.setLineDash([3, 20]); stroke(6, '#ffe27a'); ctx.setLineDash([]);
+    drawCarpet(ctx);
     // 裝飾：一疊書、蠟燭、藥水瓶、星星
     decoOk.forEach((d) => {
       ctx.save(); ctx.translate(d.x, d.y); ctx.scale(d.s, d.s);

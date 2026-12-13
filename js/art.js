@@ -1,5 +1,6 @@
 // 美術：樣品階段用程式畫的 Q 版 SVG（魔法書屋世界觀）。
-// 換圖方式：把 PNG 放進 art/ 資料夾，檔名用下面的 key（例如 art/fox.png），重新整理就會自動換上，程式不用改。
+// 換圖方式：把 PNG 放進 art/ 資料夾，檔名用下面的 key（例如 art/fox.png；背景是 art/field_bg.jpg 這類 JPG），重新整理就會自動換上，程式不用改。
+// 正式網站的 art/ 已經放了 3D 版的主角、怪物、頭目、小圖示和背景；這裡的 SVG 是備用（私人試玩頁也用這些）。
 // 完整清單和每張圖的提示詞見 ART_PROMPTS.md。
 (function (DK) {
   const O = '#3d2c5e'; // 外框：墨水紫
@@ -320,7 +321,8 @@
   DK.HEROES = [{ key: 'fox', name: '小狐狸' }, { key: 'cat', name: '小貓咪' }, { key: 'owl', name: '貓頭鷹' }, { key: 'bear', name: '小熊' }];
 
   // 背景（守塔戰場與地圖）由程式現場畫；若放了 art/field_bg.png 或 art/map_bg.png 會改用圖片。
-  const KEYS = Object.keys(S).concat(['field_bg', 'map_bg']);
+  const BG_KEYS = ['field_bg', 'map_bg', 'title_bg', 'boss_bg', 'win_bg']; // 背景圖是 art/<key>.jpg，其他是 art/<key>.png
+  const KEYS = Object.keys(S).concat(BG_KEYS);
   const urls = {}, imgs = {};
   Object.keys(S).forEach((k) => (urls[k] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(S[k])));
 
@@ -333,14 +335,14 @@
       if (!imgs[k] && urls[k]) { const im = new Image(); im.src = urls[k]; imgs[k] = im; }
       return imgs[k];
     },
-    // 試著載入 art/<key>.png，成功就換掉內建圖
+    // 試著載入 art/<key>.png（背景是 .jpg），成功就換掉內建圖
     loadOverrides() {
       if (DK.SINGLE_FILE) return Promise.resolve();
       return Promise.all(KEYS.map((k) => new Promise((res) => {
         const im = new Image();
         im.onload = () => { urls[k] = im.src; imgs[k] = im; Art.custom[k] = true; res(); };
         im.onerror = () => res();
-        im.src = `art/${k}.png`;
+        im.src = `art/${k}.${BG_KEYS.includes(k) ? 'jpg' : 'png'}`;
       })));
     },
     keys: KEYS,

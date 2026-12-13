@@ -87,7 +87,7 @@
       const ab = Math.min(b.shield, atk); b.shield -= ab; const dmg = atk - ab; b.hp -= dmg;
       shake('.hero-fig'); num('.hero-fig', dmg ? `-${dmg}` : '擋住了！', dmg ? '' : 'shield'); DK.Sound.steal();
       el('.boss-fig').classList.add('lunge'); setTimeout(() => el('.boss-fig').classList.remove('lunge'), 400);
-      log(`${b.name}使出<b>${mv.say}</b>！${ab ? `護盾擋下 ${ab} 點，` : ''}小狐狸受到 ${dmg} 點傷害。`);
+      log(`${b.name}使出<b>${mv.say}</b>！${ab ? `護盾擋下 ${ab} 點，` : ''}${b.heroName || '小狐狸'}受到 ${dmg} 點傷害。`);
     } else log(`${b.name}使出<b>${mv.say}</b>！`);
     b.turn++; b.nextMove = PATTERN[(b.turn - 1) % PATTERN.length];
     render();
@@ -112,7 +112,11 @@
         bossHp: bossMax, bossMax, bossShield: 0, hp: HERO_HP, shield: 0, turn: 1, nextMove: PATTERN[0], hand: [], res: { correct: 0, wrong: 0 }, onEnd: opts.onEnd, over: false, name: st.boss.name };
       el('.boss-name').textContent = st.boss.name;
       el('.boss-fig img').src = DK.Art.url('boss');
-      el('.hero-fig img').src = DK.Art.url('fox');
+      // 頭目戰主角跟著小孩選的角色（圖、名字、戰鬥訊息）
+      const hk = DK.Art.hero(opts.child), hn = (DK.HEROES.find((h) => h.key === hk) || { name: '小狐狸' }).name;
+      B.heroName = hn;
+      el('.hero-fig img').src = DK.Art.url(hk); el('.hero-fig img').alt = `${hn}魔法師`;
+      const hl = el('.side.hero > b'); if (hl) hl.textContent = `${hn}魔法師`;
       el('.boss-fig').classList.remove('beaten');
       log(`${st.boss.name}想把數字之書的書頁全部吃掉！選一張卡，回答題目來發動魔法。`);
       render(); draw();
