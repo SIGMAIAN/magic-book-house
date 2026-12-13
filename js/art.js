@@ -76,6 +76,64 @@
   // 怪物：錯題菁英怪（發光、戴王冠）
   S.elite = svg(inkDrop('#ffc93c', '#fff3b0', '') + crown(50, 16, 0.85) + sparkle(14, 40, 0.8) + sparkle(88, 70, 0.7) + sparkle(84, 26, 0.55));
 
+  // 第二階段新墨水怪
+  // 紙飛機怪：用作業紙摺成的紙飛機，直線飛
+  S.paperplane = svg(`<ellipse cx="46" cy="92" rx="22" ry="3.6" fill="#000" opacity=".1"/>
+    <path d="M6 52 L94 30 L40 62 Z" fill="#fffaf0" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M40 62 L94 30 L52 80 Z" fill="#dfe7ff" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M40 62 L46 72 L52 80" fill="none" stroke="${O}" stroke-width="2"/>
+    <path d="M18 50 h20 M22 55 h14" stroke="#9fd8ff" stroke-width="1.6"/>
+    <path d="M62 40 Q60 50 66 52 Q74 52 72 42 Z" fill="#4b4fc9" opacity=".9"/>
+    ${wEyes(56, 70, 46, 4.6)}
+    <path d="M58 56 Q63 60 68 56" fill="none" stroke="${O}" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M2 34 h10 M0 42 h8 M4 26 h6" stroke="#b8a8ff" stroke-width="2.6" stroke-linecap="round"/>`);
+  // 書皮盾牌怪：墨水滴舉著一本書當盾牌
+  S.bookcover = svg(inkDrop('#3d6fb8', '#9fd0ff', `
+    <g transform="translate(70 62) rotate(-6)"><rect x="-16" y="-22" width="30" height="40" rx="4" fill="#3a86c8" stroke="${O}" stroke-width="2.6"/>
+      <rect x="-12" y="-18" width="22" height="32" rx="2" fill="none" stroke="#ffd166" stroke-width="2"/>
+      <path d="M-1 -10 L2 -3 L9 -3 L3 1 L5 8 L-1 4 L-7 8 L-5 1 L-11 -3 L-4 -3 Z" fill="#ffd166" stroke="${O}" stroke-width="1.2" stroke-linejoin="round"/></g>`));
+  // 墨水泡泡怪：一顆大泡泡，打破會分裂
+  const bubbleBody = (r) => `${shadow(50, 93, r * 0.8)}
+    <circle cx="50" cy="${90 - r}" r="${r}" fill="#a88bff" fill-opacity=".85" stroke="${O}" stroke-width="2.6"/>
+    <path d="M${50 - r * 0.6} ${90 - r * 1.3} Q${50 - r * 0.4} ${90 - r * 1.75} ${50 - r * 0.05} ${90 - r * 1.8}" fill="none" stroke="#fff" stroke-width="${r * 0.14}" stroke-linecap="round" opacity=".85"/>
+    <circle cx="${50 + r * 0.55}" cy="${90 - r * 1.45}" r="${r * 0.1}" fill="#fff" opacity=".9"/>
+    ${wEyes(50 - r * 0.32, 50 + r * 0.32, 90 - r * 0.95, r * 0.17)}
+    <path d="M${50 - r * 0.16} ${90 - r * 0.6} Q50 ${90 - r * 0.42} ${50 + r * 0.16} ${90 - r * 0.6}" fill="#fff" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/>`;
+  S.bubble = svg(bubbleBody(38) + '<circle cx="14" cy="30" r="6" fill="#c9b8ff" stroke="#3d2c5e" stroke-width="1.6"/><circle cx="88" cy="22" r="4" fill="#c9b8ff" stroke="#3d2c5e" stroke-width="1.4"/>');
+  S.bubblet = svg(bubbleBody(30));
+  // 隱形墨怪：半透明的墨水小幽靈
+  S.ghostink = svg(`${shadow(50, 93, 24)}
+    <path d="M24 86 L24 46 Q24 16 50 16 Q76 16 76 46 L76 86 L68 79 L59 87 L50 79 L41 87 L32 79 Z" fill="#7d8bd6" fill-opacity=".75" stroke="${O}" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="6 3"/>
+    <path d="M34 30 Q30 38 30 48" fill="none" stroke="#e0e6ff" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+    ${wEyes(41, 59, 46, 6)}
+    <ellipse cx="50" cy="60" rx="4" ry="5" fill="#2a1f40"/>
+    ${sparkle(84, 30, 0.6, '#e0e6ff')}${sparkle(14, 56, 0.45, '#e0e6ff')}`);
+  // 算盤蟲：背著算盤的小蟲，停下來會縮成一團
+  S.abacusbug = svg(`${shadow(50, 93, 32)}
+    <g stroke="${O}" stroke-width="2.4" stroke-linecap="round"><line x1="28" y1="80" x2="26" y2="90"/><line x1="42" y1="82" x2="42" y2="90"/><line x1="58" y1="82" x2="58" y2="90"/><line x1="72" y1="80" x2="74" y2="90"/></g>
+    <ellipse cx="50" cy="66" rx="34" ry="18" fill="#f2b45a" stroke="${O}" stroke-width="2.6"/>
+    <rect x="22" y="40" width="50" height="26" rx="4" fill="#c98a4b" stroke="${O}" stroke-width="2.4"/>
+    <rect x="26" y="44" width="42" height="18" rx="2" fill="#fff3dc" stroke="${O}" stroke-width="1.4"/>
+    <g stroke="#a8743d" stroke-width="1.4"><line x1="26" y1="50" x2="68" y2="50"/><line x1="26" y1="57" x2="68" y2="57"/></g>
+    ${[0, 1, 2, 3, 4].map((i) => `<ellipse cx="${31 + i * 8}" cy="50" rx="3.2" ry="2.6" fill="${['#ef476f', '#06d6a0', '#ffd166', '#7b5cff', '#ef476f'][i]}" stroke="${O}" stroke-width="1"/><ellipse cx="${31 + i * 8}" cy="57" rx="3.2" ry="2.6" fill="${['#ffd166', '#7b5cff', '#ef476f', '#06d6a0', '#ffd166'][i]}" stroke="${O}" stroke-width="1"/>`).join('')}
+    <circle cx="80" cy="58" r="15" fill="#8ad65b" stroke="${O}" stroke-width="2.5"/>
+    ${eyes(76, 86, 56, 2.8)}
+    <path d="M77 63 Q81 66 85 63" fill="none" stroke="${O}" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M76 44 Q72 34 66 33 M86 44 Q90 34 96 34" fill="none" stroke="${O}" stroke-width="2" stroke-linecap="round"/>`);
+  // 第 4 關小頭目：大胃書蟲（很胖、張大嘴、肚子裡有書頁）
+  S.glutton = svg(`${shadow(50, 94, 42)}
+    <g stroke="${O}" stroke-width="2.6"><circle cx="16" cy="70" r="13" fill="#7cc84f"/><circle cx="32" cy="66" r="17" fill="#8ad65b"/></g>
+    <circle cx="60" cy="56" r="34" fill="#8ad65b" stroke="${O}" stroke-width="2.8"/>
+    <ellipse cx="58" cy="72" rx="20" ry="13" fill="#c9f0a8" stroke="${O}" stroke-width="2"/>
+    <path d="M50 66 h14 M48 72 h18 M50 78 h14" stroke="#7cb85a" stroke-width="2" stroke-linecap="round"/>
+    <path d="M50 22 Q44 8 34 6 M70 22 Q76 8 86 6" fill="none" stroke="${O}" stroke-width="2.6" stroke-linecap="round"/>
+    <circle cx="33" cy="6" r="4.4" fill="#ef476f" stroke="${O}" stroke-width="2"/><circle cx="87" cy="6" r="4.4" fill="#ef476f" stroke="${O}" stroke-width="2"/>
+    ${wEyes(50, 70, 40, 7)}
+    <path d="M42 30 L54 34 M78 30 L66 34" stroke="${O}" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M46 52 Q60 66 74 52 Q60 58 46 52 Z" fill="#ef476f" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M50 53 l2 3 l2 -2.4 M66 53 l2 2.4 l2 -3" fill="#fff" stroke="${O}" stroke-width="1"/>
+    <g transform="translate(88 70) rotate(18)"><path d="M-8 -9 H5 L9 -5 V9 H-8 Z" fill="#fffaf0" stroke="${O}" stroke-width="2"/></g>`, '-4 -6 104 106');
+
   // 房間 Boss：算盤蟲王
   const beads = (y, cols) => cols.map((c, i) => `<ellipse cx="${24 + i * 9}" cy="${y}" rx="4.2" ry="3.4" fill="${c}" stroke="${O}" stroke-width="1.4"/>`).join('');
   S.boss = svg(`${shadow(50, 95, 42)}
@@ -289,7 +347,7 @@
     // 這個小孩選的主角圖 key（沒選過或不認得的值一律用小狐狸）
     hero: (c) => (c && DK.HEROES.some((h) => h.key === c.hero) ? c.hero : 'fox'),
     // 怪物種類 → 圖的 key（存檔和關卡資料沿用舊的種類代號，圖用新名字）
-    monster: { bug: 'ink', fast: 'bookworm', fat: 'inkblob', elite: 'elite' },
+    monster: { bug: 'ink', fast: 'bookworm', fat: 'inkblob', elite: 'elite', plane: 'paperplane', cover: 'bookcover', bubble: 'bubble', bubblet: 'bubblet', ghost: 'ghostink', abacus: 'abacusbug', glutton: 'glutton' },
   };
   DK.Art = Art;
 })(window.DK);

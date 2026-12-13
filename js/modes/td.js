@@ -10,6 +10,31 @@
     fast: { hp: 7, speed: 84, size: 42, steal: 1 },
     fat: { hp: 28, speed: 34, size: 58, steal: 1 },
     elite: { hp: 55, speed: 26, size: 66, steal: 2 },
+    // 第二階段新墨水怪（第 3 關以後才出現）
+    plane: { hp: 6, speed: 92, size: 46, steal: 1, fly: true }, // 紙飛機怪：不走地毯，直線飛向數字之書
+    cover: { hp: 14, speed: 40, size: 54, steal: 1, guard: 4 }, // 書皮盾牌怪：前面的書皮盾要先打掉 4 下
+    bubble: { hp: 12, speed: 44, size: 52, steal: 1, split: 2 }, // 墨水泡泡怪：打破會分成 2 個小泡泡
+    bubblet: { hp: 3, speed: 60, size: 30, steal: 1 }, // 小泡泡
+    ghost: { hp: 10, speed: 46, size: 48, steal: 1, hidden: true }, // 隱形墨怪：看不見、打不到，答對一題才現形
+    abacus: { hp: 16, speed: 62, size: 52, steal: 1, stopGo: true }, // 算盤蟲：走走停停，停下來縮成一團時比較耐打
+    glutton: { hp: 110, speed: 19, size: 96, steal: 0, boss: true }, // 第 4 關小頭目大胃書蟲：吃到路上的書頁會變快，要打倒才過關
+  };
+  // 紙飛機怪的直線航道（從左上飛向數字之書）
+  const FLY = { x1: -30, y1: 118, x2: 900, y2: 380 }; FLY.len = Math.hypot(FLY.x2 - FLY.x1, FLY.y2 - FLY.y1);
+  // 大胃書蟲會吃的書頁，放在地毯上這些位置（佔全程的比例）
+  const FOOD_AT = [0.3, 0.55, 0.8];
+  // 新墨水怪的名字和介紹（關卡準備畫面用）
+  DK.MONSTER_INFO = {
+    bug: { name: '墨水滴', desc: '最常見的墨水怪。' },
+    fast: { name: '書蟲', desc: '跑得快，但血很少。' },
+    fat: { name: '胖墨水團', desc: '走得慢，血很多。' },
+    elite: { name: '菁英怪', desc: '有護盾，點它答題才打得破。' },
+    plane: { name: '紙飛機怪', desc: '不走地毯，直線飛過來！望遠貓頭鷹和會飛的生物打它特別痛。', isNew: true },
+    cover: { name: '書皮盾牌怪', desc: '前面有書皮盾，要多打幾下才打得破。書殼烏龜破盾最快。', isNew: true },
+    bubble: { name: '墨水泡泡怪', desc: '打破會分成兩個小泡泡。泡泡水母一次炸掉一群。', isNew: true },
+    ghost: { name: '隱形墨怪', desc: '一開始看不見也打不到，答對一題它就會現形！望遠貓頭鷹看得見它。', isNew: true },
+    abacus: { name: '算盤蟲', desc: '走走停停，停下來縮成一團時比較難打，趁它走路時打！', isNew: true },
+    glutton: { name: '大胃書蟲', desc: '小頭目！會吃掉地毯上的書頁變快，一定要打倒它才過關。', isNew: true, boss: true },
   };
   const MAX_CAKES = 10;
   const seg = []; let totalLen = 0;
@@ -95,7 +120,7 @@
       const hpScale = (1 + this.idx * 0.12) * m.hp;
       this.stage.waves.forEach((w) => {
         if (w.wait) { t += w.wait; return; }
-        const n = w.type === 'elite' ? w.n : Math.max(1, Math.round(w.n * m.count * 1.35));
+        const n = w.type === 'elite' || w.type === 'glutton' ? w.n : Math.max(1, Math.round(w.n * m.count * 1.35));
         for (let i = 0; i < n; i++) { list.push({ t, type: w.type }); t += (w.gap || 3) / Math.sqrt(m.count); }
       });
       // 錯題複習怪：到期的錯題，最多 3 隻
@@ -107,13 +132,21 @@
       });
       list.sort((a, b) => a.t - b.t);
       this.schedule = list; this.total = list.length; this.spawned = 0; this.hpScale = hpScale;
+      this.food = list.some((s) => s.type === 'glutton') ? FOOD_AT.map((f) => ({ d: f * totalLen, eaten: false, ...posAt(f * totalLen) })) : [];
     }
     spawn(s) {
       const b = MON[s.type];
       const hp = Math.round(b.hp * this.hpScale);
       const mon = { id: DK.uid(), type: s.type, hp, maxHp: hp, speed: b.speed * this.mode.speed, size: b.size, steal: b.steal, d: 0, x: -30, y: 140, slowT: 0, slowF: 1, wob: Math.random() * 6, hit: 0 };
       if (s.type === 'elite') { mon.shield = true; mon.review = s.review || null; }
+      if (b.fly) { mon.fly = true; mon.fd = 0; mon.x = FLY.x1; mon.y = FLY.y1; }
+      if (b.guard) mon.guard = b.guard;
+      if (b.hidden) mon.hidden = true;
+      if (b.stopGo) { mon.stopGo = true; mon.sgT = 0; mon.stopped = false; }
+      if (b.boss) { mon.boss = true; this.toast('小頭目大胃書蟲來了！'); }
+      if (s.d) { mon.d = s.d; const p = posAt(s.d); mon.x = p.x; mon.y = p.y; }
       this.mons.push(mon);
+      return mon;
     }
     // ---------- 答題 ----------
     askTower(tw) {
@@ -148,21 +181,32 @@
         this.combo = ms < 9000 ? this.combo + 1 : 1;
         this.bestCombo = Math.max(this.bestCombo, this.combo);
         if (this.combo >= 2) { DK.Sound.combo(this.combo); this.toast(`連擊 ×${this.combo}`); }
+        // 答對一題：場上的隱形墨怪全部現形
+        this.mons.filter((m) => !m.dead && m.hidden).forEach((m) => { m.hidden = false; this.float(m.x, m.y - 40, '現形了！', '#5a3ec8'); });
       } else { this.res.wrong++; this.combo = 0; }
       then(ok);
       DK.Store.touch(this.child);
       this.updateHud();
     }
     // ---------- 戰鬥 ----------
-    damage(mon, dmg, ignoreShield) {
+    damage(mon, dmg, ignoreShield, td) {
       if (mon.dead) return;
-      const d = mon.shield && !ignoreShield ? dmg * 0.2 : dmg;
+      let d = mon.shield && !ignoreShield ? dmg * 0.2 : dmg;
+      if (td && td.vs && td.vs[mon.type]) d *= td.vs[mon.type]; // 卡牌對某種墨水怪特別有效
+      if (mon.guard > 0) { // 書皮盾：每下只打進 35%，盾牌少 1 格（書殼烏龜一次 2 格）
+        d *= 0.35; mon.guard -= (td && td.guardBreak) || 1;
+        if (mon.guard <= 0) { mon.guard = 0; this.float(mon.x, mon.y - 44, '盾牌破了！', '#3a86c8'); }
+      }
+      if (mon.stopped) d *= 0.4; // 算盤蟲縮成一團
       mon.hp -= d; mon.hit = 0.12;
       if (mon.hp <= 0) this.kill(mon);
     }
     kill(mon) {
       if (mon.dead) return;
       mon.dead = true; this.res.killed++; DK.Sound.pop();
+      const sp = MON[mon.type] && MON[mon.type].split;
+      if (sp) { for (let i = 0; i < sp; i++) this.spawn({ type: 'bubblet', d: Math.max(0, mon.d - 10 - i * 22) }); this.float(mon.x, mon.y - 40, '分裂了！', '#5a3ec8'); }
+      if (mon.boss) { this.float(mon.x, mon.y - 60, '打倒大胃書蟲了！', '#e09b00'); this.toast('打倒小頭目！'); }
       for (let i = 0; i < 8; i++) this.fx.push({ kind: 'spark', x: mon.x, y: mon.y, vx: (Math.random() - 0.5) * 220, vy: (Math.random() - 0.8) * 200, t: 0.6, c: DK.pick(['#8b6cff', '#ffd166', '#7ed6c1', '#c9b6ff']) });
     }
     float(x, y, text, color) { this.fx.push({ kind: 'text', x, y, text, color, t: 1.2 }); }
@@ -176,8 +220,18 @@
       for (const m of this.mons) {
         if (m.dead) continue;
         if (m.slowT > 0) m.slowT -= dt; else m.slowF = 1;
-        m.d += m.speed * m.slowF * dt; m.wob += dt * 8; if (m.hit > 0) m.hit -= dt;
-        const p = posAt(m.d); m.x = p.x; m.y = p.y; m.dir = p.dx >= 0 ? 1 : -1; if (p.dx === 0) m.dir = m.dir || 1;
+        m.wob += dt * 8; if (m.hit > 0) m.hit -= dt;
+        if (m.stopGo) { m.sgT += dt; const cyc = m.sgT % 3.6; m.stopped = cyc > 2.2; } // 走 2.2 秒、停 1.4 秒
+        const v = m.stopped ? 0 : m.speed * m.slowF * dt;
+        if (m.fly) { // 紙飛機：直線飛，進度換算成地毯上的距離（給塔判斷誰跑最前面）
+          m.fd += v; const f = Math.min(1, m.fd / FLY.len);
+          m.x = FLY.x1 + (FLY.x2 - FLY.x1) * f; m.y = FLY.y1 + (FLY.y2 - FLY.y1) * f; m.dir = 1; m.d = f * totalLen;
+        } else {
+          m.d += v;
+          const p = posAt(m.d); m.x = p.x; m.y = p.y; m.dir = p.dx >= 0 ? 1 : -1; if (p.dx === 0) m.dir = m.dir || 1;
+        }
+        if (m.boss) this.food.forEach((f) => { if (!f.eaten && m.d >= f.d) { f.eaten = true; m.speed *= 1.3; this.float(m.x, m.y - 70, '吃掉書頁，變快了！', '#ef476f'); DK.Sound.steal(); } });
+        if (m.boss && m.d >= totalLen) { m.dead = true; m.escaped = true; this.res.why = 'glutton'; this.cakes = 0; DK.Sound.steal(); this.updateHud(); this.end(false); continue; }
         if (m.d >= totalLen) {
           m.dead = true; m.escaped = true; this.cakes -= m.steal; DK.Sound.steal();
           this.float(900, 330, `被偷走 ${m.steal} 張書頁`, '#5a3ec8');
@@ -190,16 +244,16 @@
         if (tw.charge <= 0) continue;
         tw.charge -= dt; tw.cd -= dt;
         if (tw.cd > 0) continue;
-        const td = tw.card.td, inRange = this.mons.filter((m) => !m.dead && Math.hypot(m.x - tw.x, m.y - tw.y) <= td.range);
+        const td = tw.card.td, inRange = this.mons.filter((m) => !m.dead && (!m.hidden || td.seeGhost) && Math.hypot(m.x - tw.x, m.y - tw.y) <= td.range);
         if (!inRange.length) continue;
         tw.cd = td.rate;
         const dmg = td.dmg * tw.mult * (1 + 0.1 * Math.min(this.combo, 5));
         if (td.all) {
-          inRange.forEach((m) => { this.damage(m, dmg); if (td.slow) { m.slowF = td.slow; m.slowT = 1.5; } });
+          inRange.forEach((m) => { this.damage(m, dmg, false, td); if (td.slow) { m.slowF = td.slow; m.slowT = 1.5; } });
           this.fx.push({ kind: 'ring', x: tw.x, y: tw.y, r: td.range, t: 0.4 });
         } else {
           const target = inRange.sort((a, b) => b.d - a.d)[0];
-          this.shots.push({ x: tw.x, y: tw.y - 20, target, dmg, splash: td.splash || 0, slow: td.slow || 0, card: tw.cardId });
+          this.shots.push({ x: tw.x, y: tw.y - 20, target, dmg, splash: td.splash || 0, slow: td.slow || 0, card: tw.cardId, td });
         }
         DK.Sound.shoot();
       }
@@ -209,8 +263,8 @@
         if (dist <= step + 6 || s.target.dead) {
           s.done = true;
           if (s.target.dead && !s.splash) continue;
-          if (s.splash) { this.mons.forEach((m) => { if (!m.dead && Math.hypot(m.x - tx, m.y - ty) <= s.splash) this.damage(m, s.dmg); }); this.fx.push({ kind: 'ring', x: tx, y: ty, r: s.splash, t: 0.3 }); }
-          else this.damage(s.target, s.dmg);
+          if (s.splash) { this.mons.forEach((m) => { if (!m.dead && (!m.hidden || s.td.seeGhost) && Math.hypot(m.x - tx, m.y - ty) <= s.splash) this.damage(m, s.dmg, false, s.td); }); this.fx.push({ kind: 'ring', x: tx, y: ty, r: s.splash, t: 0.3 }); }
+          else this.damage(s.target, s.dmg, false, s.td);
           if (s.slow && !s.target.dead) { s.target.slowF = s.slow; s.target.slowT = 2; }
         } else { s.x += (dx / dist) * step; s.y += (dy / dist) * step; }
       }
@@ -260,6 +314,10 @@
         ctx.fillStyle = '#3d2c5e'; ctx.beginPath(); ctx.arc(tw.x - 32, tw.y + 26, 11, 0, 7); ctx.fill();
         ctx.fillStyle = '#fff'; ctx.font = '700 14px Huninn, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(tw.i + 1), tw.x - 32, tw.y + 27);
       }
+      // 地毯上給大胃書蟲吃的書頁
+      for (const f of this.food) if (!f.eaten) ctx.drawImage(A.img('page'), f.x - 15, f.y - 18, 30, 30);
+      // 紙飛機怪的航道（有紙飛機時畫虛線）
+      if (this.mons.some((m) => !m.dead && m.fly)) { ctx.save(); ctx.strokeStyle = 'rgba(90,62,200,.35)'; ctx.lineWidth = 3; ctx.setLineDash([10, 12]); ctx.beginPath(); ctx.moveTo(FLY.x1, FLY.y1); ctx.lineTo(FLY.x2, FLY.y2); ctx.stroke(); ctx.restore(); }
       // 怪物
       const mons = this.mons.filter((m) => !m.dead).sort((a, b) => a.y - b.y);
       for (const m of mons) {
@@ -272,6 +330,8 @@
         }
         if (m.dir < 0) ctx.scale(-1, 1);
         if (m.hit > 0) ctx.globalAlpha = 0.6;
+        if (m.hidden) ctx.globalAlpha = 0.14 + 0.06 * Math.sin(m.wob); // 隱形中：只看得到淡淡的影子
+        if (m.stopped) ctx.scale(1.06, 0.84); // 算盤蟲縮成一團
         if (m.slowF < 1) { ctx.fillStyle = 'rgba(160,231,216,.55)'; ctx.beginPath(); ctx.ellipse(0, s * 0.35, s * 0.55, s * 0.18, 0, 0, 7); ctx.fill(); }
         ctx.drawImage(DK.Art.img(DK.Art.monster[m.type] || m.type), -s / 2, -s / 2 - 8, s, s);
         ctx.restore();
@@ -285,10 +345,24 @@
           ctx.beginPath(); ctx.roundRect(m.x - w / 2, m.y - s * 0.6 - 34 - hop, w, 22, 11); ctx.fill(); ctx.stroke();
           ctx.fillStyle = m.review ? '#b07800' : '#1d4f7a'; ctx.fillText(label, m.x, m.y - s * 0.6 - 23 - hop);
         }
+        if (m.guard > 0) { // 書皮盾剩幾格
+          for (let k = 0; k < m.guard; k++) { ctx.fillStyle = '#3a86c8'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(m.x - m.guard * 6 + k * 12, m.y - s * 0.6 - 18 - hop, 10, 10, 3); ctx.fill(); ctx.stroke(); }
+        }
+        if (m.hidden) { ctx.fillStyle = '#5a3ec8'; ctx.font = '700 13px Huninn, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.globalAlpha = 0.7; ctx.fillText('答對就現形', m.x, m.y - s * 0.6 - 10 - hop); ctx.globalAlpha = 1; }
+        if (m.boss) continue; // 小頭目的血條畫在上面
         if (m.hp < m.maxHp) {
           const w = s * 0.8; ctx.fillStyle = 'rgba(61,44,94,.35)'; ctx.fillRect(m.x - w / 2, m.y + s * 0.36, w, 6);
           ctx.fillStyle = m.type === 'elite' ? '#ffb000' : '#ef476f'; ctx.fillRect(m.x - w / 2, m.y + s * 0.36, w * Math.max(0, m.hp / m.maxHp), 6);
         }
+      }
+      // 小頭目大血條
+      const boss = this.mons.find((m) => !m.dead && m.boss);
+      if (boss) {
+        ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.strokeStyle = '#3d2c5e'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.roundRect(300, 64, 360, 38, 14); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = 'rgba(61,44,94,.25)'; ctx.fillRect(400, 76, 248, 14);
+        ctx.fillStyle = '#ef476f'; ctx.fillRect(400, 76, 248 * Math.max(0, boss.hp / boss.maxHp), 14);
+        ctx.fillStyle = '#3d2c5e'; ctx.font = '700 15px Huninn, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('大胃書蟲', 312, 84);
       }
       // 子彈
       for (const s of this.shots) {
@@ -320,7 +394,7 @@
       c.innerHTML = `<img src="${DK.Art.url('page')}" alt=""><b>${this.cakes}</b><span>/${MAX_CAKES}</span>`;
       const left = this.schedule.length - this.spawned + this.mons.filter((m) => !m.dead).length;
       DK.$('#tdBugs').textContent = `剩下 ${left} 隻墨水怪`;
-      DK.$('#tdProg').style.width = `${Math.round(((this.total - left) / Math.max(1, this.total)) * 100)}%`;
+      DK.$('#tdProg').style.width = `${Math.max(0, Math.round(((this.total - left) / Math.max(1, this.total)) * 100))}%`; // 泡泡分裂出來的小泡泡不會讓進度條變負
       DK.$('#tdCombo').textContent = this.combo >= 2 ? `連擊 ×${this.combo}` : `答對 ${this.res.correct} 題`;
     }
     pointer(x, y) {

@@ -181,7 +181,12 @@
     const c = child(), st = MAP().stages[prep.i], s = stageState(c, st.id);
     $('#prepTitle').textContent = `第 ${prep.i + 1} 關　${st.name}`;
     const kindText = st.kind === 'boss' ? 'Boss 卡牌對戰：回合制，慢慢想沒關係。' : st.kind === 'elite' ? '菁英關：發光的菁英怪有護盾，要點它答題才打得破。' : '守塔關：點幻想生物答題，答對就施放魔法。';
-    $('#prepInfo').innerHTML = `<p class="kind">${kindText}</p><div class="stars-big">${starsHtml(s.stars, 26)}</div>
+    // 這關會出現的墨水怪；第一次出現的新墨水怪標「新！」並說明打法
+    const types = st.waves ? [...new Set(st.waves.filter((w) => w.type).map((w) => w.type))] : [];
+    const firstAt = (t) => MAP().stages.findIndex((x) => x.waves && x.waves.some((w) => w.type === t));
+    const fresh = types.filter((t) => DK.MONSTER_INFO[t] && DK.MONSTER_INFO[t].isNew && firstAt(t) === prep.i);
+    const monHtml = types.length ? `<div class="mon-intro">${types.map((t) => { const mi = DK.MONSTER_INFO[t] || { name: t }; return `<span class="mon-chip${fresh.includes(t) ? ' new' : ''}${mi.boss ? ' boss' : ''}"><img src="${DK.Art.url(DK.Art.monster[t] || t)}" alt="">${esc(mi.name)}${fresh.includes(t) ? '<i>新！</i>' : ''}</span>`; }).join('')}</div>${fresh.map((t) => `<p class="mon-tip"><b>${esc(DK.MONSTER_INFO[t].name)}</b>：${esc(DK.MONSTER_INFO[t].desc)}</p>`).join('')}` : '';
+    $('#prepInfo').innerHTML = `<p class="kind">${kindText}</p>${monHtml}<div class="stars-big">${starsHtml(s.stars, 26)}</div>
       <ul class="topics">${Object.keys(st.topics).map((t) => `<li><b>${esc(DK.Q.topics[t].name)}</b><span class="tier t${DK.Adaptive.tier(c, t)}">${DK.TIER_NAME[DK.Adaptive.tier(c, t)]}</span></li>`).join('')}</ul>`;
     const modes = $('#screen-prep .modes');
     modes.innerHTML = Object.entries(DK.MODES).map(([k, m]) => `<button class="mode ${k === prep.mode ? 'on' : ''}" data-m="${k}" type="button"><b>${m.name}</b><span>${k === 'easy' ? '答題時遊戲會停下來' : k === 'normal' ? '答題時遊戲變慢動作' : '墨水怪更多更快更硬'}</span><span class="rw">獎勵 ${'★'.repeat(m.reward)}</span></button>`).join('');
@@ -225,9 +230,9 @@
     if (first && st.firstReward) { newCard = st.firstReward; addCard(c, newCard); }
     if (first && st.kind === 'boss') { c.packs++; packs++; }
     DK.Store.touch(c); DK.Store.flush();
-    const title = r.win ? (st.kind === 'boss' ? `打倒${st.boss.name}了！` : '守住數字之書了！') : (st.kind === 'boss' ? `${st.boss.name}好強，再試一次！` : '書頁被偷光了，再試一次！');
+    const title = r.win ? (st.kind === 'boss' ? `打倒${st.boss.name}了！` : '守住數字之書了！') : (st.kind === 'boss' ? `${st.boss.name}好強，再試一次！` : r.why === 'glutton' ? '大胃書蟲把數字之書吃掉了，再試一次！' : '書頁被偷光了，再試一次！');
     const box = $('#screen-result .result');
-    box.innerHTML = `<img class="res-hero" src="${r.win ? heroUrl(c) : DK.Art.url('ink')}" alt=""><h2>${title}</h2>
+    box.innerHTML = `<img class="res-hero" src="${r.win ? heroUrl(c) : DK.Art.url(r.why === 'glutton' ? 'glutton' : 'ink')}" alt=""><h2>${title}</h2>
       <div class="stars-big">${starsHtml(r.stars, 44)}</div>
       <ul class="res-stats"><li>答對 <b>${r.correct}</b> 題</li><li>答錯 <b>${r.wrong}</b> 題</li>${r.bestCombo ? `<li>最高連擊 <b>${r.bestCombo}</b></li>` : ''}${r.reviewed ? `<li>錯題複習完成 <b>${r.reviewed}</b></li>` : ''}</ul>
       <div class="rewards">${frag ? `<span><img src="${DK.Art.url('fragment')}" alt="">書頁碎片 +${frag}</span>` : ''}${packs ? `<span><img src="${DK.Art.url('pack')}" alt="">神秘書頁 +${packs}</span>` : ''}${newCard ? `<span class="new"><img src="${DK.Art.url(DK.CARDS[newCard].art)}" alt="">新卡：${esc(DK.CARDS[newCard].name)}</span>` : ''}</div>

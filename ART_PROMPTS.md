@@ -29,6 +29,13 @@ no text, no watermark, centered subject, transparent background, PNG.
 | `art/bookworm.png` | 快速怪（書蟲，跑得快、血少） | 256×256 | A slim green bookworm with round glasses, wiggling fast, nibbling a corner of paper, facing right |
 | `art/inkblob.png` | 胖墨水團（跑得慢、血多） | 256×256 | A big chubby dark-purple ink blob monster with a full round belly and a sleepy happy face, facing right |
 | `art/elite.png` | 錯題菁英怪（錯題變成的發光大怪） | 384×384 | A larger ink monster wearing a glowing golden shield and a tiny crown, sparkling aura, still cute, facing right |
+| `art/paperplane.png` | 紙飛機怪（第 3 關起，直線飛） | 256×256 | A cute paper airplane monster folded from homework paper, big white eyes on the nose, a small ink stain, speed lines behind, flying to the right |
+| `art/bookcover.png` | 書皮盾牌怪（第 4 關起，前面有盾） | 256×256 | A blue ink droplet monster holding a thick book cover as a shield in front of it, a gold star on the cover, determined cute face, facing right |
+| `art/glutton.png` | 小頭目：大胃書蟲（第 4 關） | 384×384 | A huge chubby green bookworm mini-boss with a big round belly, wide hungry mouth with tiny teeth, red antenna tips, a torn book page in its cheek, playful villain, facing right |
+| `art/bubble.png` | 墨水泡泡怪（第 5 關起，打破會分裂） | 256×256 | A shiny translucent purple ink bubble monster with big eyes, small bubbles floating around it, facing right |
+| `art/bubblet.png` | 小泡泡（泡泡怪分裂出來的） | 128×128 | A tiny translucent purple ink bubble with big eyes, same style as the bubble monster, facing right |
+| `art/ghostink.png` | 隱形墨怪（第 6 關起，答對才現形） | 256×256 | A cute half-transparent blue ink ghost with a wavy bottom edge, dotted outline, surprised round mouth, faint sparkles, facing right |
+| `art/abacusbug.png` | 算盤蟲（第 7 關起，走走停停） | 256×256 | A small orange bug carrying a little wooden abacus with colorful beads on its back, green head with antennae, facing right |
 | `art/boss.png` | Boss：算盤蟲王 | 512×512 | A king bug boss made with an abacus: its body is an abacus frame with colorful beads, a small gold crown, ink-stained hands, playful villain smile, facing left |
 
 ## 幻想生物（卡牌，同一張圖用在守塔和卡牌）
