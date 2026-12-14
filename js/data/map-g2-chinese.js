@@ -16,7 +16,7 @@
       { id: 'zh-s6', name: '語詞花園', kind: 'td', topics: { zhWords: 4 }, waves: W(5) },
       { id: 'zh-s7', name: '句子工坊', kind: 'td', topics: { zhSentence: 3, zhWords: 2 }, waves: W(6) },
       { id: 'zh-s8', name: '錯字墨水王', kind: 'boss', firstReward: 'zh_qilin', topics: { zhZhuyin: 1, zhHanzi: 2, zhRadical: 1, zhStroke: 1, zhWords: 2, zhSentence: 2, zhReading: 3 },
-        boss: { name: '錯字墨水王', hp: 90, weak: 'chinese', pattern: [{ atk: 7, say: '啃書頁' }, { atk: 8, say: '亂寫錯別字' }, { atk: 4, shield: 10, say: '躲進墨水池' }, { atk: 12, say: '墨水大噴射', big: true }] } },
+        boss: { name: '錯字墨水王', hp: 70, weak: 'chinese', pattern: [{ atk: 7, say: '啃書頁' }, { atk: 8, say: '亂寫錯別字' }, { atk: 4, shield: 10, say: '躲進墨水池' }, { atk: 12, say: '墨水大噴射', big: true }] } },
     ],
   };
   // 地圖上方分頁的順序
