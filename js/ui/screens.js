@@ -173,7 +173,7 @@
       return `<button class="node ${kind} ${u.ok ? '' : 'locked'} ${s.stars ? 'done' : ''}" data-i="${i}" type="button" style="left:${(x / 960) * 100}%;top:${(y / 484) * 100}%">
         <span class="disc">${u.ok ? (st.kind === 'boss' ? `<img src="${DK.Art.url('boss')}" alt="">` : st.kind === 'elite' ? `<img src="${DK.Art.url('elite')}" alt="">` : i + 1) : `<img src="${DK.Art.url('lock')}" alt="鎖住">`}</span>
         <span class="lbl">${esc(st.name)}</span><span class="stars">${starsHtml(s.stars, 15)}</span></button>`;
-    }).join('');
+    }).join('') + mapHeroHtml(c, m);
     nodes.querySelectorAll('.node').forEach((b) => b.addEventListener('click', () => {
       const i = Number(b.dataset.i), u = isUnlocked(c, i);
       if (!u.ok) { flash(u.why === 'parent' ? '家長已經把這一關鎖起來，先把前面的關卡練熟喔！' : '先過了前一關才能來這裡！'); return; }
@@ -182,6 +182,14 @@
     const due = DK.Review.countDue(c), pending = c.review.length;
     $('#reviewNote').innerHTML = due ? `<b>${due} 隻錯題菁英怪</b>帶著上次答錯的題目回來了，下一關會出現！` : pending ? `有 ${pending} 題答錯的題目，過幾天會變成發光的錯題菁英怪回來。` : '目前沒有要複習的錯題，太棒了！';
     $('#fragNote').innerHTML = `<img src="${DK.Art.url('fragment')}" alt="">書頁碎片 ${c.fragments} / ${DK.FRAGMENTS_PER_PACK}`;
+  };
+  // 地圖上：主角站在「現在要打的那一關」旁邊，慢慢呼吸（只是裝飾，點不到）
+  const mapHeroHtml = (c, m) => {
+    const open = m.stages.map((st, i) => i).filter((i) => isUnlocked(c, i).ok);
+    const cur = open.find((i) => !stageState(c, m.stages[i].id).stars) ?? (open.length ? open[open.length - 1] : -1); // 第一個還沒過的關；全部過了就站在最後一關
+    if (cur < 0) return '';
+    const [x, y] = NODE_POS[cur], hx = Math.min(925, x + 46), hy = y + 6;
+    return `<img class="map-hero" src="${heroUrl(c)}" alt="" style="left:${(hx / 960) * 100}%;top:${(hy / 484) * 100}%">`;
   };
   const flash = (msg) => {
     let t = $('#flashMsg'); if (!t) { t = document.createElement('div'); t.id = 'flashMsg'; t.className = 'flash'; $('#stage').appendChild(t); }
@@ -260,7 +268,7 @@
     const title = r.win ? (st.kind === 'boss' ? `打倒${st.boss.name}了！` : `守住${book}了！`) : (st.kind === 'boss' ? `${st.boss.name}好強，再試一次！` : r.why === 'glutton' ? `大胃書蟲把${book}吃掉了，再試一次！` : '書頁被偷光了，再試一次！');
     setBg('#screen-result', r.win ? 'win_bg' : null); // 輸的時候不用勝利背景
     const box = $('#screen-result .result');
-    box.innerHTML = `<img class="res-hero" src="${r.win ? heroUrl(c) : DK.Art.url(r.why === 'glutton' ? 'glutton' : 'ink')}" alt=""><h2>${title}</h2>
+    box.innerHTML = `<img class="res-hero ${r.win ? 'win' : 'lose'}" src="${r.win ? heroUrl(c) : DK.Art.url(r.why === 'glutton' ? 'glutton' : 'ink')}" alt=""><h2>${title}</h2>
       <div class="stars-big">${starsHtml(r.stars, 44)}</div>
       <ul class="res-stats"><li>答對 <b>${r.correct}</b> 題</li><li>答錯 <b>${r.wrong}</b> 題</li>${r.bestCombo ? `<li>最高連擊 <b>${r.bestCombo}</b></li>` : ''}${r.reviewed ? `<li>錯題複習完成 <b>${r.reviewed}</b></li>` : ''}</ul>
       <div class="rewards">${frag ? `<span><img src="${DK.Art.url('fragment')}" alt="">書頁碎片 +${frag}</span>` : ''}${packs ? `<span><img src="${DK.Art.url('pack')}" alt="">神秘書頁 +${packs}</span>` : ''}${newCard ? (newHow === 'egg' ? `<span class="new"><img src="${DK.Art.url(DK.eggArt(newCard))}" alt="">得到一顆${DK.RARITY[DK.CARDS[newCard].rarity]}的蛋！</span>` : `<span class="new"><img src="${DK.Art.url(DK.cardArt(c, newCard))}" alt="">${esc(DK.cardName(c, newCard))} 升級了！</span>`) : ''}</div>
@@ -317,6 +325,11 @@
         <p class="bt">卡牌戰：${esc(card.battle.text)}${stg > 1 ? `（進化 +${Math.round(DK.STAGE_BOOST[stg] * 100)}%）` : ''}</p>${evoHtml}</div>`;
     }).join('');
     DK.$$('#screen-cards [data-evo]').forEach((b) => b.addEventListener('click', () => evolve(b.dataset.evo)));
+    // 點一下生物：跳一下；點一下蛋：搖一搖
+    DK.$$('#screen-cards .card[data-k] > img').forEach((im) => im.addEventListener('click', () => {
+      const cls = im.closest('.card').classList.contains('egg') ? 'tap-shake' : 'tap-hop';
+      im.classList.remove(cls); void im.offsetWidth; im.classList.add(cls); clearTimeout(im._tapT); im._tapT = setTimeout(() => im.classList.remove(cls), 600);
+    }));
   };
   const evolve = (k) => {
     const c = child(), before = DK.cardName(c, k);
@@ -354,7 +367,7 @@
       const img = egg ? DK.Art.url(DK.eggArt(k)) : DK.Art.url(DK.cardArt(c, k));
       const name = egg ? `${DK.RARITY[card.rarity]}的蛋` : DK.cardName(c, k);
       const tag = how === 'egg' ? '新的蛋！' : egg ? '蛋升級了！' : '升級了！';
-      return `<div class="card flip r${card.rarity}${egg ? ' egg' : ''}" style="--el:${DK.ELEMENTS[card.element].color};animation-delay:${i * 0.25}s"><div class="card-top"><span>${DK.RARITY[card.rarity]}</span><span>Lv.${c.cards[k].level}</span></div><img src="${img}" alt=""><b>${esc(name)}</b><p class="tag">${tag}</p></div>`;
+      return `<div class="card flip r${card.rarity}${egg ? ' egg' : ''}" style="--el:${DK.ELEMENTS[card.element].color};animation-delay:${i * 0.25}s"><div class="card-top"><span>${DK.RARITY[card.rarity]}</span><span>Lv.${c.cards[k].level}</span></div><img src="${img}" alt="" style="animation-delay:${i * 0.25 + 0.45}s"><b>${esc(name)}</b><p class="tag">${tag}</p></div>`;
     }).join('');
     $('#screen-pack .pack-actions').classList.remove('hidden');
     const more = $('#btnPackMore');

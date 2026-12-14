@@ -160,6 +160,29 @@
     ctx.restore();
   }
 
+  // ---------- 角色動作（只改「畫出來的樣子」，不改位置、血量、速度） ----------
+  // 每種墨水怪有自己的走法：dy 上下、sx/sy 壓扁拉長、rot 搖擺。calm = 系統設定「減少動態效果」時，全部不動。
+  function monPose(m, calm) {
+    const w = m.wob, p = { dy: 0, sx: 1, sy: 1, rot: 0 };
+    if (calm) { if (m.stopped) { p.sx = 1.06; p.sy = 0.84; } return p; } // 算盤蟲停下縮成一團是遊戲訊息，照樣顯示
+    switch (m.type) {
+      case 'bug': { const h = Math.abs(Math.sin(w)), l = (1 - h) * (1 - h); p.dy = -h * 5; p.sx = 1 + 0.08 * l; p.sy = 1 - 0.08 * l; break; } // 跳跳走，落地壓扁
+      case 'fast': p.dy = -Math.abs(Math.sin(w * 1.3)) * 3; p.rot = Math.sin(w * 1.3) * 0.13; break; // 扭來扭去快跑
+      case 'fat': { const q = Math.sin(w * 0.5); p.sx = 1 + 0.06 * q; p.sy = 1 - 0.06 * q; p.dy = -Math.abs(Math.sin(w * 0.5)) * 2; break; } // 慢慢一擠一擠
+      case 'plane': p.dy = Math.sin(w * 0.6) * 6; p.rot = Math.sin(w * 0.6 + 1) * 0.12; break; // 飄著飛、機身傾斜
+      case 'bubble': case 'bubblet': { const q = Math.sin(w * 0.7); p.dy = Math.sin(w * 0.5) * 4; p.sx = 1 + 0.05 * q; p.sy = 1 - 0.05 * q; break; } // 飄浮、像呼吸
+      case 'ghost': p.dy = Math.sin(w * 0.45) * 6; p.rot = Math.sin(w * 0.3) * 0.06; break; // 幽幽飄動
+      case 'abacus': if (m.stopped) { p.sx = 1.06; p.sy = 0.84; } else { p.dy = -Math.abs(Math.sin(w)) * 3; p.rot = Math.sin(w) * 0.1; } break; // 走路左右搖、停下縮成一團
+      case 'cover': p.dy = -Math.abs(Math.sin(w * 0.9)) * 3; p.rot = Math.sin(w * 0.9) * 0.05; break; // 一步一步踏步
+      case 'elite': { const q = Math.sin(w * 0.4); p.sx = p.sy = 1 + 0.04 * q; p.dy = -Math.abs(Math.sin(w * 0.5)) * 3; break; } // 大大地呼吸
+      case 'glutton': { const q = Math.sin(w * 0.35); p.sx = 1 + 0.04 * q; p.sy = 1 - 0.04 * q;
+        if (m.chomp > 0) { const c = Math.abs(Math.sin((0.6 - m.chomp) / 0.6 * Math.PI * 3)); p.sx += 0.09 * c; p.sy -= 0.09 * c; } break; } // 呼吸，吃到書頁時嚼三下
+      default: p.dy = -Math.abs(Math.sin(w)) * 4;
+    }
+    return p;
+  }
+  const HERO_AT = { x: 712, y: 514, size: 78 }; // 主角站在右下角魔法書旁邊（只是陪著，不能點）
+
   // ---------- 遊戲本體 ----------
   class Game {
     constructor(opts) {
@@ -169,9 +192,11 @@
       this.cakes = MAX_CAKES; this.t = 0; this.scale = 1; this.paused = false; this.over = false;
       this.mons = []; this.shots = []; this.fx = []; this.combo = 0; this.bestCombo = 0;
       this.res = { correct: 0, wrong: 0, reviewed: 0, killed: 0 };
+      this.calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      this.hero = { art: DK.Art.hero(this.child), t: 0, act: '', actT: 0 };
       this.towers = opts.deck.slice(0, SLOTS.length).map((cardId, i) => {
         const card = DK.CARDS[cardId], pw = DK.cardPower(this.child, cardId);
-        return { i, cardId, card, name: DK.cardName(this.child, cardId), art: DK.cardArt(this.child, cardId), mult: pw.mult, x: SLOTS[i][0], y: SLOTS[i][1], charge: 0, chargeMax: 1, cd: 0, bob: Math.random() * 6, flash: 0 };
+        return { i, cardId, card, name: DK.cardName(this.child, cardId), art: DK.cardArt(this.child, cardId), mult: pw.mult, x: SLOTS[i][0], y: SLOTS[i][1], charge: 0, chargeMax: 1, cd: 0, bob: Math.random() * 6, flash: 0, kick: 0, hop: 0 };
       });
       this.buildSchedule();
     }
@@ -212,11 +237,12 @@
     askTower(tw) {
       if (this.over || DK.Ask.isOpen() || this.paused) return;
       const q = this.quiz.next();
-      this.asking = true; DK.Sound.tap();
+      this.asking = true; DK.Sound.tap(); tw.hop = 0.3;
       DK.Ask.open(q, { title: `${tw.name}　答對就施放魔法！`, autoSpeak: false, onDone: (ok, ms) => this.answered(q, ok, ms, (good) => {
         if (!good) return;
         const comboMult = 1 + 0.15 * Math.min(this.combo, 4);
         tw.chargeMax = tw.charge = tw.card.td.charge * comboMult; tw.flash = 0.6;
+        this.fx.push({ kind: 'ring', x: tw.x, y: tw.y - 6, r: 70, t: 0.45, c: '#ffd166' });
         if (tw.card.td.heal) { const before = this.cakes; this.cakes = Math.min(MAX_CAKES, this.cakes + tw.card.td.heal); if (this.cakes > before) this.float(tw.x, tw.y - 50, '+1 書頁', '#ef476f'); }
       }) });
     }
@@ -244,6 +270,7 @@
         this.res.correct++;
         this.combo = ms < 9000 ? this.combo + 1 : 1;
         this.bestCombo = Math.max(this.bestCombo, this.combo);
+        this.heroAct('cast', 0.6);
         if (this.combo >= 2) { DK.Sound.combo(this.combo); this.toast(`連擊 ×${this.combo}`); }
         // 答對一題：場上的隱形墨怪全部現形
         this.mons.filter((m) => !m.dead && m.hidden).forEach((m) => { m.hidden = false; this.float(m.x, m.y - 40, '現形了！', '#5a3ec8'); });
@@ -271,12 +298,15 @@
       const sp = MON[mon.type] && MON[mon.type].split;
       if (sp) { for (let i = 0; i < sp; i++) this.spawn({ type: 'bubblet', d: Math.max(0, mon.d - 10 - i * 22) }); this.float(mon.x, mon.y - 40, '分裂了！', '#5a3ec8'); }
       if (mon.boss) { this.float(mon.x, mon.y - 60, '打倒大胃書蟲了！', '#e09b00'); this.toast('打倒小頭目！'); }
+      if (!this.calm) this.fx.push({ kind: 'poof', k: DK.Art.monster[mon.type] || mon.type, x: mon.x, y: mon.y, size: mon.size, dir: mon.dir || 1, t: 0.4, t0: 0.4 }); // 只是消失的樣子，怪物已經算打倒了
       for (let i = 0; i < 8; i++) this.fx.push({ kind: 'spark', x: mon.x, y: mon.y, vx: (Math.random() - 0.5) * 220, vy: (Math.random() - 0.8) * 200, t: 0.6, c: DK.pick(['#8b6cff', '#ffd166', '#7ed6c1', '#c9b6ff']) });
     }
+    heroAct(act, t) { if (!this.calm) { this.hero.act = act; this.hero.actT = t; } }
     float(x, y, text, color) { this.fx.push({ kind: 'text', x, y, text, color, t: 1.2 }); }
     toast(text) { const el = DK.$('#tdToast'); if (!el) return; el.textContent = text; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); }
     update(dt) {
-      if (this.over) return;
+      this.tickHero(dt);
+      if (this.over) { this.tickFx(dt); return; }
       const scale = DK.Ask.isOpen() ? this.mode.pauseWhileAnswer : 1;
       if (this.paused || scale === 0) { this.tickFx(dt); return; }
       dt *= scale; this.t += dt;
@@ -284,7 +314,7 @@
       for (const m of this.mons) {
         if (m.dead) continue;
         if (m.slowT > 0) m.slowT -= dt; else m.slowF = 1;
-        m.wob += dt * 8; if (m.hit > 0) m.hit -= dt;
+        m.wob += dt * 8; if (m.hit > 0) m.hit -= dt; if (m.chomp > 0) m.chomp -= dt;
         if (m.stopGo) { m.sgT += dt; const cyc = m.sgT % 3.6; m.stopped = cyc > 2.2; } // 走 2.2 秒、停 1.4 秒
         const v = m.stopped ? 0 : m.speed * m.slowF * dt;
         if (m.fly) { // 紙飛機：直線飛，進度換算成地毯上的距離（給塔判斷誰跑最前面）
@@ -294,23 +324,23 @@
           m.d += v;
           const p = posAt(m.d); m.x = p.x; m.y = p.y; m.dir = p.dx >= 0 ? 1 : -1; if (p.dx === 0) m.dir = m.dir || 1;
         }
-        if (m.boss) this.food.forEach((f) => { if (!f.eaten && m.d >= f.d) { f.eaten = true; m.speed *= 1.3; this.float(m.x, m.y - 70, '吃掉書頁，變快了！', '#ef476f'); DK.Sound.steal(); } });
+        if (m.boss) this.food.forEach((f) => { if (!f.eaten && m.d >= f.d) { f.eaten = true; m.speed *= 1.3; m.chomp = 0.6; this.float(m.x, m.y - 70, '吃掉書頁，變快了！', '#ef476f'); DK.Sound.steal(); } });
         if (m.boss && m.d >= totalLen) { m.dead = true; m.escaped = true; this.res.why = 'glutton'; this.cakes = 0; DK.Sound.steal(); this.updateHud(); this.end(false); continue; }
         if (m.d >= totalLen) {
           m.dead = true; m.escaped = true; this.cakes -= m.steal; DK.Sound.steal();
-          this.float(900, 330, `被偷走 ${m.steal} 張書頁`, '#5a3ec8');
+          this.float(900, 330, `被偷走 ${m.steal} 張書頁`, '#5a3ec8'); this.heroAct('flinch', 0.5);
           if (this.cakes <= 0) { this.cakes = 0; this.end(false); }
           this.updateHud();
         }
       }
       for (const tw of this.towers) {
-        tw.bob += dt * 3; if (tw.flash > 0) tw.flash -= dt;
+        tw.bob += dt * 3; if (tw.flash > 0) tw.flash -= dt; if (tw.kick > 0) tw.kick -= dt;
         if (tw.charge <= 0) continue;
         tw.charge -= dt; tw.cd -= dt;
         if (tw.cd > 0) continue;
         const td = tw.card.td, inRange = this.mons.filter((m) => !m.dead && (!m.hidden || td.seeGhost) && Math.hypot(m.x - tw.x, m.y - tw.y) <= td.range);
         if (!inRange.length) continue;
-        tw.cd = td.rate;
+        tw.cd = td.rate; tw.kick = 0.25;
         const dmg = td.dmg * tw.mult * (1 + 0.1 * Math.min(this.combo, 5));
         if (td.all) {
           inRange.forEach((m) => { this.damage(m, dmg, false, td); if (td.slow) { m.slowF = td.slow; m.slowT = 1.5; } });
@@ -338,13 +368,16 @@
       if (this.spawned >= this.schedule.length && !this.mons.some((m) => !m.dead) && this.t > 3) this.end(true);
       this.hudTimer = (this.hudTimer || 0) + dt; if (this.hudTimer > 0.25) { this.hudTimer = 0; this.updateHud(); }
     }
+    tickHero(dt) { // 主角和「點一下跳一下」在答題暫停時也繼續動
+      for (const tw of this.towers) if (tw.hop > 0) tw.hop -= dt;
+      const h = this.hero; h.t += dt; if (h.actT > 0 && h.act !== 'win' && h.act !== 'lose') { h.actT -= dt; if (h.actT <= 0) h.act = ''; } }
     tickFx(dt) {
       for (const f of this.fx) { f.t -= dt; if (f.kind === 'spark') { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 400 * dt; } if (f.kind === 'text') f.y -= 30 * dt; }
       this.fx = this.fx.filter((f) => f.t > 0);
     }
     end(win) {
       if (this.over) return;
-      this.over = true; DK.Ask.close();
+      this.over = true; DK.Ask.close(); this.heroAct(win ? 'win' : 'lose', 1);
       const lost = MAX_CAKES - this.cakes;
       const stars = win ? (lost <= 1 ? 3 : lost <= 4 ? 2 : 1) : 0;
       win ? DK.Sound.win() : DK.Sound.lose();
@@ -353,15 +386,25 @@
     // ---------- 畫面 ----------
     draw(ctx) {
       drawBackground(ctx);
-      const A = DK.Art;
+      const A = DK.Art, calm = this.calm;
+      const cs = Math.min(3, (DK.View && DK.View.canvasScale) || 1);
+      const spr = (k, sz) => (A.sprite && A.sprite(k, sz * cs)) || A.img(k); // 先縮好的小圖，手機比較順
       // 塔
       for (const tw of this.towers) {
-        const s = 74, by = Math.sin(tw.bob) * (tw.charge > 0 ? 1.5 : 0);
+        const s = 74, by = calm ? 0 : Math.sin(tw.bob) * (tw.charge > 0 ? 1.5 : 0);
         ctx.save();
         if (tw.charge > 0) { ctx.fillStyle = 'rgba(255,209,102,.18)'; ctx.beginPath(); ctx.arc(tw.x, tw.y, tw.card.td.range, 0, 7); ctx.fill(); }
         ctx.fillStyle = 'rgba(61,44,94,.14)'; ctx.beginPath(); ctx.ellipse(tw.x, tw.y + 30, 40, 12, 0, 0, 7); ctx.fill();
         if (tw.flash > 0) { ctx.shadowColor = '#ffd166'; ctx.shadowBlur = 30; }
-        ctx.drawImage(A.img(tw.art), tw.x - s / 2, tw.y - s / 2 - 6 + by, s, s);
+        // 平常慢慢呼吸；被點到跳一下；施放魔法時「砰」一下變大、往前傾
+        let sx = 1, sy = 1, dy = by, rot = 0;
+        if (!calm) {
+          const br = Math.sin(tw.bob * 0.8); sx = 1 - 0.015 * br; sy = 1 + 0.025 * br;
+          if (tw.hop > 0) dy -= Math.sin((1 - tw.hop / 0.3) * Math.PI) * 12;
+          if (tw.kick > 0) { const k = tw.kick / 0.25; sx += 0.12 * k; sy += 0.12 * k; rot = -0.12 * k; }
+        }
+        ctx.translate(tw.x, tw.y + 31 + dy); ctx.rotate(rot); ctx.scale(sx, sy); // 從腳底縮放，看起來站在地上
+        ctx.drawImage(spr(tw.art, s), -s / 2, -s - 6 + 6, s, s);
         ctx.restore();
         // 充能環
         if (tw.charge > 0) {
@@ -382,23 +425,49 @@
       for (const f of this.food) if (!f.eaten) ctx.drawImage(A.img('page'), f.x - 15, f.y - 18, 30, 30);
       // 紙飛機怪的航道（有紙飛機時畫虛線）
       if (this.mons.some((m) => !m.dead && m.fly)) { ctx.save(); ctx.strokeStyle = 'rgba(90,62,200,.35)'; ctx.lineWidth = 3; ctx.setLineDash([10, 12]); ctx.beginPath(); ctx.moveTo(FLY.x1, FLY.y1); ctx.lineTo(FLY.x2, FLY.y2); ctx.stroke(); ctx.restore(); }
+      // 主角：站在魔法書旁邊陪著。答對施法、書頁被偷嚇一跳、過關跳起來、輸了垂頭
+      {
+        const h = this.hero, z = HERO_AT.size; let dy = 0, sx = 1, sy = 1, rot = 0, dx = 0;
+        if (!calm) {
+          const br = Math.sin(h.t * 2.2); sx = 1 - 0.015 * br; sy = 1 + 0.03 * br;
+          const k = Math.max(0, h.actT);
+          if (h.act === 'cast') { const q = Math.sin((1 - k / 0.6) * Math.PI); sx += 0.12 * q; sy += 0.12 * q; rot = -0.15 * q; dy = -8 * q; }
+          else if (h.act === 'flinch') { dx = Math.sin(h.t * 60) * 4 * (k / 0.5); sx = 1.06; sy = 0.9; }
+          else if (h.act === 'win') { dy = -Math.abs(Math.sin(h.t * 7)) * 16; }
+          else if (h.act === 'lose') { sy = 0.86; sx = 1.04; rot = 0.16; }
+        }
+        ctx.save();
+        ctx.fillStyle = 'rgba(61,44,94,.16)'; ctx.beginPath(); ctx.ellipse(HERO_AT.x, HERO_AT.y - 4, 28, 8, 0, 0, 7); ctx.fill();
+        if (h.act === 'lose') ctx.globalAlpha = 0.85;
+        ctx.translate(HERO_AT.x + dx, HERO_AT.y + dy); ctx.rotate(rot); ctx.scale(sx, sy);
+        if (h.act === 'cast') { ctx.shadowColor = '#ffd166'; ctx.shadowBlur = 24; }
+        ctx.drawImage(spr(h.art, z), -z / 2, -z, z, z);
+        ctx.restore();
+      }
       // 怪物
       const mons = this.mons.filter((m) => !m.dead).sort((a, b) => a.y - b.y);
       for (const m of mons) {
-        const s = m.size, hop = Math.abs(Math.sin(m.wob)) * 4;
-        ctx.save(); ctx.translate(m.x, m.y - hop);
+        const s = m.size, pose = monPose(m, calm), hop = -pose.dy, k = DK.Art.monster[m.type] || m.type;
+        const hitK = m.hit > 0 ? Math.min(1, m.hit / 0.12) : 0;
+        ctx.save(); ctx.translate(m.x - (calm ? 0 : hitK * 4 * (m.dir || 1)), m.y - hop); // 被打到往後退一點
         if (m.type === 'elite') {
           const g = ctx.createRadialGradient(0, 0, 10, 0, 0, s * 0.9);
           g.addColorStop(0, 'rgba(255,230,120,.75)'); g.addColorStop(1, 'rgba(255,230,120,0)');
           ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, s * 0.9, 0, 7); ctx.fill();
         }
         if (m.dir < 0) ctx.scale(-1, 1);
-        if (m.hit > 0) ctx.globalAlpha = 0.6;
         if (m.hidden) ctx.globalAlpha = 0.14 + 0.06 * Math.sin(m.wob); // 隱形中：只看得到淡淡的影子
-        if (m.stopped) ctx.scale(1.06, 0.84); // 算盤蟲縮成一團
         if (m.slowF < 1) { ctx.fillStyle = 'rgba(160,231,216,.55)'; ctx.beginPath(); ctx.ellipse(0, s * 0.35, s * 0.55, s * 0.18, 0, 0, 7); ctx.fill(); }
-        ctx.drawImage(DK.Art.img(DK.Art.monster[m.type] || m.type), -s / 2, -s / 2 - 8, s, s);
+        // 腳底當支點做壓扁、搖擺（算盤蟲縮成一團也在這裡）；被打到時再多壓一下
+        let sx = pose.sx, sy = pose.sy; if (hitK && !calm) { sx *= 1 + 0.1 * hitK; sy *= 1 - 0.1 * hitK; }
+        ctx.translate(0, s / 2 - 8); ctx.rotate(pose.rot); ctx.scale(sx, sy); ctx.translate(0, -(s / 2 - 8));
+        ctx.drawImage(spr(k, s), -s / 2, -s / 2 - 8, s, s);
+        if (hitK) { const wh = A.white && A.white(k, s * cs); if (wh) { ctx.globalAlpha *= 0.75 * hitK; ctx.drawImage(wh, -s / 2, -s / 2 - 8, s, s); } } // 被打到閃一下白光
         ctx.restore();
+        if (m.type === 'elite' && !calm && !m.hidden) { // 菁英怪身邊轉圈的小星光
+          ctx.fillStyle = '#ffe27a';
+          for (let j = 0; j < 3; j++) { const a = m.wob * 0.5 + j * 2.094, r = s * 0.62; ctx.beginPath(); ctx.arc(m.x + Math.cos(a) * r, m.y - 8 - hop + Math.sin(a) * r * 0.45, 3.2, 0, 7); ctx.fill(); }
+        }
         if (m.shield) {
           ctx.strokeStyle = 'rgba(120,200,255,.9)'; ctx.fillStyle = 'rgba(180,230,255,.22)'; ctx.lineWidth = 3;
           ctx.beginPath(); ctx.arc(m.x, m.y - 8 - hop, s * 0.6, 0, 7); ctx.fill(); ctx.stroke();
@@ -440,7 +509,15 @@
       for (const f of this.fx) {
         ctx.globalAlpha = Math.min(1, f.t * 2);
         if (f.kind === 'spark') { ctx.fillStyle = f.c; ctx.beginPath(); ctx.arc(f.x, f.y, 4, 0, 7); ctx.fill(); }
-        if (f.kind === 'ring') { ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(f.x, f.y, f.r * (1.1 - f.t), 0, 7); ctx.stroke(); }
+        if (f.kind === 'poof') { // 被打倒：縮小、轉一圈、淡掉，冒出一小團墨水煙
+          const q = 1 - f.t / f.t0, z = f.size * (1 - 0.75 * q);
+          ctx.save(); ctx.globalAlpha = 1 - q; ctx.translate(f.x, f.y - 8 - q * 10); ctx.rotate(q * 2.4 * f.dir); if (f.dir < 0) ctx.scale(-1, 1);
+          ctx.drawImage(spr(f.k, f.size), -z / 2, -z / 2, z, z); ctx.restore();
+          ctx.save(); ctx.globalAlpha = 0.5 * (1 - q); ctx.fillStyle = '#6a4fb0';
+          for (let j = 0; j < 5; j++) { const a = j * 1.257 + 0.4, r = f.size * (0.2 + 0.45 * q); ctx.beginPath(); ctx.arc(f.x + Math.cos(a) * r, f.y - 8 + Math.sin(a) * r * 0.7, f.size * 0.13 * (1 - 0.5 * q), 0, 7); ctx.fill(); }
+          ctx.restore(); ctx.globalAlpha = 1; continue;
+        }
+        if (f.kind === 'ring') { ctx.strokeStyle = f.c || '#ffffff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(f.x, f.y, f.r * (1.1 - f.t), 0, 7); ctx.stroke(); }
         if (f.kind === 'text') { ctx.font = '700 18px Huninn, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = '#fff'; ctx.strokeText(f.text, f.x, f.y); ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y); }
         ctx.globalAlpha = 1;
       }

@@ -24,7 +24,13 @@
     el('.boss-weak').textContent = `弱點：${DK.ELEMENTS[b.weak].name}屬性 ×1.5`;
   };
   const log = (html) => { const l = el('.boss-log'); l.innerHTML = html; l.classList.remove('pop'); void l.offsetWidth; l.classList.add('pop'); };
-  const shake = (sel) => { const x = el(sel); x.classList.remove('shake'); void x.offsetWidth; x.classList.add('shake'); };
+  // 被打到：整個晃一下，圖片閃一下白光（閃光用程式加減 class，系統設定「減少動態效果」時也看得到誰被打）
+  const shake = (sel) => {
+    const x = el(sel); x.classList.remove('shake'); void x.offsetWidth; x.classList.add('shake');
+    const im = x.querySelector('img'); if (im) { im.classList.add('hurt'); clearTimeout(im._hurtT); im._hurtT = setTimeout(() => im.classList.remove('hurt'), 180); }
+  };
+  // 角色動作：加一個 class 播一次（施法、歡呼），時間到自動拿掉
+  const pose = (sel, cls, ms) => { const x = el(sel); if (!x) return; x.classList.remove(cls); void x.offsetWidth; x.classList.add(cls); clearTimeout(x['_' + cls]); x['_' + cls] = setTimeout(() => x.classList.remove(cls), ms); };
   const num = (sel, text, cls) => { const host = el(sel); const n = document.createElement('div'); n.className = 'dmg ' + (cls || ''); n.textContent = text; host.appendChild(n); setTimeout(() => n.remove(), 1100); };
 
   const draw = () => {
@@ -58,6 +64,7 @@
   const act = (id, fast) => {
     const b = B, c = DK.CARDS[id], bt = c.battle, pw = DK.cardPower(b.child, id);
     const weak = c.element === b.weak ? 1.5 : 1, bonus = fast ? 1.2 : 1;
+    pose('.hero-fig', 'cast', 550); // 主角舉起魔法書施法
     if (bt.kind === 'attack') {
       const hits = bt.hits || 1; let total = 0;
       for (let h = 0; h < hits; h++) {
@@ -99,7 +106,8 @@
   const finish = (win) => {
     const b = B; if (b.over) return; b.over = true; DK.Ask.close();
     win ? DK.Sound.win() : DK.Sound.lose();
-    if (win) el('.boss-fig').classList.add('beaten');
+    if (win) { el('.boss-fig').classList.add('beaten'); el('.hero-fig').classList.add('cheer'); } // 頭目轉圈縮小冒煙、主角跳起來
+    else el('.hero-fig').classList.add('droop'); // 主角垂頭
     const ratio = b.hp / HERO_HP;
     const stars = win ? (ratio >= 0.7 ? 3 : ratio >= 0.35 ? 2 : 1) : 0;
     setTimeout(() => b.onEnd({ win, stars, ...b.res, turns: b.turn }), 1200);
@@ -118,7 +126,7 @@
       B.heroName = hn;
       el('.hero-fig img').src = DK.Art.url(hk); el('.hero-fig img').alt = `${hn}魔法師`;
       const hl = el('.side.hero > b'); if (hl) hl.textContent = `${hn}魔法師`;
-      el('.boss-fig').classList.remove('beaten');
+      el('.boss-fig').classList.remove('beaten'); el('.hero-fig').classList.remove('cheer', 'droop', 'cast');
       log(`${st.boss.name}想把${(DK.curMap && DK.curMap.book) || '數字之書'}的書頁全部吃掉！選一張卡，回答題目來發動魔法。`);
       render(); draw();
     },

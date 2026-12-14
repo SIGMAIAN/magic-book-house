@@ -379,6 +379,21 @@
   const urls = {}, imgs = {};
   Object.keys(S).forEach((k) => (urls[k] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(S[k])));
 
+  const sprites = {};
+  const spriteOf = (k, px, white) => {
+    px = Math.max(8, Math.min(512, Math.ceil(px)));
+    const key = `${k}@${px}${white ? 'w' : ''}`;
+    if (sprites[key]) return sprites[key];
+    const im = Art.img(k);
+    if (!im || !im.complete || !im.naturalWidth || typeof document === 'undefined') return null;
+    const cv = document.createElement('canvas'); cv.width = cv.height = px;
+    const g = cv.getContext && cv.getContext('2d'); if (!g) return null;
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(im, 0, 0, px, px);
+    if (white) { g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff'; g.fillRect(0, 0, px, px); }
+    sprites[key] = cv;
+    return cv;
+  };
   const Art = {
     svg: (k) => S[k] || '',
     url: (k) => urls[k],
@@ -393,12 +408,17 @@
       if (DK.SINGLE_FILE) return Promise.resolve();
       return Promise.all(KEYS.map((k) => new Promise((res) => {
         const im = new Image();
-        im.onload = () => { urls[k] = im.src; imgs[k] = im; Art.custom[k] = true; res(); };
+        im.onload = () => { urls[k] = im.src; imgs[k] = im; Art.custom[k] = true; Art.clearSprites(); res(); };
         im.onerror = () => res();
         im.src = `art/${k}.${BG_KEYS.includes(k) ? 'jpg' : 'png'}`;
       })));
     },
     keys: KEYS,
+    // 守塔畫布用：把圖先縮成要畫的大小存起來（手機不用每一格都把 512 的大圖縮小），另外做一份白色剪影給「被打閃一下」用。
+    // 圖還沒載好時回傳 null，畫的人改用原圖。
+    sprite(k, px) { return spriteOf(k, px, false); },
+    white(k, px) { return spriteOf(k, px, true); },
+    clearSprites() { Object.keys(sprites).forEach((x) => delete sprites[x]); },
     // 這個小孩選的主角圖 key（沒選過或不認得的值一律用小狐狸）
     hero: (c) => (c && DK.HEROES.some((h) => h.key === c.hero) ? c.hero : 'fox'),
     // 怪物種類 → 圖的 key（存檔和關卡資料沿用舊的種類代號，圖用新名字）
