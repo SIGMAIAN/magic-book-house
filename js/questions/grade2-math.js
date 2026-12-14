@@ -7,15 +7,28 @@
 
   // ---------- 圖示 ----------
   const V = {};
+  // 布偶立體：只「多加」淡淡的影子和亮面（class="d3"），原本的形狀、格線、刻度、數字一個都不動、不移位。
+  // 不用亂數，所以出題順序和答案完全不變。
+  let g3 = 0;
+  const D3 = () => {
+    const id = `q3d${++g3}`;
+    return {
+      defs: `<defs><linearGradient id="${id}l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".62"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#3d2c5e" stop-opacity=".14"/></linearGradient><radialGradient id="${id}r" cx=".36" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#3d2c5e" stop-opacity=".18"/></radialGradient></defs>`,
+      L: `url(#${id}l)`, C: `url(#${id}r)`,
+    };
+  };
+  const shR = (x, y, w, h, rx = 0, dy = 2) => `<rect class="d3" x="${x}" y="${y + dy}" width="${w}" height="${h}"${rx ? ` rx="${rx}"` : ''} fill="#3d2c5e" opacity=".16"/>`; // 下面的影子
+  const glR = (d, x, y, w, h, rx = 0, k = 1) => `<rect class="d3" x="${x + k}" y="${y + k}" width="${w - 2 * k}" height="${h - 2 * k}"${rx ? ` rx="${rx}"` : ''} fill="${d.L}"/>`; // 上亮下暗
   // 位值積木：百格板、十條、一個
   V.blocks = (h, t, o) => {
+    const d = D3();
     let x = 6, parts = [];
     for (let i = 0; i < h; i++) {
-      parts.push(`<g transform="translate(${x},6)"><rect width="60" height="60" rx="3" fill="#ffd166" stroke="#c98a1b" stroke-width="2"/>${[...Array(9)].map((_, k) => `<line x1="${(k + 1) * 6}" y1="0" x2="${(k + 1) * 6}" y2="60" stroke="#c98a1b" stroke-width=".7"/><line x1="0" y1="${(k + 1) * 6}" x2="60" y2="${(k + 1) * 6}" stroke="#c98a1b" stroke-width=".7"/>`).join('')}</g>`);
+      parts.push(`<g transform="translate(${x},6)">${shR(0, 0, 60, 60, 3)}<rect width="60" height="60" rx="3" fill="#ffd166" stroke="#c98a1b" stroke-width="2"/>${glR(d, 0, 0, 60, 60, 3)}${[...Array(9)].map((_, k) => `<line x1="${(k + 1) * 6}" y1="0" x2="${(k + 1) * 6}" y2="60" stroke="#c98a1b" stroke-width=".7"/><line x1="0" y1="${(k + 1) * 6}" x2="60" y2="${(k + 1) * 6}" stroke="#c98a1b" stroke-width=".7"/>`).join('')}</g>`);
       x += 70;
     }
     for (let i = 0; i < t; i++) {
-      parts.push(`<g transform="translate(${x},6)"><rect width="8" height="60" rx="2" fill="#7ed6c1" stroke="#2f9c84" stroke-width="1.5"/>${[...Array(9)].map((_, k) => `<line x1="0" y1="${(k + 1) * 6}" x2="8" y2="${(k + 1) * 6}" stroke="#2f9c84" stroke-width=".7"/>`).join('')}</g>`);
+      parts.push(`<g transform="translate(${x},6)"><rect width="8" height="60" rx="2" fill="#7ed6c1" stroke="#2f9c84" stroke-width="1.5"/>${glR(d, 0, 0, 8, 60, 2, 0.75)}${[...Array(9)].map((_, k) => `<line x1="0" y1="${(k + 1) * 6}" x2="8" y2="${(k + 1) * 6}" stroke="#2f9c84" stroke-width=".7"/>`).join('')}</g>`);
       x += 12;
     }
     if (t) x += 8;
@@ -24,26 +37,27 @@
       parts.push(`<rect x="${x + col * 11}" y="${8 + row * 12}" width="8" height="8" rx="1.5" fill="#ff8fab" stroke="#d6577a" stroke-width="1.2"/>`);
     }
     if (o) x += Math.ceil(o / 5) * 11;
-    return `<svg viewBox="0 0 ${Math.max(x + 6, 80)} 72" class="qv" style="max-width:${Math.min(x + 6, 520)}px">${parts.join('')}</svg>`;
+    return `<svg viewBox="0 0 ${Math.max(x + 6, 80)} 72" class="qv" style="max-width:${Math.min(x + 6, 520)}px">${d.defs}${parts.join('')}</svg>`;
   };
   // 錢幣
   V.money = (list) => {
     // list: [{v:100,n:1},{v:10,n:3},...]
+    const d = D3();
     let x = 6, parts = [];
     list.forEach(({ v, n }) => {
       for (let i = 0; i < n; i++) {
         if (v >= 100) {
-          parts.push(`<g transform="translate(${x},14)"><rect width="78" height="42" rx="5" fill="#9ad0f5" stroke="#3a86c8" stroke-width="2"/><text x="39" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#1d4f7a">${v}元</text></g>`);
+          parts.push(`<g transform="translate(${x},14)">${shR(0, 0, 78, 42, 5)}<rect width="78" height="42" rx="5" fill="#9ad0f5" stroke="#3a86c8" stroke-width="2"/>${glR(d, 0, 0, 78, 42, 5)}<text x="39" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#1d4f7a">${v}元</text></g>`);
           x += 86;
         } else {
           const r = v === 50 ? 22 : v === 10 ? 19 : v === 5 ? 16 : 13;
-          parts.push(`<g transform="translate(${x + r},35)"><circle r="${r}" fill="${v === 1 ? '#e0a96d' : '#d9d9d9'}" stroke="${v === 1 ? '#a8692b' : '#8f8f8f'}" stroke-width="2"/><text y="5" text-anchor="middle" font-size="${r > 15 ? 13 : 11}" font-weight="700" fill="#444">${v}</text></g>`);
+          parts.push(`<g transform="translate(${x + r},35)"><circle class="d3" cy="2" r="${r}" fill="#3d2c5e" opacity=".16"/><circle r="${r}" fill="${v === 1 ? '#e0a96d' : '#d9d9d9'}" stroke="${v === 1 ? '#a8692b' : '#8f8f8f'}" stroke-width="2"/><circle class="d3" r="${r - 1}" fill="${d.C}"/><text y="5" text-anchor="middle" font-size="${r > 15 ? 13 : 11}" font-weight="700" fill="#444">${v}</text></g>`);
           x += r * 2 + 6;
         }
       }
       x += 8;
     });
-    return `<svg viewBox="0 0 ${x + 4} 70" class="qv" style="max-width:${Math.min(x + 4, 560)}px">${parts.join('')}</svg>`;
+    return `<svg viewBox="0 0 ${x + 4} 70" class="qv" style="max-width:${Math.min(x + 4, 560)}px">${d.defs}${parts.join('')}</svg>`;
   };
   // 直式
   V.vertical = (a, b, op) => {
@@ -56,16 +70,17 @@
     const x0 = 20 + start * unit, x1 = 20 + (start + len) * unit;
     const colors = { pencil: '#ffb703', crayon: '#ef476f', ribbon: '#8e7dff', straw: '#06d6a0' };
     const c = colors[item] || '#ffb703';
+    const d = D3();
     let obj;
-    if (item === 'pencil') obj = `<rect x="${x0}" y="14" width="${x1 - x0 - 18}" height="18" fill="${c}" stroke="#b07a00" stroke-width="1.5"/><polygon points="${x1 - 18},14 ${x1},23 ${x1 - 18},32" fill="#f6d7a7" stroke="#b07a00" stroke-width="1.5"/><polygon points="${x1 - 6},20.5 ${x1},23 ${x1 - 6},25.5" fill="#333"/>`;
-    else obj = `<rect x="${x0}" y="14" width="${x1 - x0}" height="18" rx="${item === 'straw' ? 9 : 4}" fill="${c}" stroke="#555" stroke-width="1.2" opacity=".95"/>`;
+    if (item === 'pencil') obj = `${shR(x0, 14, x1 - x0 - 18, 18)}<rect x="${x0}" y="14" width="${x1 - x0 - 18}" height="18" fill="${c}" stroke="#b07a00" stroke-width="1.5"/>${glR(d, x0, 14, x1 - x0 - 18, 18, 0, 0.75)}<polygon points="${x1 - 18},14 ${x1},23 ${x1 - 18},32" fill="#f6d7a7" stroke="#b07a00" stroke-width="1.5"/><polygon points="${x1 - 6},20.5 ${x1},23 ${x1 - 6},25.5" fill="#333"/>`;
+    else obj = `${shR(x0, 14, x1 - x0, 18, item === 'straw' ? 9 : 4)}<rect x="${x0}" y="14" width="${x1 - x0}" height="18" rx="${item === 'straw' ? 9 : 4}" fill="${c}" stroke="#555" stroke-width="1.2" opacity=".95"/>${glR(d, x0, 14, x1 - x0, 18, item === 'straw' ? 8 : 3, 0.6)}`;
     let ticks = '';
     for (let i = 0; i <= max; i++) {
       const x = 20 + i * unit;
       ticks += `<line x1="${x}" y1="44" x2="${x}" y2="${i % 5 === 0 ? 62 : 56}" stroke="#5a3825" stroke-width="1.5"/><text x="${x}" y="78" text-anchor="middle" font-size="13" fill="#5a3825">${i}</text>`;
       if (i < max) ticks += `<line x1="${x + unit / 2}" y1="44" x2="${x + unit / 2}" y2="50" stroke="#5a3825" stroke-width="1"/>`;
     }
-    return `<svg viewBox="0 0 ${W} 88" class="qv" style="max-width:${Math.min(W, 600)}px">${obj}<line x1="${x0}" y1="32" x2="${x0}" y2="44" stroke="#999" stroke-dasharray="3 2"/><line x1="${x1}" y1="32" x2="${x1}" y2="44" stroke="#999" stroke-dasharray="3 2"/><rect x="8" y="42" width="${W - 16}" height="44" rx="4" fill="#fff3c4" stroke="#c9a227" stroke-width="1.5"/>${ticks}</svg>`;
+    return `<svg viewBox="0 0 ${W} 88" class="qv" style="max-width:${Math.min(W, 600)}px">${d.defs}${obj}<line x1="${x0}" y1="32" x2="${x0}" y2="44" stroke="#999" stroke-dasharray="3 2"/><line x1="${x1}" y1="32" x2="${x1}" y2="44" stroke="#999" stroke-dasharray="3 2"/>${shR(8, 42, W - 16, 44, 4, 1.5)}<rect x="8" y="42" width="${W - 16}" height="44" rx="4" fill="#fff3c4" stroke="#c9a227" stroke-width="1.5"/>${glR(d, 8, 42, W - 16, 44, 4, 0.75)}${ticks}</svg>`;
   };
   // 方格圖形（多格骨牌）
   const polyomino = (n, cols = 6, rows = 4) => {
@@ -81,20 +96,21 @@
   };
   V.grid = (shapes) => {
     // shapes: [{cells, label, color}]
-    const cs = 22, cols = 6, rows = 4, gw = cols * cs, gap = 30;
+    const cs = 22, cols = 6, rows = 4, gw = cols * cs, gap = 30, d = D3();
     const parts = shapes.map((s, i) => {
       const ox = 10 + i * (gw + gap);
       let g = '';
       for (let x = 0; x < cols; x++) for (let y = 0; y < rows; y++) g += `<rect x="${ox + x * cs}" y="${10 + y * cs}" width="${cs}" height="${cs}" fill="#fff" stroke="#e3cfc0"/>`;
-      g += s.cells.map(([x, y]) => `<rect x="${ox + x * cs}" y="${10 + y * cs}" width="${cs}" height="${cs}" fill="${s.color}" stroke="#5a3825" stroke-width="1.2"/>`).join('');
+      g += s.cells.map(([x, y]) => `<rect x="${ox + x * cs}" y="${10 + y * cs}" width="${cs}" height="${cs}" fill="${s.color}" stroke="#5a3825" stroke-width="1.2"/>${glR(d, ox + x * cs, 10 + y * cs, cs, cs, 0, 0.6)}`).join('');
       if (s.label) g += `<text x="${ox + gw / 2}" y="${rows * cs + 34}" text-anchor="middle" font-size="16" font-weight="700" fill="#5a3825">${s.label}</text>`;
       return g;
     }).join('');
     const W = 20 + shapes.length * gw + (shapes.length - 1) * gap;
-    return `<svg viewBox="0 0 ${W} ${rows * cs + 44}" class="qv" style="max-width:${Math.min(W * 1.3, 560)}px">${parts}</svg>`;
+    return `<svg viewBox="0 0 ${W} ${rows * cs + 44}" class="qv" style="max-width:${Math.min(W * 1.3, 560)}px">${d.defs}${parts}</svg>`;
   };
   // 分組（乘法）
   V.groups = (per, groups, kind) => {
+    const d = D3();
     const icon = {
       candy: (x, y) => `<circle cx="${x}" cy="${y}" r="6" fill="#ff8fab" stroke="#d6577a" stroke-width="1.2"/>`,
       berry: (x, y) => `<path d="M${x - 6} ${y - 3} Q${x} ${y + 11} ${x + 6} ${y - 3} Z" fill="#ef476f"/><rect x="${x - 4}" y="${y - 6}" width="8" height="3" rx="1.5" fill="#06d6a0"/>`,
@@ -106,14 +122,15 @@
     let out = '';
     for (let g = 0; g < groups; g++) {
       const gx = 6 + (g % perRow) * (pw + 8), gy = 6 + Math.floor(g / perRow) * (ph + 8);
-      out += `<rect x="${gx}" y="${gy}" width="${pw}" height="${ph}" rx="${ph / 2.2}" fill="#fff4e0" stroke="#d9a066" stroke-width="1.5"/>`;
+      out += `${shR(gx, gy, pw, ph, ph / 2.2)}<rect x="${gx}" y="${gy}" width="${pw}" height="${ph}" rx="${ph / 2.2}" fill="#fff4e0" stroke="#d9a066" stroke-width="1.5"/>${glR(d, gx, gy, pw, ph, ph / 2.2 - 0.75, 0.75)}`;
       for (let i = 0; i < per; i++) out += icon(gx + 14 + (i % colsIn) * 16, gy + 14 + Math.floor(i / colsIn) * 16);
     }
     const W = 12 + perRow * (pw + 8), H = 12 + Math.ceil(groups / perRow) * (ph + 8);
-    return `<svg viewBox="0 0 ${W} ${H}" class="qv" style="max-width:${Math.min(W * 1.25, 540)}px">${out}</svg>`;
+    return `<svg viewBox="0 0 ${W} ${H}" class="qv" style="max-width:${Math.min(W * 1.25, 540)}px">${d.defs}${out}</svg>`;
   };
   // 時鐘
   V.clock = (h, m) => {
+    const d = D3();
     const ha = ((h % 12) + m / 60) * 30, ma = m * 6;
     let nums = '';
     for (let i = 1; i <= 12; i++) {
@@ -125,30 +142,31 @@
       const a = (i * 6 - 90) * Math.PI / 180, r1 = i % 5 === 0 ? 48 : 51;
       ticks += `<line x1="${60 + Math.cos(a) * r1}" y1="${60 + Math.sin(a) * r1}" x2="${60 + Math.cos(a) * 54}" y2="${60 + Math.sin(a) * 54}" stroke="#5a3825" stroke-width="${i % 5 === 0 ? 2 : 0.8}"/>`;
     }
-    return `<svg viewBox="0 0 120 120" class="qv" style="max-width:170px"><circle cx="60" cy="60" r="57" fill="#fff" stroke="#ff8fab" stroke-width="5"/>${ticks}${nums}<line x1="60" y1="60" x2="60" y2="34" stroke="#d6577a" stroke-width="5" stroke-linecap="round" transform="rotate(${ha} 60 60)"/><line x1="60" y1="60" x2="60" y2="16" stroke="#3a86c8" stroke-width="3" stroke-linecap="round" transform="rotate(${ma} 60 60)"/><circle cx="60" cy="60" r="4" fill="#5a3825"/></svg>`;
+    return `<svg viewBox="0 0 120 120" class="qv" style="max-width:170px">${d.defs}<circle class="d3" cx="60" cy="61.5" r="58" fill="#3d2c5e" opacity=".14"/><circle cx="60" cy="60" r="57" fill="#fff" stroke="#ff8fab" stroke-width="5"/><circle class="d3" cx="60" cy="60" r="54.5" fill="${d.C}" opacity=".7"/>${ticks}${nums}<line x1="60" y1="60" x2="60" y2="34" stroke="#d6577a" stroke-width="5" stroke-linecap="round" transform="rotate(${ha} 60 60)"/><line x1="60" y1="60" x2="60" y2="16" stroke="#3a86c8" stroke-width="3" stroke-linecap="round" transform="rotate(${ma} 60 60)"/><circle cx="60" cy="60" r="4" fill="#5a3825"/></svg>`;
   };
   // 一排 1 公分小方塊和上面的鉛筆（數幾個小方塊一樣長）
   V.cubes = (n) => {
     const u = 30, x0 = 14, W = x0 * 2 + n * u;
-    const x1 = x0 + n * u;
-    const pencil = `<rect x="${x0}" y="10" width="${n * u - 18}" height="18" fill="#ffb703" stroke="#b07a00" stroke-width="1.5"/><polygon points="${x1 - 18},10 ${x1},19 ${x1 - 18},28" fill="#f6d7a7" stroke="#b07a00" stroke-width="1.5"/><polygon points="${x1 - 6},16.5 ${x1},19 ${x1 - 6},21.5" fill="#333"/>`;
+    const x1 = x0 + n * u, d = D3();
+    const pencil = `${shR(x0, 10, n * u - 18, 18)}<rect x="${x0}" y="10" width="${n * u - 18}" height="18" fill="#ffb703" stroke="#b07a00" stroke-width="1.5"/>${glR(d, x0, 10, n * u - 18, 18, 0, 0.75)}<polygon points="${x1 - 18},10 ${x1},19 ${x1 - 18},28" fill="#f6d7a7" stroke="#b07a00" stroke-width="1.5"/><polygon points="${x1 - 6},16.5 ${x1},19 ${x1 - 6},21.5" fill="#333"/>`;
     let cubes = '';
-    for (let i = 0; i < n; i++) cubes += `<rect x="${x0 + i * u + 1}" y="40" width="${u - 2}" height="${u - 2}" rx="3" fill="${i % 2 ? '#a0e7d8' : '#ffb3c6'}" stroke="#5a3825" stroke-width="1.2"/>`;
-    return `<svg viewBox="0 0 ${W} 80" class="qv" style="max-width:${Math.min(W, 560)}px">${pencil}<line x1="${x0}" y1="30" x2="${x0}" y2="40" stroke="#999" stroke-dasharray="3 2"/><line x1="${x1}" y1="30" x2="${x1}" y2="40" stroke="#999" stroke-dasharray="3 2"/>${cubes}</svg>`;
+    for (let i = 0; i < n; i++) cubes += `${shR(x0 + i * u + 1, 40, u - 2, u - 2, 3)}<rect x="${x0 + i * u + 1}" y="40" width="${u - 2}" height="${u - 2}" rx="3" fill="${i % 2 ? '#a0e7d8' : '#ffb3c6'}" stroke="#5a3825" stroke-width="1.2"/>${glR(d, x0 + i * u + 1, 40, u - 2, u - 2, 2.4, 0.6)}`;
+    return `<svg viewBox="0 0 ${W} 80" class="qv" style="max-width:${Math.min(W, 560)}px">${d.defs}${pencil}<line x1="${x0}" y1="30" x2="${x0}" y2="40" stroke="#999" stroke-dasharray="3 2"/><line x1="${x1}" y1="30" x2="${x1}" y2="40" stroke="#999" stroke-dasharray="3 2"/>${cubes}</svg>`;
   };
   // 天平：比較重的那一邊比較低
   V.balance = (left, right, heavy) => {
     const tilt = heavy === 'L' ? -10 : heavy === 'R' ? 10 : 0;
     const a = tilt * Math.PI / 180, cx = 150, cy = 52, half = 100;
     const lx = cx - Math.cos(a) * half, ly = cy - Math.sin(a) * half;
-    const rx = cx + Math.cos(a) * half, ry = cy + Math.sin(a) * half;
-    const pan = (x, y, label, color) => `<line x1="${x}" y1="${y}" x2="${x}" y2="${y + 22}" stroke="#5a3825" stroke-width="2"/><path d="M${x - 44} ${y + 22} Q${x} ${y + 44} ${x + 44} ${y + 22} Z" fill="#ffe8b6" stroke="#c98a1b" stroke-width="2"/><rect x="${x - 38}" y="${y - 6}" width="76" height="26" rx="8" fill="${color}" stroke="#5a3825" stroke-width="1.5"/><text x="${x}" y="${y + 12}" text-anchor="middle" font-size="15" font-weight="700" fill="#5a3825">${label}</text>`;
-    return `<svg viewBox="0 0 300 150" class="qv" style="max-width:320px"><polygon points="${cx},${cy} ${cx - 26},140 ${cx + 26},140" fill="#c9a227" stroke="#8a6a12" stroke-width="2"/><line x1="${lx}" y1="${ly}" x2="${rx}" y2="${ry}" stroke="#5a3825" stroke-width="6" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="6" fill="#5a3825"/>${pan(lx, ly - 30, left, '#ffb3c6')}${pan(rx, ry - 30, right, '#a0e7d8')}</svg>`;
+    const rx = cx + Math.cos(a) * half, ry = cy + Math.sin(a) * half, d = D3();
+    const pan = (x, y, label, color) => `<line x1="${x}" y1="${y}" x2="${x}" y2="${y + 22}" stroke="#5a3825" stroke-width="2"/><path d="M${x - 44} ${y + 22} Q${x} ${y + 44} ${x + 44} ${y + 22} Z" fill="#ffe8b6" stroke="#c98a1b" stroke-width="2"/><path class="d3" d="M${x - 44} ${y + 22} Q${x} ${y + 44} ${x + 44} ${y + 22} Z" fill="${d.L}"/>${shR(x - 38, y - 6, 76, 26, 8)}<rect x="${x - 38}" y="${y - 6}" width="76" height="26" rx="8" fill="${color}" stroke="#5a3825" stroke-width="1.5"/>${glR(d, x - 38, y - 6, 76, 26, 7.25, 0.75)}<text x="${x}" y="${y + 12}" text-anchor="middle" font-size="15" font-weight="700" fill="#5a3825">${label}</text>`;
+    return `<svg viewBox="0 0 300 150" class="qv" style="max-width:320px">${d.defs}<polygon points="${cx},${cy} ${cx - 26},140 ${cx + 26},140" fill="#c9a227" stroke="#8a6a12" stroke-width="2"/><polygon class="d3" points="${cx},${cy} ${cx - 26},140 ${cx + 26},140" fill="${d.L}"/><line x1="${lx}" y1="${ly}" x2="${rx}" y2="${ry}" stroke="#5a3825" stroke-width="6" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="6" fill="#5a3825"/>${pan(lx, ly - 30, left, '#ffb3c6')}${pan(rx, ry - 30, right, '#a0e7d8')}</svg>`;
   };
   // 兩排杯子（倒滿幾杯）
   V.cups = (rows) => {
     // rows: [{label, n}]
-    const cup = (x, y) => `<path d="M${x} ${y} L${x + 22} ${y} L${x + 19} ${y + 28} L${x + 3} ${y + 28} Z" fill="#9ad0f5" stroke="#3a86c8" stroke-width="1.6"/><rect x="${x + 2}" y="${y + 6}" width="18" height="4" fill="#d6ecfb" opacity=".8"/>`;
+    const d = D3();
+    const cup = (x, y) => `<path d="M${x} ${y} L${x + 22} ${y} L${x + 19} ${y + 28} L${x + 3} ${y + 28} Z" fill="#9ad0f5" stroke="#3a86c8" stroke-width="1.6"/><path class="d3" d="M${x + 1} ${y + 1} L${x + 21} ${y + 1} L${x + 18.1} ${y + 27} L${x + 3.9} ${y + 27} Z" fill="${d.L}"/><rect x="${x + 2}" y="${y + 6}" width="18" height="4" fill="#d6ecfb" opacity=".8"/>`;
     let out = '', W = 0;
     rows.forEach((r, i) => {
       const y = 8 + i * 42;
@@ -156,7 +174,7 @@
       for (let k = 0; k < r.n; k++) out += cup(64 + k * 30, y);
       W = Math.max(W, 64 + r.n * 30 + 8);
     });
-    return `<svg viewBox="0 0 ${W} ${16 + rows.length * 42}" class="qv" style="max-width:${Math.min(W * 1.2, 480)}px">${out}</svg>`;
+    return `<svg viewBox="0 0 ${W} ${16 + rows.length * 42}" class="qv" style="max-width:${Math.min(W * 1.2, 480)}px">${d.defs}${out}</svg>`;
   };
   DK.QV = V;
 

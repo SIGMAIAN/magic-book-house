@@ -181,6 +181,34 @@
     }
     return p;
   }
+  // 布偶立體：子彈是預先畫好的發光小球（每種顏色畫一次就重複用），血條、泡泡、標籤加亮面和不模糊的影子
+  const shotSprites = {};
+  const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16); const f = (v) => Math.max(0, Math.min(255, Math.round(v * k))); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; };
+  function shotSprite(c, r) {
+    const key = c + r;
+    if (shotSprites[key] !== undefined) return shotSprites[key];
+    let cv = null;
+    try {
+      const S = 4, R = r + 5; // 4 倍解析度，放大也清楚
+      cv = document.createElement('canvas'); cv.width = cv.height = R * 2 * S;
+      const g = cv.getContext('2d'); g.scale(S, S); g.translate(R, R);
+      const glow = g.createRadialGradient(0, 0, r * 0.6, 0, 0, R); glow.addColorStop(0, c); glow.addColorStop(1, 'rgba(255,255,255,0)');
+      g.globalAlpha = 0.45; g.fillStyle = glow; g.beginPath(); g.arc(0, 0, R, 0, 7); g.fill(); g.globalAlpha = 1;
+      const ball = g.createRadialGradient(-r * 0.35, -r * 0.4, r * 0.1, 0, 0, r); ball.addColorStop(0, '#ffffff'); ball.addColorStop(0.35, c); ball.addColorStop(1, shade(c, 0.72));
+      g.fillStyle = ball; g.strokeStyle = '#3d2c5e'; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.stroke();
+      cv.R = R;
+    } catch (e) { cv = null; }
+    return (shotSprites[key] = cv);
+  }
+  // 圓角長條血條：底槽、顏色、上緣亮線（位置和長度跟原本一樣）
+  function hpBar(ctx, x, y, w, h, ratio, col, track) {
+    const r = h / 2, fw = w * Math.max(0, Math.min(1, ratio));
+    ctx.fillStyle = track; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill();
+    if (fw > 0) {
+      ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(x, y, fw, h, Math.min(r, fw / 2)); ctx.fill();
+      if (fw > 4) { ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fillRect(x + 2, y + 1, fw - 4, Math.max(1, h * 0.28)); }
+    }
+  }
   const HERO_AT = { x: 712, y: 514, size: 78 }; // 主角站在右下角魔法書旁邊（只是陪著，不能點）
 
   // ---------- 遊戲本體 ----------
@@ -412,13 +440,18 @@
           ctx.beginPath(); ctx.arc(tw.x, tw.y + 34, 12, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (tw.charge / tw.chargeMax)); ctx.stroke();
         } else {
           const bob = Math.sin(this.t * 4 + tw.i) * 3 + Math.sin(performance.now() / 260 + tw.i) * 2;
-          ctx.fillStyle = '#fff'; ctx.strokeStyle = '#3d2c5e'; ctx.lineWidth = 2.5;
-          ctx.beginPath(); ctx.arc(tw.x + 30, tw.y - 40 + bob, 15, 0, 7); ctx.fill(); ctx.stroke();
+          const bx = tw.x + 30, by = tw.y - 40 + bob;
+          ctx.fillStyle = 'rgba(61,44,94,.22)'; ctx.beginPath(); ctx.arc(bx, by + 4, 15, 0, 7); ctx.fill(); // 影子
+          const bg = ctx.createRadialGradient(bx - 5, by - 6, 2, bx, by, 15); bg.addColorStop(0, '#ffffff'); bg.addColorStop(0.6, '#ffffff'); bg.addColorStop(1, '#e4daf8');
+          ctx.fillStyle = bg; ctx.strokeStyle = '#3d2c5e'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.arc(bx, by, 15, 0, 7); ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#5a3ec8'; ctx.font = '700 20px Huninn, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           ctx.fillText('?', tw.x + 30, tw.y - 39 + bob);
         }
         // 編號（電腦可按數字鍵）
-        ctx.fillStyle = '#3d2c5e'; ctx.beginPath(); ctx.arc(tw.x - 32, tw.y + 26, 11, 0, 7); ctx.fill();
+        ctx.fillStyle = 'rgba(30,20,50,.3)'; ctx.beginPath(); ctx.arc(tw.x - 32, tw.y + 28.5, 11, 0, 7); ctx.fill(); // 影子
+        const nb = ctx.createRadialGradient(tw.x - 35, tw.y + 22, 1, tw.x - 32, tw.y + 26, 11); nb.addColorStop(0, '#7a64a8'); nb.addColorStop(1, '#3d2c5e');
+        ctx.fillStyle = nb; ctx.beginPath(); ctx.arc(tw.x - 32, tw.y + 26, 11, 0, 7); ctx.fill();
         ctx.fillStyle = '#fff'; ctx.font = '700 14px Huninn, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(tw.i + 1), tw.x - 32, tw.y + 27);
       }
       // 地毯上給大胃書蟲吃的書頁
@@ -474,35 +507,38 @@
           ctx.fillStyle = m.review ? '#e09b00' : '#3a86c8'; ctx.font = '700 13px Huninn, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           const label = m.review ? '點我複習' : '點我破盾';
           const w = ctx.measureText(label).width + 14;
+          ctx.fillStyle = 'rgba(61,44,94,.2)'; ctx.beginPath(); ctx.roundRect(m.x - w / 2, m.y - s * 0.6 - 31 - hop, w, 22, 11); ctx.fill(); // 影子
           ctx.fillStyle = '#fff'; ctx.strokeStyle = m.review ? '#e09b00' : '#3a86c8'; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.roundRect(m.x - w / 2, m.y - s * 0.6 - 34 - hop, w, 22, 11); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = m.review ? 'rgba(224,155,0,.12)' : 'rgba(58,134,200,.12)'; ctx.fillRect(m.x - w / 2 + 6, m.y - s * 0.6 - 21 - hop, w - 12, 6); // 下半淡淡加深
           ctx.fillStyle = m.review ? '#b07800' : '#1d4f7a'; ctx.fillText(label, m.x, m.y - s * 0.6 - 23 - hop);
         }
         if (m.guard > 0) { // 書皮盾剩幾格
-          for (let k = 0; k < m.guard; k++) { ctx.fillStyle = '#3a86c8'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(m.x - m.guard * 6 + k * 12, m.y - s * 0.6 - 18 - hop, 10, 10, 3); ctx.fill(); ctx.stroke(); }
+          for (let k = 0; k < m.guard; k++) { ctx.fillStyle = '#3a86c8'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(m.x - m.guard * 6 + k * 12, m.y - s * 0.6 - 18 - hop, 10, 10, 3); ctx.fill(); ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillRect(m.x - m.guard * 6 + k * 12 + 2, m.y - s * 0.6 - 17 - hop, 6, 2); }
         }
         if (m.hidden) { ctx.fillStyle = '#5a3ec8'; ctx.font = '700 13px Huninn, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.globalAlpha = 0.7; ctx.fillText('答對就現形', m.x, m.y - s * 0.6 - 10 - hop); ctx.globalAlpha = 1; }
         if (m.boss) continue; // 小頭目的血條畫在上面
         if (m.hp < m.maxHp) {
-          const w = s * 0.8; ctx.fillStyle = 'rgba(61,44,94,.35)'; ctx.fillRect(m.x - w / 2, m.y + s * 0.36, w, 6);
-          ctx.fillStyle = m.type === 'elite' ? '#ffb000' : '#ef476f'; ctx.fillRect(m.x - w / 2, m.y + s * 0.36, w * Math.max(0, m.hp / m.maxHp), 6);
+          const w = s * 0.8;
+          hpBar(ctx, m.x - w / 2, m.y + s * 0.36, w, 6, m.hp / m.maxHp, m.type === 'elite' ? '#ffb000' : '#ef476f', 'rgba(61,44,94,.35)');
         }
       }
       // 小頭目大血條
       const boss = this.mons.find((m) => !m.dead && m.boss);
       if (boss) {
+        ctx.fillStyle = 'rgba(61,44,94,.25)'; ctx.beginPath(); ctx.roundRect(300, 69, 360, 38, 14); ctx.fill(); // 影子
         ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.strokeStyle = '#3d2c5e'; ctx.lineWidth = 3;
         ctx.beginPath(); ctx.roundRect(300, 64, 360, 38, 14); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = 'rgba(61,44,94,.25)'; ctx.fillRect(400, 76, 248, 14);
-        ctx.fillStyle = '#ef476f'; ctx.fillRect(400, 76, 248 * Math.max(0, boss.hp / boss.maxHp), 14);
+        hpBar(ctx, 400, 76, 248, 14, boss.hp / boss.maxHp, '#ef476f', 'rgba(61,44,94,.25)');
         ctx.fillStyle = '#3d2c5e'; ctx.font = '700 15px Huninn, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('大胃書蟲', 312, 84);
       }
       // 子彈
       for (const s of this.shots) {
         ctx.save(); ctx.translate(s.x, s.y);
         const c = { strawberry: '#5fd3b0', macaron: '#ff8fc1', pudding: '#9fdcff', donut: '#c9a6ff', honey: '#7ee0a8', lollipop: '#ffd166', icecream: '#e3f4ff', whipcream: '#5b7cff', choco: '#ffb000' }[s.card] || '#c9a6ff';
-        ctx.fillStyle = c; ctx.strokeStyle = '#3d2c5e'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(0, 0, s.splash ? 8 : 6, 0, 7); ctx.fill(); ctx.stroke();
+        const sp = shotSprite(c, s.splash ? 8 : 6);
+        if (sp) ctx.drawImage(sp, -sp.R, -sp.R, sp.R * 2, sp.R * 2);
+        else { ctx.fillStyle = c; ctx.strokeStyle = '#3d2c5e'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, s.splash ? 8 : 6, 0, 7); ctx.fill(); ctx.stroke(); }
         ctx.restore();
       }
       // 特效
@@ -523,8 +559,10 @@
       }
       // 開場提示
       if (this.t < 6.5 && !this.over) {
+        ctx.fillStyle = 'rgba(61,44,94,.22)'; ctx.beginPath(); ctx.roundRect(250, 216, 460, 84, 20); ctx.fill(); // 影子
         ctx.fillStyle = 'rgba(255,255,255,.88)'; ctx.strokeStyle = '#3d2c5e'; ctx.lineWidth = 3;
         ctx.beginPath(); ctx.roundRect(250, 210, 460, 84, 20); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fillRect(266, 214, 428, 3); // 上緣亮線
         ctx.fillStyle = '#3d2c5e'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.font = '700 22px Huninn, sans-serif'; ctx.fillText('點幻想生物回答問題，答對就會施放魔法！', 480, 240);
         ctx.font = '400 16px Huninn, sans-serif'; ctx.fillText(`墨水怪 ${Math.max(0, Math.ceil(7 - this.t))} 秒後出發（電腦可按 1～${this.towers.length} 選生物）`, 480, 270);
