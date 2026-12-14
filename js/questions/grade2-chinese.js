@@ -58,6 +58,13 @@
   const nearGroup = (shown) => new Set([shown].concat(...Z.radNear.filter((g) => g.includes(shown))));
   const radOk = (a, b) => !nearGroup(a).has(b) && Z.radInfo[a][0] !== Z.radInfo[b][0] && Z.radInfo[a][2] !== Z.radInfo[b][2];
 
+  // 同音字：只有一種讀音的字，按讀音分組（一組至少兩個字）
+  const HOMO = (() => { const g = {}; SINGLE.forEach((c) => { const z = readings(c)[0]; (g[z] = g[z] || []).push(c); }); return Object.values(g).filter((v) => v.length > 1); })();
+  // 同部首：同一個部首寫法至少有兩個字的組
+  const RAD_MULTI = RAD.filter((r) => RAD.some((o) => o.c !== r.c && o.shown === r.shown));
+  // 句子裡某一個字畫線
+  const sentU = (s, w) => { const i = s.indexOf(w); return `<div class="word-big">${E(s.slice(0, i))}<u>${E(w)}</u>${E(s.slice(i + w.length))}</div>`; };
+
   // ---------- 主題 ----------
   const T = {};
 
@@ -81,6 +88,14 @@
         const wrong = S(Z.words.filter((x) => x !== w && Z.wordZy[x] !== z)).slice(0, 3);
         return choice({ skill: 'zyWord', prompt: '看注音，選出正確的語詞。', speak: '看注音，選出正確的語詞。', answer: w, wrong, big: 'hz', visual: zy(z), hint: `${z} 是「${w}」。` });
       }
+      if (Math.random() < 0.5) {
+        const say = '哪一個字的聲調，和大大的字一樣？', ok = SINGLE.filter((x) => !say.includes(x)); // 唸題目時不能唸到要考的字
+        const c = P(ok), z = readings(c)[0], t = toneOf(z);
+        const a = P(ok.filter((x) => x !== c && toneOf(readings(x)[0]) === t));
+        const wrong = [], used = new Set([t]);
+        for (const x of S(SINGLE)) { if (wrong.length >= 3) break; const tx = toneOf(readings(x)[0]); if (!used.has(tx)) { used.add(tx); wrong.push(x); } }
+        return choice({ skill: 'sameTone', prompt: `哪一個字的聲調和「${c}」一樣？`, speak: say, answer: a, wrong, big: 'hz', visual: hz(c), hint: `「${c}」唸 ${z}，「${a}」唸 ${readings(a)[0]}，都是${TONE_NAME[t]}。` });
+      }
       const [w, iS, z] = sp(P(Z.poly)), i = +iS, c = w[i];
       const wrong = readings(c).filter((r) => r !== z);
       nearZy(z, 3).forEach((r) => { if (wrong.length < 3 && !wrong.includes(r) && r !== z) wrong.push(r); });
@@ -92,12 +107,26 @@
     name: '認字', code: 'Ab-Ⅰ-1、Ab-Ⅰ-2',
     gen(tier) {
       if (tier === 1) {
+        if (Math.random() < 0.5) {
+          const say = '哪一個字的唸法，和大大的字一樣？';
+          const g = P(HOMO.filter((v) => v.filter((x) => !say.includes(x)).length > 1)), [c, a] = S(g.filter((x) => !say.includes(x))), z = readings(c)[0];
+          return choice({ skill: 'sameSound', prompt: `哪一個字和「${c}」的唸法一樣？`, speak: say, answer: a, wrong: otherChars(c, z, 3), big: 'hz', visual: hz(c), hint: `「${c}」和「${a}」都唸 ${z}，唸法一樣，可是寫法和意思不一樣。` });
+        }
         const [w, a, ds] = sp(P(Z.wordFill));
         return choice({ skill: 'wordFill', prompt: `選出正確的字，組成語詞：${w}`, speak: '選出正確的字，組成語詞。', answer: a, wrong: opts(ds), big: 'hz', visual: big(w), hint: `是「${w.replace('（　）', a)}」。這幾個字長得很像，看清楚旁邊的部首。` });
       }
       if (tier === 2) {
+        if (Math.random() < 0.5) {
+          const [w, a, ds] = sp(P(Z.wordFill)), right = w.replace('（　）', a);
+          return choice({ skill: 'wordRight', prompt: '哪一個語詞寫對了？', speak: '哪一個語詞寫對了？', answer: right, wrong: opts(ds).map((d) => w.replace('（　）', d)), big: 'hz', hint: `正確的是「${right}」。看清楚每個字的部首。` });
+        }
         const [s, a, ds] = sp(P(Z.sentFill));
         return choice({ skill: 'sentFill', prompt: `選出正確的字：${s}`, speak: sentSpeak(s, '選出正確的字。'), answer: a, wrong: opts(ds), big: 'hz', hint: `「${s.replace('（　）', a)}」想想句子的意思，再看字的部首。` });
+      }
+      if (Math.random() < 0.5) {
+        const say = '句子裡畫線的字寫錯了，應該改成哪一個字？';
+        const [s, w, c, fx] = sp(P(Z.wrong.filter((x) => !say.includes(sp(x)[2]))));
+        return choice({ skill: 'fixChar', prompt: `句子裡的「${w}」寫錯了，應該改成哪一個字？`, speak: say, answer: c, wrong: opts(fx), big: 'hz', visual: sentU(s, w), hint: `應該是「${c}」：${s.replace(w, c)}` });
       }
       const [s, w, c] = sp(P(Z.wrong));
       const others = S([...new Set([...s].filter((x) => /[㐀-鿿]/.test(x) && x !== w))]).slice(0, 3);
@@ -109,6 +138,12 @@
     name: '部首', code: 'Ab-Ⅰ-3、Ab-Ⅰ-4',
     gen(tier) {
       if (tier === 1) {
+        if (Math.random() < 0.5) {
+          const { c, shown } = P(RAD_MULTI);
+          const a = P(RAD.filter((o) => o.c !== c && o.shown === shown)).c;
+          const wrong = [...new Set(S(RAD.filter((o) => radOf(o.c) !== radOf(c))).map((o) => o.c))].slice(0, 3);
+          return choice({ skill: 'sameRad', prompt: `哪一個字的部首和「${c}」一樣？`, speak: '哪一個字的部首，和大大的字一樣？', answer: a, wrong, big: 'hz', visual: hz(c), hint: `「${c}」和「${a}」的部首都是「${radLabel(shown)}」（${Z.radInfo[shown][1]}）。` });
+        }
         const { c, shown } = P(RAD);
         const wrong = S(Object.keys(Z.radInfo).filter((k) => Z.radInfo[k][0] !== Z.radInfo[shown][0])).slice(0, 3).map(radLabel);
         return choice({ skill: 'radOf', prompt: `「${c}」的部首是哪一個？`, speak: '看大大的字，選出它的部首。', answer: radLabel(shown), wrong, big: 'hz', visual: hz(c), hint: `「${c}」的部首是「${Z.radInfo[shown][0]}」部${Z.radInfo[shown][0] === shown ? '' : `，寫在字裡變成「${shown}」`}（${Z.radInfo[shown][1]}）。` });
@@ -123,6 +158,14 @@
         const r = P(usable), mean = Z.radInfo[r.shown][2];
         const wrong = S(usable.filter((o) => radOk(r.shown, o.shown))).map((o) => o.c).filter((x, i, a) => a.indexOf(x) === i).slice(0, 3);
         return choice({ skill: 'radPick', prompt: `哪一個字的部首和「${mean}」有關？`, speak: `哪一個字的部首，和${mean}有關？`, answer: r.c, wrong, big: 'hz', hint: `「${r.c}」的部首是「${radLabel(r.shown)}」，和${mean}有關。` });
+      }
+      if (Math.random() < 0.5) {
+        const [base, partsS] = P(Z.build);
+        const pairs = opts(partsS).map((p) => p.split('=')), [part, target] = P(pairs);
+        const allMade = Z.build.flatMap(([, ps]) => opts(ps).map((p) => p.split('=')));
+        const pool = S(pairs.map((x) => x[1])).concat(S(allMade.filter((x) => x[0] === part).map((x) => x[1])), S(allMade.map((x) => x[1])));
+        const wrong = [...new Set(pool.filter((x) => x !== target))].slice(0, 3);
+        return choice({ skill: 'radWord', prompt: `「${base}」加上「${part}」，會變成哪一個字？`, speak: '看大大的字，兩個部分合在一起，會變成哪一個字？', answer: target, wrong, big: 'hz', visual: big(`${base}＋${part}`), hint: `「${base}」加上「${part}」變成「${target}」。` });
       }
       const [base, partsS, sentsS] = P(Z.build);
       const pairs = opts(partsS).map((p) => p.split('=')), sents = sp(sentsS);
@@ -149,6 +192,13 @@
         const ans = picked.reduce((a, b) => (strokes(b) > strokes(a) ? b : a));
         return choice({ skill: 'most', prompt: '哪一個字的筆畫最多？', speak: '哪一個字的筆畫最多？', answer: ans, wrong: picked.filter((x) => x !== ans), big: 'hz', hint: picked.map((x) => `${x} ${strokes(x)} 畫`).join('、') + '。' });
       }
+      if (Math.random() < 0.5) {
+        const small = LIST.filter((x) => strokes(x) <= 12);
+        let a, b, guard = 0;
+        do { [a, b] = S(small); if (strokes(a) < strokes(b)) [a, b] = [b, a]; } while ((strokes(a) - strokes(b) < 1 || strokes(a) - strokes(b) > 6) && guard++ < 200);
+        const sa = strokes(a), sb = strokes(b);
+        return { type: 'num', skill: 'strokeDiff', prompt: `「${a}」比「${b}」多幾畫？`, speak: '前面的字比後面的字多幾畫？', answer: sa - sb, unit: '畫', visual: big(`${a}　${b}`), hint: `「${a}」有 ${sa} 畫，「${b}」有 ${sb} 畫，${sa} − ${sb} = ${sa - sb}。` };
+      }
       const kind = P(Object.keys(Z.shape)), c = P(Z.shape[kind]);
       const label = { 左右: '左右結構', 上下: '上下結構', 包圍: '包圍結構' };
       const how = { 左右: '左邊一個部分、右邊一個部分', 上下: '上面一個部分、下面一個部分', 包圍: '外面的部分把裡面包起來' };
@@ -173,6 +223,10 @@
         return choice({ skill: 'anti1', prompt: `「${q}」的相反是哪一個字？`, speak: '這個字的相反，是哪一個字？', answer: a, wrong, big: 'hz', visual: hz(q), hint: `「${q}」和「${[...ok].join('」、「')}」意思相反。` });
       }
       if (tier === 2) {
+        if (Math.random() < 0.5) {
+          const [odd, ws, cat] = sp(P(Z.wordSort)), same = opts(ws);
+          return choice({ skill: 'wordSort', prompt: '哪一個語詞和其他三個不是同一類？', speak: '哪一個語詞，和其他三個不是同一類？', answer: odd, wrong: same, hint: `「${same.join('」「')}」都是${cat}，「${odd}」不是。` });
+        }
         const [s, a, ds] = sp(P(Z.fill));
         return choice({ skill: 'fill', prompt: `選出最適合的語詞：${s}`, speak: sentSpeak(s, '選出最適合的語詞。'), answer: a, wrong: opts(ds), hint: `「${s.replace('（　）', a)}」讀讀看，意思最通順。` });
       }
