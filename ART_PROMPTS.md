@@ -23,6 +23,12 @@
 - 蛋 4 張：`egg_1.png` 普通（奶油色金點）、`egg_2.png` 稀有（淺藍銀星）、`egg_3.png` 閃耀（薰衣草紫亮粉）、`egg_4.png` 傳說（金色數字紋）。還沒放圖時，遊戲用程式畫的四色蛋。
 - 放進來前一樣縮成 512×512、壓成 256 色透明 PNG。
 
+**國語（文字之書）還在等的圖（5 張，放進 `art/` 就會自動換上，程式不用改）：**
+
+- 文字之書地圖背景：`map_bg_zh.jpg`（原圖 1920×1080，提示詞見下面「背景」表）。還沒放圖時，先用數字之書的地圖背景。
+- 國語幻想生物 4 張：`c_crane.png`、`c_koi.png`、`c_panda.png`、`c_qilin.png`（原圖 1600×1600 透明、面向右邊，提示詞見下面「幻想生物」表）。還沒放圖時，遊戲用程式畫的圖。
+- 第二、三型態（`c_crane_2.png` 這類）之後再做。
+
 原圖是 1600×1600（背景 1920×1080），放進遊戲前縮小、壓成 256 色 PNG（背景壓成 JPG），讓手機載得快。
 程式畫的平面圖現在只剩私人試玩網頁（單一檔案版）在用。
 
@@ -71,6 +77,10 @@ no text, no watermark, centered subject, transparent background, PNG.
 | `art/c_pegasus.png` | 旋風小飛馬 | 256×256 | A small white pegasus with flapping wings making a little whirlwind |
 | `art/c_turtle.png` | 書殼烏龜 | 256×256 | A turtle whose shell is a thick closed book, calm and sturdy, shield pose |
 | `art/c_kingdragon.png` | 九九小神龍（傳說） | 256×256 | A legendary golden dragon wrapped around a glowing book of multiplication, majestic but cute, shiny rare look |
+| `art/c_crane.png` | 千紙鶴（國語） | 1600 原圖 | A cute origami paper crane folded from a glowing book page with faint Chinese characters on it, flying pose, facing right |
+| `art/c_koi.png` | 錦鯉（國語） | 1600 原圖 | A round chubby red-and-white koi fish leaping out of a small splash of ink-blue water, flicking its tail, facing right |
+| `art/c_panda.png` | 竹簡熊貓（國語） | 1600 原圖 | A chubby baby panda holding up an unrolled bamboo-slip scroll like a shield, brave pose, facing right |
+| `art/c_qilin.png` | 文字麒麟（國語，傳說） | 1600 原圖 | A legendary baby qilin with a soft golden mane and little antlers, floating Chinese brush-stroke characters swirling around it, majestic but cute, shiny rare look, facing right |
 
 ### 三個型態的名字（第二、三型態的圖檔名加 `_2`、`_3`）
 
@@ -85,6 +95,10 @@ no text, no watermark, centered subject, transparent background, PNG.
 | c_pegasus | 旋風小飛馬 | 雲翼飛馬 | 天空神馬 |
 | c_turtle | 書殼烏龜 | 書塔烏龜 | 圖書館巨龜 |
 | c_kingdragon | 九九小神龍 | 九九神龍 | 九九天龍 |
+| c_crane | 千紙鶴 | 彩羽紙鶴 | 鳳翼紙鶴 |
+| c_koi | 錦鯉 | 金鱗錦鯉 | 龍門錦鯉 |
+| c_panda | 竹簡熊貓 | 書卷熊貓 | 守書熊貓大俠 |
+| c_qilin | 文字麒麟 | 聖光麒麟 | 天書麒麟 |
 
 ## 小圖示
 
@@ -103,6 +117,7 @@ no text, no watermark, centered subject, transparent background, PNG.
 |---|---|---|---|
 | `art/field_bg.jpg` | 守塔戰場（書房地板） | 1920×1080 | A top-down cozy magic library floor with light wooden planks, a row of bookshelves along the top edge, candles, potion bottles and stacks of books as decoration, a purple carpet path with gold edges that enters at the upper left, goes down, then up, then down again, and leaves at the lower right, where an open glowing magic book sits on a small wooden stand, no characters, no text. |
 | `art/map_bg.jpg` | 冒險地圖「數字之書房間」 | 1920×968 | A cute storybook map of a big magical library room, bookshelves around the edges, a dotted purple carpet trail with 8 small round spots winding from the bottom-left up to the top-right, ending at a glowing magic door with a star, no text |
+| `art/map_bg_zh.jpg` | 冒險地圖「文字之書房間」 | 1920×1080 | A cute storybook map of a cozy Chinese-calligraphy study room, scroll racks and ink brushes around the edges, a dotted red-and-gold carpet trail with 8 small round spots winding from the bottom-left up to the top-right, ending at a glowing scroll door, floating paper characters as decoration, no readable text |
 
 | `art/title_bg.jpg` | 開始畫面 | 1920×1080 | 魔法書屋房間，中間留空放標題和按鈕 |
 | `art/boss_bg.jpg` | 頭目戰（遊戲會蓋一層淡霧讓角色和血條清楚） | 1920×1080 | 書房中間有發光魔法陣 |

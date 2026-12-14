@@ -1,5 +1,5 @@
 // 戰鬥模式一：守塔關（含菁英關）
-// 墨水怪沿著地毯走向數字之書，想偷吃書頁。點幻想生物（或按 1-5）跳出題目，答對才施放魔法，答得快有連擊；
+// 墨水怪沿著地毯走向魔法書（數字之書或文字之書），想偷吃書頁。點幻想生物（或按 1-5）跳出題目，答對才施放魔法，答得快有連擊；
 // 答錯不扣血，只是魔法沒放出去並顯示提示，同類題很快再出現。發光的錯題菁英怪要直接點它答題（錯題複習）。
 (function (DK) {
   const W = 960, H = 540;
@@ -154,8 +154,9 @@
     ctx.fillStyle = '#fffaf0'; ctx.beginPath(); ctx.moveTo(-48, -12); ctx.lineTo(-2, -4); ctx.lineTo(-2, -42); ctx.lineTo(-46, -50); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(48, -12); ctx.lineTo(2, -4); ctx.lineTo(2, -42); ctx.lineTo(46, -50); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#7b5cff'; ctx.font = '700 15px Huninn, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('1 2 3', -24, -26); ctx.fillText('+ − ×', 24, -26);
-    ctx.fillStyle = '#3d2c5e'; ctx.font = '700 13px Huninn, sans-serif'; ctx.fillText('數字之書', 0, 52);
+    const bk = DK.curMap || { book: '數字之書', glyphs: ['1 2 3', '+ − ×'] }; // 數字之書或文字之書
+    ctx.fillText(bk.glyphs[0], -24, -26); ctx.fillText(bk.glyphs[1], 24, -26);
+    ctx.fillStyle = '#3d2c5e'; ctx.font = '700 13px Huninn, sans-serif'; ctx.fillText(bk.book, 0, 52);
     ctx.restore();
   }
 

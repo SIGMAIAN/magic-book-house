@@ -1,10 +1,10 @@
 // 卡牌資料：數字之書的幻想生物。每張卡同時是守塔關站在魔法陣上的一座塔，也是 Boss 卡牌戰的一張牌。
 // 卡牌代號（strawberry 等）沿用樣品第一版，已存的進度才不會壞掉；名字和圖（art）換成魔法書屋。
-// element：五科＝五種屬性（math 數學、chinese 國語、english 英語、social 社會、science 自然）。樣品只有數學。
+// element：五科＝五種屬性（math 數學、chinese 國語、english 英語、social 社會、science 自然）。目前開放數學和國語。
 (function (DK) {
   DK.ELEMENTS = {
     math: { name: '數學', book: '數字之書', color: '#8b6cff', active: true },
-    chinese: { name: '國語', book: '文字之書', color: '#ffb703', active: false },
+    chinese: { name: '國語', book: '文字之書', color: '#ffb703', active: true },
     english: { name: '英語', book: '星語之書', color: '#4ab2f0', active: false },
     social: { name: '社會', book: '世界之書', color: '#f4a261', active: false },
     science: { name: '自然', book: '森林之書', color: '#06d6a0', active: false },
@@ -21,7 +21,12 @@
     lollipop: { name: '望遠貓頭鷹', names: ['望遠貓頭鷹', '星象貓頭鷹', '智慧貓頭鷹長老'], art: 'c_owl', element: 'math', rarity: 2, desc: '看得很遠，一發很痛。看得見隱形墨怪，打紙飛機怪也很痛。', td: { range: 240, rate: 1.2, dmg: 14, charge: 7, seeGhost: true, vs: { plane: 1.5 } }, battle: { kind: 'attack', power: 13, text: '攻擊 13' } },
     icecream: { name: '旋風小飛馬', names: ['旋風小飛馬', '雲翼飛馬', '天空神馬'], art: 'c_pegasus', element: 'math', rarity: 3, desc: '拍翅膀颳起旋風，打中旁邊所有的墨水怪。旋風會把紙飛機怪吹歪。', td: { range: 130, rate: 0.9, dmg: 3, all: true, slow: 0.6, charge: 7, vs: { plane: 1.5 } }, battle: { kind: 'attack', power: 7, shield: 6, text: '攻擊 7＋護盾 6' } },
     whipcream: { name: '書殼烏龜', names: ['書殼烏龜', '書塔烏龜', '圖書館巨龜'], art: 'c_turtle', element: 'math', rarity: 2, desc: '背著厚厚的書殼，擋住墨水怪。一下打掉 2 格書皮盾。', td: { range: 120, rate: 0.6, dmg: 2, slow: 0.4, charge: 9, guardBreak: 2 }, battle: { kind: 'shield', power: 16, text: '護盾 16' } },
-    choco: { name: '九九小神龍', names: ['九九小神龍', '九九神龍', '九九天龍'], art: 'c_kingdragon', element: 'math', rarity: 4, bossOnly: true, desc: '打倒算盤蟲王才拿得到的傳說神龍。', td: { range: 190, rate: 1.4, dmg: 18, splash: 80, charge: 7 }, battle: { kind: 'attack', power: 18, text: '攻擊 18' } },
+    choco: { name: '九九小神龍', names: ['九九小神龍', '九九神龍', '九九天龍'], art: 'c_kingdragon', element: 'math', rarity: 4, bossOnly: true, bossFrom: '算盤蟲王', desc: '打倒算盤蟲王才拿得到的傳說神龍。', td: { range: 190, rate: 1.4, dmg: 18, splash: 80, charge: 7 }, battle: { kind: 'attack', power: 18, text: '攻擊 18' } },
+    // ---- 文字之書（國語屬性）：國語答對越多越強 ----
+    zh_crane: { name: '千紙鶴', names: ['千紙鶴', '彩羽紙鶴', '鳳翼紙鶴'], art: 'c_crane', element: 'chinese', rarity: 2, desc: '書頁折成的紙鶴，飛得快、連續啄好幾下。追紙飛機怪特別厲害。', td: { range: 170, rate: 0.3, dmg: 3, charge: 7, vs: { plane: 1.6 } }, battle: { kind: 'attack', power: 6, hits: 2, text: '連打 6×2' } },
+    zh_koi: { name: '錦鯉', names: ['錦鯉', '金鱗錦鯉', '龍門錦鯉'], art: 'c_koi', element: 'chinese', rarity: 1, desc: '甩尾巴灑出清水，答對時補回 1 張書頁，也讓墨水怪走慢一點。', td: { range: 140, rate: 0.9, dmg: 2, slow: 0.7, heal: 1, charge: 6 }, battle: { kind: 'heal', power: 12, text: '補血 12' } },
+    zh_panda: { name: '竹簡熊貓', names: ['竹簡熊貓', '書卷熊貓', '守書熊貓大俠'], art: 'c_panda', element: 'chinese', rarity: 2, desc: '舉起竹簡擋住墨水怪，一下打掉 2 格書皮盾。', td: { range: 120, rate: 0.6, dmg: 2, slow: 0.4, charge: 9, guardBreak: 2 }, battle: { kind: 'shield', power: 16, text: '護盾 16' } },
+    zh_qilin: { name: '文字麒麟', names: ['文字麒麟', '聖光麒麟', '天書麒麟'], art: 'c_qilin', element: 'chinese', rarity: 4, bossOnly: true, bossFrom: '錯字墨水王', desc: '打倒錯字墨水王才拿得到的傳說麒麟。', td: { range: 190, rate: 1.4, dmg: 18, splash: 80, charge: 7 }, battle: { kind: 'attack', power: 18, text: '攻擊 18' } },
   };
   DK.RARITY = { 1: '普通', 2: '稀有', 3: '閃耀', 4: '傳說' };
   DK.STARTER_CARDS = Object.keys(DK.CARDS).filter((k) => DK.CARDS[k].starter);

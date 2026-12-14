@@ -258,6 +258,44 @@
     <path d="M44 49 Q50 54 56 49" fill="none" stroke="${O}" stroke-width="1.9" stroke-linecap="round"/>
     ${sparkle(12, 60, 0.8)}${sparkle(90, 8, 0.6)}`);
 
+  // 文字之書的國語生物（代替圖：毛毛的 3D 圖放進 art/ 後會自動換掉）
+  S.c_crane = svg(`${circle('#fff8ec', '#ffb703')}
+    <path d="M50 64 L14 40 L40 70 Z" fill="#fff" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M50 64 L86 36 L60 70 Z" fill="#ffe3ec" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M38 72 L50 56 L64 72 L50 80 Z" fill="#fff" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M50 56 L56 34 L66 30 L60 40 Z" fill="#fff" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="60" cy="35" r="1.8" fill="${O}"/><path d="M66 30 L72 31 L66 33 Z" fill="#ef476f"/>
+    <path d="M24 46 l8 6 M74 44 l-8 6" stroke="#ffb703" stroke-width="1.6"/>`);
+  S.c_koi = svg(`${circle('#eaf7ff', '#7cc6ff')}
+    <path d="M24 60 Q40 40 62 50 Q74 56 80 60 Q74 64 62 70 Q40 80 24 60 Z" fill="#fff4ea" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M38 52 Q46 48 52 54 Q44 60 38 52 Z M50 66 Q58 62 64 66 Q56 72 50 66 Z" fill="#ff7a59"/>
+    <path d="M24 60 L10 48 L14 60 L10 72 Z" fill="#ff7a59" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M50 46 Q56 36 64 44" fill="#ffb38f" stroke="${O}" stroke-width="2"/>
+    ${eyes(68, 73, 57, 2.6)}
+    <path d="M76 62 Q80 63 79 66" fill="none" stroke="${O}" stroke-width="1.6"/>
+    <circle cx="84" cy="44" r="3" fill="#fff" stroke="#7cc6ff" stroke-width="1.4"/><circle cx="88" cy="34" r="2" fill="#fff" stroke="#7cc6ff" stroke-width="1.2"/>`);
+  S.c_panda = svg(`${circle('#f2fff0', '#7ee0a8')}
+    <ellipse cx="50" cy="70" rx="20" ry="16" fill="#fff" stroke="${O}" stroke-width="2.5"/>
+    <circle cx="50" cy="42" r="18" fill="#fff" stroke="${O}" stroke-width="2.5"/>
+    <circle cx="35" cy="27" r="6" fill="${O}"/><circle cx="65" cy="27" r="6" fill="${O}"/>
+    <ellipse cx="42" cy="42" rx="5" ry="6" fill="${O}"/><ellipse cx="58" cy="42" rx="5" ry="6" fill="${O}"/>
+    <circle cx="43" cy="41" r="1.8" fill="#fff"/><circle cx="59" cy="41" r="1.8" fill="#fff"/>
+    <ellipse cx="50" cy="50" rx="3" ry="2" fill="${O}"/>
+    <g transform="translate(66 54) rotate(12)"><rect x="0" y="0" width="22" height="26" rx="2" fill="#e8c88a" stroke="${O}" stroke-width="2"/><path d="M5 0 V26 M11 0 V26 M17 0 V26" stroke="#b08a4a" stroke-width="1.4"/></g>
+    <ellipse cx="34" cy="70" rx="6" ry="8" fill="${O}"/>`);
+  S.c_qilin = svg(`<ellipse cx="50" cy="88" rx="38" ry="9" fill="#fff3c2" stroke="${O}" stroke-width="2.5"/><ellipse cx="50" cy="88" rx="28" ry="5.5" fill="none" stroke="#ffb000" stroke-width="2" stroke-dasharray="4 3"/>
+    <path d="M70 76 Q92 74 94 58 Q86 64 78 62 Z" fill="#ff8f5a" stroke="${O}" stroke-width="2.3" stroke-linejoin="round"/>
+    <ellipse cx="50" cy="70" rx="22" ry="16" fill="#7ee0c8" stroke="${O}" stroke-width="2.6"/>
+    <ellipse cx="50" cy="72" rx="12" ry="10" fill="#fff3d6"/>
+    <text x="50" y="77" text-anchor="middle" font-size="12" font-weight="700" fill="#ef476f" font-family="sans-serif">字</text>
+    <circle cx="50" cy="40" r="19" fill="#7ee0c8" stroke="${O}" stroke-width="2.6"/>
+    <path d="M42 24 Q38 10 46 6 Q46 16 48 22 Z M58 24 Q62 10 54 6 Q54 16 52 22 Z" fill="#ffd166" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M32 30 Q22 26 24 18 Q30 24 36 26 Z M68 30 Q78 26 76 18 Q70 24 64 26 Z" fill="#ff8f5a" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/>
+    ${eyes(42, 58, 40, 3.2)}
+    <ellipse cx="35" cy="47" rx="3.6" ry="2.2" fill="#ff9eb5"/><ellipse cx="65" cy="47" rx="3.6" ry="2.2" fill="#ff9eb5"/>
+    <path d="M44 49 Q50 54 56 49" fill="none" stroke="${O}" stroke-width="1.9" stroke-linecap="round"/>
+    ${sparkle(12, 60, 0.8)}${sparkle(90, 10, 0.6)}`);
+
   // 小圖示
   // 書頁（守塔關的生命，被墨水怪偷走就少一張）
   S.page = svg(`<path d="M22 10 H64 L80 26 V90 H22 Z" fill="#fffaf0" stroke="${O}" stroke-width="3.5" stroke-linejoin="round"/><path d="M64 10 V26 H80" fill="#efe2c8" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
@@ -333,7 +371,7 @@
   DK.HEROES = [{ key: 'fox', name: '小狐狸' }, { key: 'cat', name: '小貓咪' }, { key: 'owl', name: '貓頭鷹' }, { key: 'bear', name: '小熊' }];
 
   // 背景（守塔戰場與地圖）由程式現場畫；若放了 art/field_bg.png 或 art/map_bg.png 會改用圖片。
-  const BG_KEYS = ['field_bg', 'map_bg', 'title_bg', 'boss_bg', 'win_bg', 'carpet']; // 背景圖和地毯長條圖是 art/<key>.jpg，其他是 art/<key>.png
+  const BG_KEYS = ['field_bg', 'map_bg', 'map_bg_zh', 'title_bg', 'boss_bg', 'win_bg', 'carpet']; // 背景圖和地毯長條圖是 art/<key>.jpg，其他是 art/<key>.png
   // 卡牌生物的第二、第三型態（art/c_dragon_2.png 這類）：沒有內建圖，沒放檔案時程式會用第一型態的圖
   const STAGE_KEYS = [];
   Object.keys(S).filter((k) => k.startsWith('c_')).forEach((k) => STAGE_KEYS.push(k + '_2', k + '_3'));

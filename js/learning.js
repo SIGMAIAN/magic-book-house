@@ -27,7 +27,9 @@
       const ex = child.review.find((r) => r.q.sig === q.sig);
       const delay = (child.settings.reviewDelayDays ?? 1) * DK.DAY;
       if (ex) { ex.misses++; ex.dueAt = DK.now() + delay; return; }
-      const keep = { prompt: q.prompt, speak: q.speak, type: q.type, answer: q.answer, options: q.options, unit: q.unit, visual: q.visual, hint: q.hint, topic: q.topic, tier: q.tier, element: q.element, sig: q.sig };
+      const keep = { prompt: q.prompt, speak: q.speak, type: q.type, answer: q.answer, options: q.options, unit: q.unit, visual: q.visual, hint: q.hint, topic: q.topic, tier: q.tier, element: q.element, sig: q.sig,
+        tiles: q.tiles, answers: q.answers, base: q.base, parts: q.parts, made: q.made, big: q.big, slot: q.slot };
+      Object.keys(keep).forEach((k) => keep[k] === undefined && delete keep[k]); // 沒用到的欄位不存，存檔小一點
       child.review.push({ q: keep, dueAt: DK.now() + delay, misses: 1, addedAt: DK.now() });
       while (child.review.length > 30) child.review.shift(); // 最多留 30 題，太多會超過雲端單筆存檔上限，先拿掉最舊的
     },

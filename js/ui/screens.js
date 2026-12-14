@@ -1,7 +1,10 @@
 // 各個畫面：開始、選角色、冒險地圖、關卡準備、結算、卡牌圖鑑、打開神秘書頁、家長設定。
 (function (DK) {
   const $ = DK.$, esc = DK.esc;
-  const MAP = () => DK.MAPS['g2-math-1'];
+  // 現在看的是哪一本書（地圖上方分頁切換，記在小孩的 settings.book；不認得的值一律回到數字之書）
+  const mapIdOf = (c) => (c && c.settings && DK.MAPS[c.settings.book] ? c.settings.book : 'g2-math-1');
+  const MAP = () => DK.MAPS[mapIdOf(DK.Store.child())];
+  const lockOf = (c, m) => (c.settings.lock && c.settings.lock[m.id]) || 0; // 家長鎖關卡：每本書分開
   const AVATARS = { pink: '#ffd6e6', mint: '#bdf0e4', lemon: '#fff1a8', lavender: '#e0d4ff', sky: '#cdeaff' };
   const NODE_POS = [[90, 410], [210, 340], [340, 400], [450, 305], [560, 220], [690, 290], [800, 200], [890, 100]];
 
@@ -27,8 +30,8 @@
   const child = () => DK.Store.child();
   const stageState = (c, id) => c.progress.stages[id] || { stars: 0, clears: 0 };
   const isUnlocked = (c, i) => {
-    const st = MAP().stages;
-    if (c.settings.lockUpTo && i + 1 > c.settings.lockUpTo) return { ok: false, why: 'parent' };
+    const m = MAP(), st = m.stages, lock = lockOf(c, m);
+    if (lock && i + 1 > lock) return { ok: false, why: 'parent' };
     if (i === 0) return { ok: true };
     return { ok: stageState(c, st[i - 1].id).stars > 0, why: 'prev' };
   };
@@ -124,8 +127,11 @@
   const drawMapBg = () => {
     const svg = $('#screen-map .map-bg');
     // 有 3D 地圖背景：整張鋪滿地圖畫面（標題列和下方說明浮在圖上），這裡的 svg 留空
-    setBg('#screen-map', 'map_bg');
-    if (DK.Art.custom.map_bg) { svg.innerHTML = ''; return; }
+    // 每本書有自己的背景（文字之書是 map_bg_zh）；那張圖還沒放進 art/ 時先借用數字之書的背景
+    const m = MAP(), bgKey = DK.Art.custom[m.bg] ? m.bg : 'map_bg';
+    setBg('#screen-map', bgKey);
+    $('#screen-map').dataset.book = m.id;
+    if (DK.Art.custom[bgKey]) { svg.innerHTML = ''; return; }
     const pts = NODE_POS.map(([x, y]) => [x, y - 56]);
     let d = `M${pts[0][0]} ${pts[0][1]}`;
     for (let i = 1; i < pts.length; i++) { const [px, py] = pts[i - 1], [x, y] = pts[i]; d += ` Q${(px + x) / 2} ${Math.min(py, y) - 40} ${x} ${y}`; }
@@ -150,7 +156,12 @@
     const c = child(); if (!c) return UI.show('profiles');
     const m = MAP();
     $('#mapWho').innerHTML = `<span class="av-dot" style="--av:${AVATARS[c.avatar]}"><img src="${heroUrl(c)}" alt=""></span>${esc(c.name)}`;
-    $('#mapTitle').textContent = `${m.name}・${m.sub}`;
+    // 標題列：書本分頁（數字之書／文字之書），點了就換地圖
+    $('#mapTitle').innerHTML = `<span class="book-tabs">${(DK.MAP_ORDER || [m.id]).map((id) => { const b = DK.MAPS[id]; return `<button class="book-tab ${id === m.id ? 'on' : ''}" data-book="${id}" type="button" style="--el:${DK.ELEMENTS[b.element].color}">${esc(b.book)}</button>`; }).join('')}</span><small class="book-sub">${esc(m.sub)}</small>`;
+    $('#mapTitle').querySelectorAll('.book-tab').forEach((b) => b.addEventListener('click', () => {
+      if (b.dataset.book === m.id) return;
+      c.settings.book = b.dataset.book; DK.Store.touch(c); DK.Sound.tap(); UI.render.map();
+    }));
     $('#btnPacks').innerHTML = `<img src="${DK.Art.url('pack')}" alt="">神秘書頁 ${c.packs}`;
     $('#btnPacks').classList.toggle('primary', c.packs > 0);
     drawMapBg();
@@ -220,6 +231,7 @@
   };
   const startStage = () => {
     const c = child(), st = MAP().stages[prep.i];
+    DK.curMap = MAP(); // 守塔關畫魔法書、Boss 戰開場白用
     c.deck = prep.deck.slice(); DK.Store.touch(c);
     DK.Growth.resetSession();
     const opts = { child: c, stage: st, stageIndex: prep.i, mode: prep.mode, deck: prep.deck.slice(), onEnd: (r) => finishStage(r), onPause: () => pause(true) };
@@ -244,7 +256,8 @@
     if (first && st.firstReward) { newCard = st.firstReward; newHow = addCard(c, newCard); }
     if (first && st.kind === 'boss') { c.packs++; packs++; }
     DK.Store.touch(c); DK.Store.flush();
-    const title = r.win ? (st.kind === 'boss' ? `打倒${st.boss.name}了！` : '守住數字之書了！') : (st.kind === 'boss' ? `${st.boss.name}好強，再試一次！` : r.why === 'glutton' ? '大胃書蟲把數字之書吃掉了，再試一次！' : '書頁被偷光了，再試一次！');
+    const book = MAP().book;
+    const title = r.win ? (st.kind === 'boss' ? `打倒${st.boss.name}了！` : `守住${book}了！`) : (st.kind === 'boss' ? `${st.boss.name}好強，再試一次！` : r.why === 'glutton' ? `大胃書蟲把${book}吃掉了，再試一次！` : '書頁被偷光了，再試一次！');
     setBg('#screen-result', r.win ? 'win_bg' : null); // 輸的時候不用勝利背景
     const box = $('#screen-result .result');
     box.innerHTML = `<img class="res-hero" src="${r.win ? heroUrl(c) : DK.Art.url(r.why === 'glutton' ? 'glutton' : 'ink')}" alt=""><h2>${title}</h2>
@@ -289,7 +302,7 @@
       }
       if (!own) {
         return `<div class="card unknown r${card.rarity}" style="--el:${el}"><div class="card-top"><span>${DK.RARITY[card.rarity]}</span><span></span></div>
-          <img src="${DK.Art.url(card.art)}" alt=""><b>？？？</b><p>${card.bossOnly ? '打倒算盤蟲王才拿得到' : '打開神秘書頁可能得到牠的蛋'}</p></div>`;
+          <img src="${DK.Art.url(card.art)}" alt=""><b>？？？</b><p>${card.bossOnly ? `打倒${card.bossFrom || '頭目'}才拿得到` : '打開神秘書頁可能得到牠的蛋'}</p></div>`;
       }
       const stg = DK.cardStage(c, k), e = DK.evoState(c, k), role = DK.ROLE[card.battle.kind];
       const evoHtml = !e ? '<p class="evo-done">已經是最終型態</p>'
@@ -355,7 +368,7 @@
       { title: '家長專區', cancelable: true, onDone: (ok) => { if (ok) UI.show('parent'); }, onCancel: () => {} });
   };
   UI.render.parent = () => {
-    const c = child(), d = DK.Store.data, st = MAP().stages, cloud = DK.Store.cloud;
+    const c = child(), d = DK.Store.data, cloud = DK.Store.cloud;
     if (!c) return UI.show('title'); // 剛登出、這台裝置沒有小孩資料時
     const topics = Object.keys(DK.Q.topics);
     const box = $('#screen-parent .parent');
@@ -366,7 +379,7 @@
     box.innerHTML = `
       <div class="pcol">
         <section><h3>${esc(c.name)} 的設定</h3>
-          <label>鎖定單元<select id="pLock"><option value="0">不鎖定（照順序過關解鎖）</option>${st.map((s, i) => `<option value="${i + 1}" ${c.settings.lockUpTo === i + 1 ? 'selected' : ''}>只開放到第 ${i + 1} 關：${esc(s.name)}</option>`).join('')}</select></label>
+          ${(DK.MAP_ORDER || ['g2-math-1']).map((id) => { const m = DK.MAPS[id], lk = lockOf(c, m); return `<label>${esc(m.book)}鎖定單元<select class="pLock" data-map="${id}"><option value="0">不鎖定（照順序過關解鎖）</option>${m.stages.map((s, i) => `<option value="${i + 1}" ${lk === i + 1 ? 'selected' : ''}>只開放到第 ${i + 1} 關：${esc(s.name)}</option>`).join('')}</select></label>`; }).join('')}
           <label>錯題多久後回來<select id="pDelay">${[[0, '立刻（測試用）'], [1, '1 天後'], [2, '2 天後'], [3, '3 天後']].map(([v, t]) => `<option value="${v}" ${c.settings.reviewDelayDays === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
           <label class="check"><input type="checkbox" id="pSound" ${c.settings.sound !== false ? 'checked' : ''}> 音效</label>
           <p class="note">錯題：${c.review.length} 題，其中 ${DK.Review.countDue(c)} 題已經可以複習。</p>
@@ -379,13 +392,17 @@
       <div class="pcol">
         <section><h3>學習紀錄</h3>
           <table class="ptable"><thead><tr><th>主題</th><th>難度</th><th>答對</th><th>答錯</th></tr></thead><tbody>
-          ${topics.map((t) => { const s = c.stats.byTopic[t] || { correct: 0, wrong: 0 }; return `<tr><td>${esc(DK.Q.topics[t].name)}<small>${esc(DK.Q.topics[t].code)}</small></td><td>${DK.TIER_NAME[DK.Adaptive.tier(c, t)]}</td><td>${s.correct}</td><td>${s.wrong}</td></tr>`; }).join('')}
+          ${Object.keys(DK.ELEMENTS).filter((el) => topics.some((t) => DK.Q.subjectOf(t) === el)).map((el) => `<tr class="subj"><th colspan="4">${esc(DK.ELEMENTS[el].name)}</th></tr>` + topics.filter((t) => DK.Q.subjectOf(t) === el).map((t) => { const s = c.stats.byTopic[t] || { correct: 0, wrong: 0 }; return `<tr><td>${esc(DK.Q.topics[t].name)}<small>${esc(DK.Q.topics[t].code)}</small></td><td>${DK.TIER_NAME[DK.Adaptive.tier(c, t)]}</td><td>${s.correct}</td><td>${s.wrong}</td></tr>`; }).join('')).join('')}
           </tbody></table>
           <p class="note">總共答對 ${c.stats.correct} 題、答錯 ${c.stats.wrong} 題。難度會自動調整：連對 3 題升一級，連錯 2 題降一級。</p>
         </section>
       </div>`;
     const save = () => { DK.Store.touch(c); };
-    $('#pLock').onchange = (e) => { c.settings.lockUpTo = Number(e.target.value); save(); };
+    DK.$$('#screen-parent .pLock').forEach((sel) => (sel.onchange = (e) => {
+      c.settings.lock = c.settings.lock || {}; c.settings.lock[sel.dataset.map] = Number(e.target.value);
+      if (sel.dataset.map === 'g2-math-1') c.settings.lockUpTo = Number(e.target.value); // 舊版程式還認得這個欄位
+      save();
+    }));
     $('#pDelay').onchange = (e) => { c.settings.reviewDelayDays = Number(e.target.value); c.review.forEach((r) => (r.dueAt = Math.min(r.dueAt, (r.addedAt || DK.now()) + c.settings.reviewDelayDays * DK.DAY))); save(); };
     $('#pSound').onchange = (e) => { c.settings.sound = e.target.checked; save(); };
     $('#pExport').onclick = () => {

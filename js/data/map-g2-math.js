@@ -6,7 +6,7 @@
   // （種類代號沿用第一版，圖的對照在 js/art.js 的 Art.monster）
   DK.MAPS = DK.MAPS || {};
   DK.MAPS['g2-math-1'] = {
-    id: 'g2-math-1', grade: 2, subject: 'math', name: '數字之書房間', sub: '二年級數學・上學期',
+    id: 'g2-math-1', grade: 2, subject: 'math', element: 'math', book: '數字之書', short: '數學', name: '數字之書房間', sub: '二年級數學・上學期', bg: 'map_bg', glyphs: ['1 2 3', '+ − ×'],
     stages: [
       { id: 's1', name: '數數書架', kind: 'td', topics: { num200: 1 }, waves: [{ type: 'bug', n: 8, gap: 3.4 }, { wait: 5 }, { type: 'bug', n: 6, gap: 2.8 }] },
       { id: 's2', name: '直式加減梯', kind: 'td', topics: { addsub2: 3, num200: 1 }, waves: [{ type: 'bug', n: 7, gap: 3.2 }, { wait: 4 }, { type: 'fast', n: 4, gap: 2.6 }, { wait: 4 }, { type: 'bug', n: 6, gap: 2.4 }] },
@@ -15,7 +15,7 @@
       { id: 's5', name: '菁英怪來襲', kind: 'elite', firstReward: 'lollipop', topics: { area: 3, num200: 1, addsub2: 1, length: 1, addsubWord: 1 }, eliteCount: 3, waves: [{ type: 'bug', n: 6, gap: 2.8 }, { type: 'elite', n: 1 }, { wait: 3 }, { type: 'bubble', n: 2, gap: 3.8 }, { type: 'elite', n: 1 }, { wait: 3 }, { type: 'fast', n: 5, gap: 2.4 }, { type: 'elite', n: 1 }] },
       { id: 's6', name: '乘法咒語桌', kind: 'td', topics: { mult2548: 4 }, waves: [{ type: 'bug', n: 8, gap: 2.6 }, { wait: 4 }, { type: 'ghost', n: 3, gap: 2.6 }, { type: 'fast', n: 3, gap: 2 }, { wait: 4 }, { type: 'fat', n: 3, gap: 3 }, { type: 'plane', n: 2, gap: 2.6 }] },
       { id: 's7', name: '時鐘塔樓', kind: 'td', topics: { mult3697: 3, clock: 2 }, waves: [{ type: 'bug', n: 6, gap: 2.4 }, { type: 'abacus', n: 3, gap: 3 }, { wait: 4 }, { type: 'fat', n: 2, gap: 3 }, { type: 'cover', n: 2, gap: 3 }, { wait: 3 }, { type: 'fast', n: 5, gap: 1.8 }, { type: 'ghost', n: 2, gap: 2 }, { type: 'plane', n: 2, gap: 2 }] },
-      { id: 's8', name: '算盤蟲王', kind: 'boss', firstReward: 'choco', topics: { num200: 1, addsub2: 2, length: 1, addsubWord: 2, area: 1, mult2548: 2, mult3697: 2, clock: 1 }, boss: { name: '算盤蟲王', hp: 90, weak: 'math' } },
+      { id: 's8', name: '算盤蟲王', kind: 'boss', firstReward: 'choco', topics: { num200: 1, addsub2: 2, length: 1, addsubWord: 2, area: 1, mult2548: 2, mult3697: 2, clock: 1 }, boss: { name: '算盤蟲王', hp: 90, weak: 'math', pattern: [{ atk: 7, say: '啃書頁' }, { atk: 8, say: '甩算盤珠' }, { atk: 4, shield: 10, say: '躲進算盤框' }, { atk: 12, say: '墨水大噴射', big: true }] } },
     ],
   };
   // 遊戲難度：玩家自己選

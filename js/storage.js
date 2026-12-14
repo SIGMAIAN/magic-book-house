@@ -21,7 +21,9 @@
       adaptive: {}, // topic -> { tier, streak, wrongStreak }
       review: [], // 錯題：{ q, dueAt, misses, addedAt }
       stats: { correct: 0, wrong: 0, byElement: {}, byTopic: {} },
-      settings: { lockUpTo: 0, reviewDelayDays: 1, sound: true }, // lockUpTo 0 = 不鎖
+      // lock：家長鎖關卡，每本書分開 { 地圖代號: 開放到第幾關 }，0 或沒有 = 不鎖；lockUpTo 是舊版只有數學時的欄位，留著給舊版程式看
+      // book：地圖上方現在選的書
+      settings: { lockUpTo: 0, lock: {}, book: 'g2-math-1', reviewDelayDays: 1, sound: true },
     };
   };
   const emptySave = () => ({ schema: SCHEMA, parent: { uid: 'local', displayName: '這台裝置', mode: 'local' }, activeChildId: null, children: {} });
@@ -35,6 +37,9 @@
       for (const k of Object.keys(base.settings)) if (c.settings[k] === undefined) c.settings[k] = base.settings[k];
       for (const k of Object.keys(base.stats)) if (c.stats[k] === undefined) c.stats[k] = base.stats[k];
       if (DK.Growth) DK.Growth.migrate(c); // 第三階段：舊卡補上型態和進化題數
+      // 國語上線：舊版的數學鎖關卡設定搬到 lock 裡
+      if (!c.settings.lock || typeof c.settings.lock !== 'object') c.settings.lock = {};
+      if (c.settings.lockUpTo && !c.settings.lock['g2-math-1']) c.settings.lock['g2-math-1'] = c.settings.lockUpTo;
     });
     data.schema = SCHEMA;
     return data;

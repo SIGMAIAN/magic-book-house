@@ -306,3 +306,39 @@ code { background: #fff; padding: 1px 5px; border-radius: 5px; font-size: 13px; 
 #rotate p { margin: 0 0 16px; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* ---- 國語：書本分頁、排句子、拖部首組字、大字選擇題 ---- */
+#screen-map .bar h2 { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.book-tabs { display: inline-flex; gap: 6px; }
+.book-tab { font: inherit; font-weight: 700; font-size: 16px; color: var(--choco); background: rgba(255, 255, 255, .85); border: 3px solid var(--choco); border-radius: 999px; padding: 3px 14px; cursor: pointer; box-shadow: 0 2px 0 var(--choco); }
+.book-tab.on { background: var(--el, #ffd166); color: #fff; text-shadow: 0 1px 0 rgba(0, 0, 0, .25); }
+.book-sub { font-size: 12px; font-weight: 700; color: var(--deep); }
+.ptable tr.subj th { text-align: left; background: #f6f0ff; padding: 4px 8px; }
+.ask[data-type=order] .ask-body { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.order-line { min-height: 62px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; padding: 6px; border: 3px dashed #c9b6ff; border-radius: 16px; background: #faf7ff; margin-bottom: 8px; }
+.order-line button, .order-tiles button { font: inherit; font-weight: 700; font-size: 24px; color: var(--choco); background: #fff; border: 3px solid var(--choco); border-radius: 12px; padding: 4px 12px; min-height: 48px; cursor: pointer; box-shadow: 0 3px 0 var(--choco); position: relative; }
+.order-line button { background: #fff6d6; }
+.order-gap { display: inline-block; width: 46px; height: 40px; border-bottom: 3px solid #c9b6ff; }
+.order-end { font-size: 26px; font-weight: 700; color: var(--deep); }
+.order-tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 8px; }
+.order-tiles button small, .build-parts button small { position: absolute; left: 5px; top: 2px; font-size: 11px; opacity: .55; }
+.order-tiles button:disabled { opacity: .25; box-shadow: none; }
+.build-eq { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 40px; font-weight: 700; color: var(--deep); margin-bottom: 10px; }
+.build-slot, .build-made { min-width: 64px; height: 64px; display: inline-flex; align-items: center; justify-content: center; border: 3px dashed #c9b6ff; border-radius: 14px; background: #faf7ff; color: #b7a9d6; }
+.build-slot.filled { border-style: solid; color: var(--choco); background: #fff6d6; }
+.build-made { border-style: solid; border-color: var(--choco); }
+.build-base { min-width: 56px; text-align: center; color: var(--choco); }
+.build-plus, .build-arrow { font-size: 28px; color: #8a7bb0; }
+.build-parts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
+.build-parts button { font: inherit; font-weight: 700; font-size: 30px; color: var(--choco); background: #fff; border: 3px solid var(--choco); border-radius: 14px; min-height: 58px; cursor: grab; box-shadow: 0 3px 0 var(--choco); position: relative; touch-action: none; }
+.build-parts button.on { background: #fff1a8; }
+.build-ghost { position: fixed; z-index: 999; transform: translate(-50%, -50%); font-size: 40px; font-weight: 700; color: var(--choco); background: #fff1a8; border: 3px solid var(--choco); border-radius: 14px; padding: 2px 12px; pointer-events: none; }
+.choices.big-hz button { font-size: 36px; }
+.choices.big-zy button { font-size: 28px; letter-spacing: 1px; }
+.ask-visual .hz-big { font-size: 88px; font-weight: 700; line-height: 1.1; color: var(--choco); padding: 0 18px; border: 4px solid var(--choco); border-radius: 18px; background: #fffaf0; }
+.ask-visual .zy-big { font-size: 46px; font-weight: 700; color: var(--deep); letter-spacing: 2px; padding: 4px 18px; border: 3px solid #c9b6ff; border-radius: 16px; background: #faf7ff; }
+.ask-visual .word-big { font-size: 48px; font-weight: 700; color: var(--choco); letter-spacing: 4px; }
+.ask-visual .word-big u { text-decoration: none; border-bottom: 5px solid #ef476f; }
+.ask-visual .passage { font-size: 20px; line-height: 1.7; text-align: left; background: #fffaf0; border: 3px solid #e8d9b5; border-radius: 16px; padding: 8px 14px; max-height: 200px; overflow: auto; }
+.ask-visual .hz-row { display: flex; gap: 14px; justify-content: center; font-size: 56px; font-weight: 700; color: var(--choco); }
+.ask-visual .hz-row span { border: 3px solid var(--choco); border-radius: 14px; padding: 0 12px; background: #fffaf0; }

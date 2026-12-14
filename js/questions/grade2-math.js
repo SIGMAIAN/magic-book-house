@@ -341,5 +341,8 @@
     q.sig = `${topic}|${q.prompt}|${q.answer}`;
     return q;
   };
-  DK.Q = { topics: T, make, grade: 2, subject: 'math' };
+  // 多科目：每科把自己的題庫登記在 DK.QB，js/questions/registry.js 再合成 DK.Q
+  DK.QB = DK.QB || {};
+  DK.QB.math = { topics: T, make, grade: 2, subject: 'math' };
+  DK.Q = DK.QB.math;
 })(window.DK);

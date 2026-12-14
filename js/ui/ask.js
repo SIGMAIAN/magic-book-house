@@ -1,4 +1,7 @@
 // 答題面板：數字題（鍵盤直接打數字、Enter 送出；觸控用大數字鍵）、選擇題（點選或按 1-4）。
+// 國語新增：排句子（type 'order'：依序點詞語卡，按 1-9 也可以，Backspace 拿回最後一張，Enter 送出）、
+//           拖部首組字（type 'build'：把部首拖到空格，或直接點部首；按 1-4 也可以，Enter 送出）、
+//           大字選擇題（choice 加 big:'hz' 字放大、big:'zy' 注音放大）。
 // DK.Ask.open(q, { title, onDone(correct, ms) })
 (function (DK) {
   let el, state = null;
@@ -23,7 +26,8 @@
     if (!state || state.answered) return;
     const q = state.q;
     if (q.type === 'num' && (val === '' || val === null)) return;
-    const correct = q.type === 'num' ? Number(val) === Number(q.answer) : String(val) === String(q.answer);
+    if ((q.type === 'order' || q.type === 'build') && !val) return;
+    const correct = q.type === 'num' ? Number(val) === Number(q.answer) : q.answers ? q.answers.includes(String(val)) : String(val) === String(q.answer);
     state.answered = true;
     const ms = DK.now() - state.t0;
     const fb = el.querySelector('.ask-feedback');
@@ -36,7 +40,7 @@
     } else {
       DK.Sound.wrong();
       fb.className = 'ask-feedback bad';
-      const ans = `${DK.esc(q.answer)}${q.unit ? ' ' + DK.esc(q.unit) : ''}`;
+      const ans = `${DK.esc(q.answer)}${q.slot ? DK.esc(q.slot) : ''}${q.unit ? ' ' + DK.esc(q.unit) : ''}`;
       fb.innerHTML = `<div><b>再想想看</b>　正確答案是 <b class="ans">${ans}</b></div><div class="hint">提示：${DK.esc(q.hint || '')}</div><button class="btn primary" type="button">知道了</button>`;
       const btn = fb.querySelector('button');
       btn.addEventListener('click', () => { const s = state; close(); s && s.opts.onDone(false, ms); });
@@ -50,8 +54,71 @@
       <div class="numpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button type="button" data-k="${n}">${n}</button>`).join('')}<button type="button" data-k="del" class="del">刪除</button><button type="button" data-k="0">0</button><button type="button" data-k="ok" class="ok">確定</button></div>`;
     right.querySelectorAll('.numpad button').forEach((b) => b.addEventListener('click', () => press(b.dataset.k)));
   };
+  // 排句子：上面是排好的句子（點一下拿回來），下面是詞語卡
+  const renderOrder = (right, q) => {
+    right.innerHTML = `<div class="order-line" aria-live="polite"></div><div class="order-tiles">${q.tiles.map((t, i) => `<button type="button" data-i="${i}"><small>${i + 1}</small>${DK.esc(t)}</button>`).join('')}</div>
+      <div class="row center"><button type="button" class="btn small ghost order-clear">重排</button><button type="button" class="btn small primary order-ok">確定</button></div>`;
+    right.querySelectorAll('.order-tiles button').forEach((b) => b.addEventListener('click', () => orderPick(Number(b.dataset.i))));
+    right.querySelector('.order-clear').addEventListener('click', () => { if (!state || state.answered) return; state.picked = []; drawOrder(); });
+    right.querySelector('.order-ok').addEventListener('click', () => orderSubmit());
+    drawOrder();
+  };
+  const drawOrder = () => {
+    const q = state.q, line = el.querySelector('.order-line');
+    line.innerHTML = state.picked.map((i, k) => `<button type="button" data-k="${k}">${DK.esc(q.tiles[i])}</button>`).join('') + (state.picked.length < q.tiles.length ? '<span class="order-gap"></span>' : '') + (q.slot ? `<span class="order-end">${DK.esc(q.slot)}</span>` : '');
+    line.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { if (!state || state.answered) return; state.picked.splice(Number(b.dataset.k), 1); DK.Sound.tap(); drawOrder(); }));
+    el.querySelectorAll('.order-tiles button').forEach((b) => (b.disabled = state.picked.includes(Number(b.dataset.i))));
+    el.querySelector('.order-ok').disabled = state.picked.length < q.tiles.length;
+  };
+  const orderPick = (i) => {
+    if (!state || state.answered || state.picked.includes(i) || i >= state.q.tiles.length) return;
+    DK.Sound.tap(); state.picked.push(i); drawOrder();
+  };
+  const orderSubmit = () => {
+    if (!state || state.picked.length < state.q.tiles.length) return;
+    submit(state.picked.map((i) => state.q.tiles[i]).join(''));
+  };
+  // 拖部首組字：□＋部件 → 組成的字；部首可以拖到空格，也可以直接點
+  const renderBuild = (right, q) => {
+    right.innerHTML = `<div class="build-eq"><span class="build-slot" tabindex="-1">？</span><span class="build-plus">＋</span><span class="build-base">${DK.esc(q.base)}</span><span class="build-arrow">→</span><span class="build-made">？</span></div>
+      <div class="build-parts">${q.parts.map((p, i) => `<button type="button" data-p="${DK.esc(p)}"><small>${i + 1}</small>${DK.esc(p)}</button>`).join('')}</div>
+      <div class="row center"><button type="button" class="btn small primary build-ok" disabled>確定</button></div>`;
+    right.querySelectorAll('.build-parts button').forEach((b) => {
+      b.addEventListener('click', () => { if (b.dataset.dragged) { delete b.dataset.dragged; return; } buildPlace(b.dataset.p); });
+      b.addEventListener('pointerdown', (e) => buildDrag(e, b));
+    });
+    right.querySelector('.build-ok').addEventListener('click', () => state && state.part && submit(state.q.made[state.part]));
+  };
+  const buildPlace = (p) => {
+    if (!state || state.answered || !(p in state.q.made)) return;
+    DK.Sound.tap(); state.part = p;
+    el.querySelector('.build-slot').textContent = p;
+    el.querySelector('.build-slot').classList.add('filled');
+    el.querySelector('.build-made').textContent = state.q.made[p];
+    el.querySelectorAll('.build-parts button').forEach((b) => b.classList.toggle('on', b.dataset.p === p));
+    el.querySelector('.build-ok').disabled = false;
+  };
+  // 用手指或滑鼠拖：拖到空格放開就放進去；沒拖到空格就當作沒拖
+  const buildDrag = (e, b) => {
+    if (!state || state.answered) return;
+    const sx = e.clientX, sy = e.clientY; let ghost = null;
+    const move = (ev) => {
+      if (!ghost && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 8) return;
+      if (!ghost) { ghost = document.createElement('div'); ghost.className = 'build-ghost'; ghost.textContent = b.dataset.p; document.body.appendChild(ghost); }
+      ghost.style.left = ev.clientX + 'px'; ghost.style.top = ev.clientY + 'px';
+    };
+    const up = (ev) => {
+      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+      if (!ghost) return;
+      ghost.remove(); b.dataset.dragged = '1'; setTimeout(() => delete b.dataset.dragged, 0);
+      const slot = el && el.querySelector('.build-slot'); if (!slot) return;
+      const r = slot.getBoundingClientRect(), pad = 30;
+      if (ev.clientX >= r.left - pad && ev.clientX <= r.right + pad && ev.clientY >= r.top - pad && ev.clientY <= r.bottom + pad) buildPlace(b.dataset.p);
+    };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+  };
   const renderChoice = (right, q) => {
-    right.innerHTML = `<div class="choices ${q.options.length > 3 ? 'four' : ''}">${q.options.map((o, i) => `<button type="button" data-v="${DK.esc(o)}"><small>${i + 1}</small>${DK.esc(o)}</button>`).join('')}</div>`;
+    right.innerHTML = `<div class="choices ${q.options.length > 3 ? 'four' : ''} ${q.big ? 'big-' + q.big : ''}">${q.options.map((o, i) => `<button type="button" data-v="${DK.esc(o)}"><small>${i + 1}</small>${DK.esc(o)}</button>`).join('')}</div>`;
     right.querySelectorAll('.choices button').forEach((b) => b.addEventListener('click', () => submit(b.dataset.v)));
   };
   const press = (k) => {
@@ -66,7 +133,16 @@
     if (!state) return;
     if (state.waitAck) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.querySelector('.ask-feedback button').click(); } return; }
     if (state.answered) return;
-    if (state.q.type === 'num') {
+    if (state.q.type === 'order') {
+      const i = Number(e.key) - 1;
+      if (i >= 0 && i < 9) orderPick(i);
+      else if (e.key === 'Backspace') { e.preventDefault(); if (state.picked.length) { state.picked.pop(); drawOrder(); } }
+      else if (e.key === 'Enter') { e.preventDefault(); orderSubmit(); }
+    } else if (state.q.type === 'build') {
+      const i = Number(e.key) - 1;
+      if (i >= 0 && i < state.q.parts.length) buildPlace(state.q.parts[i]);
+      else if (e.key === 'Enter' && state.part) { e.preventDefault(); submit(state.q.made[state.part]); }
+    } else if (state.q.type === 'num') {
       if (/^[0-9]$/.test(e.key)) press(e.key);
       else if (e.key === 'Backspace') { e.preventDefault(); press('del'); }
       else if (e.key === 'Enter') { e.preventDefault(); press('ok'); }
@@ -82,7 +158,7 @@
   DK.Ask = {
     open(q, opts) {
       if (!el) build();
-      state = { q, opts, val: '', t0: DK.now(), answered: false };
+      state = { q, opts, val: '', picked: [], part: null, t0: DK.now(), answered: false };
       el.querySelector('.ask-title').textContent = opts.title || '回答問題';
       el.querySelector('.ask-tier').textContent = q.isReview ? '錯題複習' : DK.TIER_NAME[q.tier] || '';
       el.querySelector('.ask-tier').className = 'ask-tier t' + (q.isReview ? 'r' : q.tier);
@@ -95,10 +171,14 @@
       el.querySelector('.ask-visual').classList.toggle('hidden', !q.visual);
       el.querySelector('.ask-feedback').className = 'ask-feedback hidden';
       el.querySelector('.ask-card').classList.remove('glow');
-      el.classList.toggle('wide', !!q.visual);
+      el.classList.toggle('wide', !!q.visual || q.type === 'order');
+      el.dataset.type = q.type;
       el.querySelector('.ask-close').classList.toggle('hidden', !opts.cancelable);
       const right = el.querySelector('.ask-right');
-      if (q.type === 'num') renderNum(right, q); else renderChoice(right, q);
+      if (q.type === 'num') renderNum(right, q);
+      else if (q.type === 'order') renderOrder(right, q);
+      else if (q.type === 'build') renderBuild(right, q);
+      else renderChoice(right, q);
       el.classList.remove('hidden');
       if (opts.autoSpeak) DK.Sound.speak(q.speak || q.prompt);
     },

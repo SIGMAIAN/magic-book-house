@@ -1,9 +1,10 @@
 // 戰鬥模式二：Boss 卡牌對戰（回合制，不拚手速）
 // 每回合抽 3 張，選一張出手並回答它的題目。答對發動：攻擊打 Boss、護盾擋傷害、治療補血。
-// Boss 有弱點屬性（樣品：數學），弱點屬性的攻擊 ×1.5。
+// Boss 有弱點屬性（算盤蟲王怕數學、錯字墨水王怕國語），弱點屬性的攻擊 ×1.5。
 (function (DK) {
   const HERO_HP = 40;
-  const PATTERN = [{ atk: 7, say: '啃書頁' }, { atk: 8, say: '甩算盤珠' }, { atk: 4, shield: 10, say: '躲進算盤框' }, { atk: 12, say: '墨水大噴射', big: true }];
+  const PATTERN = [ // 關卡沒寫 boss.pattern 時用這組招式
+   { atk: 7, say: '啃書頁' }, { atk: 8, say: '甩算盤珠' }, { atk: 4, shield: 10, say: '躲進算盤框' }, { atk: 12, say: '墨水大噴射', big: true }];
   let B = null;
 
   const el = (s) => DK.$(s, DK.$('#screen-boss'));
@@ -89,7 +90,7 @@
       el('.boss-fig').classList.add('lunge'); setTimeout(() => el('.boss-fig').classList.remove('lunge'), 400);
       log(`${b.name}使出<b>${mv.say}</b>！${ab ? `護盾擋下 ${ab} 點，` : ''}${b.heroName || '小狐狸'}受到 ${dmg} 點傷害。`);
     } else log(`${b.name}使出<b>${mv.say}</b>！`);
-    b.turn++; b.nextMove = PATTERN[(b.turn - 1) % PATTERN.length];
+    b.turn++; b.nextMove = b.pattern[(b.turn - 1) % b.pattern.length];
     render();
     if (b.hp <= 0) return finish(false);
     setTimeout(draw, 500);
@@ -109,16 +110,16 @@
       const st = opts.stage, mode = DK.MODES[opts.mode];
       const bossMax = Math.round(st.boss.hp * mode.bossHp);
       B = { child: opts.child, mode, deck: opts.deck.slice(), pile: DK.shuffle(opts.deck), quiz: new DK.Quiz(opts.child, st.topics), weak: st.boss.weak,
-        bossHp: bossMax, bossMax, bossShield: 0, hp: HERO_HP, shield: 0, turn: 1, nextMove: PATTERN[0], hand: [], res: { correct: 0, wrong: 0 }, onEnd: opts.onEnd, over: false, name: st.boss.name };
+        bossHp: bossMax, bossMax, bossShield: 0, hp: HERO_HP, shield: 0, turn: 1, pattern: st.boss.pattern || PATTERN, nextMove: (st.boss.pattern || PATTERN)[0], hand: [], res: { correct: 0, wrong: 0 }, onEnd: opts.onEnd, over: false, name: st.boss.name };
       el('.boss-name').textContent = st.boss.name;
-      el('.boss-fig img').src = DK.Art.url('boss');
+      el('.boss-fig img').src = DK.Art.url('boss'); el('.boss-fig img').alt = st.boss.name;
       // 頭目戰主角跟著小孩選的角色（圖、名字、戰鬥訊息）
       const hk = DK.Art.hero(opts.child), hn = (DK.HEROES.find((h) => h.key === hk) || { name: '小狐狸' }).name;
       B.heroName = hn;
       el('.hero-fig img').src = DK.Art.url(hk); el('.hero-fig img').alt = `${hn}魔法師`;
       const hl = el('.side.hero > b'); if (hl) hl.textContent = `${hn}魔法師`;
       el('.boss-fig').classList.remove('beaten');
-      log(`${st.boss.name}想把數字之書的書頁全部吃掉！選一張卡，回答題目來發動魔法。`);
+      log(`${st.boss.name}想把${(DK.curMap && DK.curMap.book) || '數字之書'}的書頁全部吃掉！選一張卡，回答題目來發動魔法。`);
       render(); draw();
     },
     key(e) { if (!B || B.busy || B.over || DK.Ask.isOpen()) return; const n = Number(e.key); if (n >= 1 && n <= 3) play(n - 1); },
