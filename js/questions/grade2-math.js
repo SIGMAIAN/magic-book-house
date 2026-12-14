@@ -153,31 +153,31 @@
       if (tier === 1) {
         if (Math.random() < 0.55) {
           const h = R(0, 1), t = R(h ? 0 : 1, 9), o = R(0, 9), n = h * 100 + t * 10 + o;
-          return { prompt: '這些積木合起來是多少？', type: 'num', answer: n, visual: V.blocks(h, t, o), hint: '1 片大方板是 100，1 條是 10，1 顆小方塊是 1。先數百、再數十、最後數一。' };
+          return { skill: 'blocks', prompt: '這些積木合起來是多少？', type: 'num', answer: n, visual: V.blocks(h, t, o), hint: '1 片大方板是 100，1 條是 10，1 顆小方塊是 1。先數百、再數十、最後數一。' };
         }
         let a = R(20, 199), b = Math.random() < 0.15 ? a : R(20, 199);
         const ans = a > b ? '>' : a < b ? '<' : '=';
-        return { prompt: `在□填入 >、< 或 =：　${a} □ ${b}`, speak: `${a} 和 ${b}，哪一個比較大？`, type: 'choice', answer: ans, options: ['>', '<', '='], hint: '先比百位，百位一樣再比十位，十位也一樣再比個位。開口朝向大的數。' };
+        return { skill: 'compare', prompt: `在□填入 >、< 或 =：　${a} □ ${b}`, speak: `${a} 和 ${b}，哪一個比較大？`, type: 'choice', answer: ans, options: ['>', '<', '='], hint: '先比百位，百位一樣再比十位，十位也一樣再比個位。開口朝向大的數。' };
       }
       if (tier === 2) {
         if (Math.random() < 0.5) {
           const n = R(100, 199), which = P(['百', '十', '個']);
           const d = which === '百' ? Math.floor(n / 100) : which === '十' ? Math.floor(n / 10) % 10 : n % 10;
-          return { prompt: `${n} 的${which}位數字是多少？`, type: 'num', answer: d, hint: `把 ${n} 拆開：${Math.floor(n / 100)} 個百、${Math.floor(n / 10) % 10} 個十、${n % 10} 個一。` };
+          return { skill: 'digit', prompt: `${n} 的${which}位數字是多少？`, type: 'num', answer: d, hint: `把 ${n} 拆開：${Math.floor(n / 100)} 個百、${Math.floor(n / 10) % 10} 個十、${n % 10} 個一。` };
         }
         const hund = R(0, 1), ten = R(1, 6), five = R(0, 1), one = R(0, 4);
         const list = [{ v: 100, n: hund }, { v: 10, n: ten }, { v: 5, n: five }, { v: 1, n: one }].filter((x) => x.n);
         const total = hund * 100 + ten * 10 + five * 5 + one;
-        return { prompt: '小兔的錢包裡一共有多少元？', type: 'num', unit: '元', answer: total, visual: V.money(list), hint: '先數大的錢：100 元，再 10 元一個一個數，最後加上 5 元和 1 元。' };
+        return { skill: 'money', prompt: '小兔的錢包裡一共有多少元？', type: 'num', unit: '元', answer: total, visual: V.money(list), hint: '先數大的錢：100 元，再 10 元一個一個數，最後加上 5 元和 1 元。' };
       }
       if (Math.random() < 0.5) {
         const step = P([2, 5, 10]), dir = P([1, -1]);
         let s = dir > 0 ? R(20, 199 - step * 4) : R(20 + step * 4, 199);
         const seq = [0, 1, 2, 3].map((i) => s + dir * step * i), ans = s + dir * step * 4;
-        return { prompt: `照規律，下一個數是多少？　${seq.join('、')}、□`, speak: `${seq.join('、')}，下一個數是多少？`, type: 'num', answer: ans, hint: `每次${dir > 0 ? '多' : '少'} ${step}。` };
+        return { skill: 'pattern', prompt: `照規律，下一個數是多少？　${seq.join('、')}、□`, speak: `${seq.join('、')}，下一個數是多少？`, type: 'num', answer: ans, hint: `每次${dir > 0 ? '多' : '少'} ${step}。` };
       }
       const n = R(30, 185), k = P([1, 10]), more = Math.random() < 0.5;
-      return { prompt: `比 ${n} ${more ? '多' : '少'} ${k} 的數是多少？`, type: 'num', answer: more ? n + k : n - k, hint: k === 10 ? `${more ? '多' : '少'} 10 就是十位${more ? '加' : '減'} 1，個位不變。` : `${more ? '多' : '少'} 1 就是往${more ? '後' : '前'}數一個。` };
+      return { skill: 'moreLess', prompt: `比 ${n} ${more ? '多' : '少'} ${k} 的數是多少？`, type: 'num', answer: more ? n + k : n - k, hint: k === 10 ? `${more ? '多' : '少'} 10 就是十位${more ? '加' : '減'} 1，個位不變。` : `${more ? '多' : '少'} 1 就是往${more ? '後' : '前'}數一個。` };
     },
   };
 
@@ -201,9 +201,9 @@
       if (word) {
         const who = P(names);
         const prompt = add ? `${who}烤了 ${a} 個杯子蛋糕，又烤了 ${b} 個，一共烤了幾個？` : `${who}有 ${a} 顆糖果，送出 ${b} 顆，還剩幾顆？`;
-        return { prompt, type: 'num', unit: add ? '個' : '顆', answer: ans, visual: V.vertical(a, b, add ? '+' : '−'), hint: add ? carryHint(a, b) : borrowHint(a, b) };
+        return { skill: add ? 'add' : 'sub', prompt, type: 'num', unit: add ? '個' : '顆', answer: ans, visual: V.vertical(a, b, add ? '+' : '−'), hint: add ? carryHint(a, b) : borrowHint(a, b) };
       }
-      return { prompt: `用直式算算看：${a} ${add ? '+' : '−'} ${b} = ？`, speak: `${a} ${add ? '加' : '減'} ${b} 等於多少？`, type: 'num', answer: ans, visual: V.vertical(a, b, add ? '+' : '−'), hint: add ? carryHint(a, b) : borrowHint(a, b) };
+      return { skill: add ? 'add' : 'sub', prompt: `用直式算算看：${a} ${add ? '+' : '−'} ${b} = ？`, speak: `${a} ${add ? '加' : '減'} ${b} 等於多少？`, type: 'num', answer: ans, visual: V.vertical(a, b, add ? '+' : '−'), hint: add ? carryHint(a, b) : borrowHint(a, b) };
     },
   };
 
@@ -214,23 +214,23 @@
       const itemName = { pencil: '鉛筆', crayon: '蠟筆', ribbon: '緞帶', straw: '吸管' }[item];
       if (tier === 1) {
         const len = R(3, 14);
-        return { prompt: `${itemName}長幾公分？`, type: 'num', unit: '公分', answer: len, visual: V.ruler(0, len, item), hint: '一端對齊 0，另一端對到幾，就是幾公分。' };
+        return { skill: 'ruler0', prompt: `${itemName}長幾公分？`, type: 'num', unit: '公分', answer: len, visual: V.ruler(0, len, item), hint: '一端對齊 0，另一端對到幾，就是幾公分。' };
       }
       if (tier === 2) {
         const s = R(1, 5), len = R(3, 10);
-        return { prompt: `${itemName}沒有對齊 0，它長幾公分？`, type: 'num', unit: '公分', answer: len, visual: V.ruler(s, len, item), hint: `從 ${s} 量到 ${s + len}，中間有 ${s + len}−${s}=${len} 個 1 公分。` };
+        return { skill: 'rulerShift', prompt: `${itemName}沒有對齊 0，它長幾公分？`, type: 'num', unit: '公分', answer: len, visual: V.ruler(s, len, item), hint: `從 ${s} 量到 ${s + len}，中間有 ${s + len}−${s}=${len} 個 1 公分。` };
       }
       const r = Math.random();
       if (r < 0.3) {
         const opts = [['一枝鉛筆', '15 公分', ['15 公尺', '150 公分', '1 公分']], ['一塊橡皮擦', '4 公分', ['4 公尺', '40 公分', '400 公分']], ['一張課桌的長', '60 公分', ['6 公分', '60 公尺', '600 公尺']], ['教室門的高', '2 公尺', ['2 公分', '20 公分', '20 公尺']]];
         const [what, ans, wrong] = P(opts);
-        return { prompt: `${what}的長大約是多少？`, type: 'choice', answer: ans, options: DK.shuffle([ans, ...wrong]), hint: '想一想手掌、尺的長度。1 公尺等於 100 公分，很長喔！' };
+        return { skill: 'estimate', prompt: `${what}的長大約是多少？`, type: 'choice', answer: ans, options: DK.shuffle([ans, ...wrong]), hint: '想一想手掌、尺的長度。1 公尺等於 100 公分，很長喔！' };
       }
       const a = R(8, 40), b = R(3, 15);
       const kind = P(['longer', 'join', 'cut']);
-      if (kind === 'longer') return { prompt: `紅色緞帶長 ${a} 公分，藍色緞帶比紅色長 ${b} 公分。藍色緞帶長幾公分？`, type: 'num', unit: '公分', answer: a + b, hint: `比它長，要用加法：${a}+${b}。` };
-      if (kind === 'join') return { prompt: `把 ${a} 公分和 ${b} 公分的兩條吸管接起來（不重疊），一共長幾公分？`, type: 'num', unit: '公分', answer: a + b, hint: `接起來就是合起來：${a}+${b}。` };
-      return { prompt: `一條 ${a + b} 公分的緞帶，剪掉 ${b} 公分，還剩幾公分？`, type: 'num', unit: '公分', answer: a, hint: `剪掉要用減法：${a + b}−${b}。` };
+      if (kind === 'longer') return { skill: 'longer', prompt: `紅色緞帶長 ${a} 公分，藍色緞帶比紅色長 ${b} 公分。藍色緞帶長幾公分？`, type: 'num', unit: '公分', answer: a + b, hint: `比它長，要用加法：${a}+${b}。` };
+      if (kind === 'join') return { skill: 'join', prompt: `把 ${a} 公分和 ${b} 公分的兩條吸管接起來（不重疊），一共長幾公分？`, type: 'num', unit: '公分', answer: a + b, hint: `接起來就是合起來：${a}+${b}。` };
+      return { skill: 'cut', prompt: `一條 ${a + b} 公分的緞帶，剪掉 ${b} 公分，還剩幾公分？`, type: 'num', unit: '公分', answer: a, hint: `剪掉要用減法：${a + b}−${b}。` };
     },
   };
 
@@ -239,24 +239,24 @@
     gen(tier) {
       if (tier === 1) {
         const c = R(30, 99), b = R(5, c - 10), a = c - b;
-        if (Math.random() < 0.5) return { prompt: `□ + ${b} = ${c}，□ 是多少？`, type: 'num', answer: a, hint: `□ = ${c} − ${b}，用減法找出來，再用加法驗算。` };
-        return { prompt: `${a} + □ = ${c}，□ 是多少？`, type: 'num', answer: b, hint: `□ = ${c} − ${a}，用減法找出來。` };
+        if (Math.random() < 0.5) return { skill: 'boxFirst', prompt: `□ + ${b} = ${c}，□ 是多少？`, type: 'num', answer: a, hint: `□ = ${c} − ${b}，用減法找出來，再用加法驗算。` };
+        return { skill: 'boxSecond', prompt: `${a} + □ = ${c}，□ 是多少？`, type: 'num', answer: b, hint: `□ = ${c} − ${a}，用減法找出來。` };
       }
       if (tier === 2) {
         const r = Math.random(), who = P(names);
-        if (r < 0.35) { const b = R(10, 40), c = R(10, 55); return { prompt: `□ − ${b} = ${c}，□ 是多少？`, type: 'num', answer: b + c, hint: `□ = ${c} + ${b}，減掉的要加回來。` }; }
-        if (r < 0.7) { const b = R(8, 35), c = R(10, 50); return { prompt: `${who}有一些餅乾，吃掉 ${b} 片後還剩 ${c} 片。原來有幾片？`, type: 'num', unit: '片', answer: b + c, hint: `原來的 = 吃掉的 + 剩下的：${b}+${c}。` }; }
+        if (r < 0.35) { const b = R(10, 40), c = R(10, 55); return { skill: 'boxSub', prompt: `□ − ${b} = ${c}，□ 是多少？`, type: 'num', answer: b + c, hint: `□ = ${c} + ${b}，減掉的要加回來。` }; }
+        if (r < 0.7) { const b = R(8, 35), c = R(10, 50); return { skill: 'original', prompt: `${who}有一些餅乾，吃掉 ${b} 片後還剩 ${c} 片。原來有幾片？`, type: 'num', unit: '片', answer: b + c, hint: `原來的 = 吃掉的 + 剩下的：${b}+${c}。` }; }
         const a = R(40, 95), c = R(10, a - 10);
-        return { prompt: `${who}有 ${a} 張貼紙，送給朋友一些後還剩 ${c} 張。送出了幾張？`, type: 'num', unit: '張', answer: a - c, hint: `送出的 = 原來的 − 剩下的：${a}−${c}。` };
+        return { skill: 'given', prompt: `${who}有 ${a} 張貼紙，送給朋友一些後還剩 ${c} 張。送出了幾張？`, type: 'num', unit: '張', answer: a - c, hint: `送出的 = 原來的 − 剩下的：${a}−${c}。` };
       }
       const r = Math.random();
       if (r < 0.35) {
         const a = R(11, 49), s = R(1, 9), x = 10 - (a % 10) + (Math.random() < 0.5 ? 0 : 10), b = R(11, 45);
-        return { prompt: `${a} + ${b} + ${x} = ？`, speak: `${a} 加 ${b} 加 ${x} 等於多少？`, type: 'num', answer: a + b + x, hint: `可以先算 ${a}+${x}=${a + x}（湊成整十比較好算），再加 ${b}。` };
+        return { skill: 'three', prompt: `${a} + ${b} + ${x} = ？`, speak: `${a} 加 ${b} 加 ${x} 等於多少？`, type: 'num', answer: a + b + x, hint: `可以先算 ${a}+${x}=${a + x}（湊成整十比較好算），再加 ${b}。` };
       }
       const a = R(30, 80), b = R(5, 25), c = R(5, 30);
-      if (r < 0.7) return { prompt: `盒子裡有 ${a} 顆草莓，小兔吃掉 ${b} 顆，又放進 ${c} 顆。現在有幾顆？`, type: 'num', unit: '顆', answer: a - b + c, hint: `兩個步驟：先算 ${a}−${b}=${a - b}，再算 ${a - b}+${c}。` };
-      return { prompt: `麵包店早上做了 ${a} 個麵包，中午又做了 ${c} 個，賣掉 ${b} 個。還剩幾個？`, type: 'num', unit: '個', answer: a + c - b, hint: `先算一共做了 ${a}+${c}=${a + c} 個，再減掉賣掉的 ${b} 個。` };
+      if (r < 0.7) return { skill: 'twoStep', prompt: `盒子裡有 ${a} 顆草莓，小兔吃掉 ${b} 顆，又放進 ${c} 顆。現在有幾顆？`, type: 'num', unit: '顆', answer: a - b + c, hint: `兩個步驟：先算 ${a}−${b}=${a - b}，再算 ${a - b}+${c}。` };
+      return { skill: 'twoStep', prompt: `麵包店早上做了 ${a} 個麵包，中午又做了 ${c} 個，賣掉 ${b} 個。還剩幾個？`, type: 'num', unit: '個', answer: a + c - b, hint: `先算一共做了 ${a}+${c}=${a + c} 個，再減掉賣掉的 ${b} 個。` };
     },
   };
 
@@ -267,24 +267,24 @@
         let na = R(4, 9), nb = R(4, 9); if (Math.random() < 0.15) nb = na;
         const A = polyomino(na), B = polyomino(nb);
         const ans = na > nb ? '甲' : na < nb ? '乙' : '一樣大';
-        return { prompt: '甲、乙哪一個圖形的面積比較大？', type: 'choice', answer: ans, options: ['甲', '乙', '一樣大'], visual: V.grid([{ cells: A, label: '甲', color: '#ffb3c6' }, { cells: B, label: '乙', color: '#a0e7d8' }]), hint: `數一數格子：甲有 ${na} 格，乙有 ${nb} 格。格子多的面積比較大。` };
+        return { skill: 'compareGrid', prompt: '甲、乙哪一個圖形的面積比較大？', type: 'choice', answer: ans, options: ['甲', '乙', '一樣大'], visual: V.grid([{ cells: A, label: '甲', color: '#ffb3c6' }, { cells: B, label: '乙', color: '#a0e7d8' }]), hint: `數一數格子：甲有 ${na} 格，乙有 ${nb} 格。格子多的面積比較大。` };
       }
       if (tier === 2) {
         if (Math.random() < 0.55) {
           const n = R(5, 12), S = polyomino(n);
-          return { prompt: '這個圖形的面積是幾格？', type: 'num', unit: '格', answer: n, visual: V.grid([{ cells: S, color: '#ffd166' }]), hint: '一格一格數，數過的可以用手指點一下，才不會重複。' };
+          return { skill: 'countGrid', prompt: '這個圖形的面積是幾格？', type: 'num', unit: '格', answer: n, visual: V.grid([{ cells: S, color: '#ffd166' }]), hint: '一格一格數，數過的可以用手指點一下，才不會重複。' };
         }
         let a = R(4, 12), b = R(4, 12); if (a === b) b++;
         const ans = a > b ? '水壺' : '水瓶';
-        return { prompt: `用同樣的杯子倒水：水壺倒滿了 ${a} 杯，水瓶倒滿了 ${b} 杯。哪一個裝得比較多？`, type: 'choice', answer: ans, options: ['水壺', '水瓶', '一樣多'], hint: '杯子一樣大時，倒的杯數越多，裝得越多。' };
+        return { skill: 'capacity', prompt: `用同樣的杯子倒水：水壺倒滿了 ${a} 杯，水瓶倒滿了 ${b} 杯。哪一個裝得比較多？`, type: 'choice', answer: ans, options: ['水壺', '水瓶', '一樣多'], hint: '杯子一樣大時，倒的杯數越多，裝得越多。' };
       }
       if (Math.random() < 0.55) {
         let na = R(6, 12), nb = R(3, na - 1);
         const A = polyomino(na), B = polyomino(nb);
-        return { prompt: '甲比乙多幾格？', type: 'num', unit: '格', answer: na - nb, visual: V.grid([{ cells: A, label: '甲', color: '#ffb3c6' }, { cells: B, label: '乙', color: '#a0e7d8' }]), hint: `甲 ${na} 格，乙 ${nb} 格，${na}−${nb}。` };
+        return { skill: 'diffGrid', prompt: '甲比乙多幾格？', type: 'num', unit: '格', answer: na - nb, visual: V.grid([{ cells: A, label: '甲', color: '#ffb3c6' }, { cells: B, label: '乙', color: '#a0e7d8' }]), hint: `甲 ${na} 格，乙 ${nb} 格，${na}−${nb}。` };
       }
       const a = R(10, 30), b = R(5, a - 2);
-      return { prompt: `西瓜和 ${a} 個積木一樣重，鳳梨和 ${b} 個積木一樣重。西瓜比鳳梨重幾個積木？`, type: 'num', unit: '個', answer: a - b, hint: `用同樣的積木比，${a}−${b}。` };
+      return { skill: 'weight', prompt: `西瓜和 ${a} 個積木一樣重，鳳梨和 ${b} 個積木一樣重。西瓜比鳳梨重幾個積木？`, type: 'num', unit: '個', answer: a - b, hint: `用同樣的積木比，${a}−${b}。` };
     },
   };
 
@@ -295,14 +295,14 @@
       const skip = [...Array(k)].map((_, i) => f * (i + 1)).join('、');
       if (tier === 1) {
         const kind = P(['candy', 'berry', 'cookie']), what = { candy: '顆糖', berry: '顆草莓', cookie: '片餅乾' }[kind];
-        return { prompt: `每盤 ${f} ${what}，${k} 盤一共幾${what.slice(0, 1)}？（${f} × ${k}）`, speak: `每盤 ${f} ${what}，${k} 盤一共有幾${what.slice(0, 1)}？`, type: 'num', unit: what.slice(0, 1), answer: p, visual: V.groups(f, k, kind), hint: `${f} 個 ${f} 個數，數 ${k} 次：${skip}。` };
+        return { skill: 'groups', prompt: `每盤 ${f} ${what}，${k} 盤一共幾${what.slice(0, 1)}？（${f} × ${k}）`, speak: `每盤 ${f} ${what}，${k} 盤一共有幾${what.slice(0, 1)}？`, type: 'num', unit: what.slice(0, 1), answer: p, visual: V.groups(f, k, kind), hint: `${f} 個 ${f} 個數，數 ${k} 次：${skip}。` };
       }
-      if (tier === 2) return { prompt: `${f} × ${k} = ？`, speak: `${f} 乘以 ${k} 等於多少？`, type: 'num', answer: p, hint: `${f} 的乘法：${skip}。` };
+      if (tier === 2) return { skill: 'fact', prompt: `${f} × ${k} = ？`, speak: `${f} 乘以 ${k} 等於多少？`, type: 'num', answer: p, hint: `${f} 的乘法：${skip}。` };
       const r = Math.random();
-      if (r < 0.35) return { prompt: `${f} × □ = ${p}，□ 是多少？`, type: 'num', answer: k, hint: `${f} 個一數：${skip}，數到 ${p} 數了幾次？` };
-      if (r < 0.65) return { prompt: `${f} 的 ${k} 倍是多少？`, type: 'num', answer: p, hint: `${f} 的 ${k} 倍就是 ${f} × ${k}。` };
+      if (r < 0.35) return { skill: 'missing', prompt: `${f} × □ = ${p}，□ 是多少？`, type: 'num', answer: k, hint: `${f} 個一數：${skip}，數到 ${p} 數了幾次？` };
+      if (r < 0.65) return { skill: 'times', prompt: `${f} 的 ${k} 倍是多少？`, type: 'num', answer: p, hint: `${f} 的 ${k} 倍就是 ${f} × ${k}。` };
       const who = P(names);
-      return { prompt: `一包馬卡龍有 ${f} 個，${who}買了 ${k} 包，一共有幾個？`, type: 'num', unit: '個', answer: p, hint: `每包 ${f} 個，${k} 包，用乘法 ${f} × ${k}。` };
+      return { skill: 'word', prompt: `一包馬卡龍有 ${f} 個，${who}買了 ${k} 包，一共有幾個？`, type: 'num', unit: '個', answer: p, hint: `每包 ${f} 個，${k} 包，用乘法 ${f} × ${k}。` };
     },
   });
   T.mult2548 = multTopic('2、5、4、8 的乘法', [2, 5, 4, 8]);
@@ -318,7 +318,7 @@
         m = R(0, 59 - add);
         const ans = timeStr(h, m + add);
         const options = choiceOf(ans, () => timeStr(P([h, h + 1 > 12 ? 1 : h + 1]), DK.clamp(m + add + P([-10, -5, 5, 10, 0]), 1, 59)));
-        return { prompt: `鐘面上現在的時刻，再過 ${add} 分鐘是幾時幾分？`, type: 'choice', answer: ans, options, visual: V.clock(h, m), hint: `現在是 ${timeStr(h, m)}，分針再走 ${add} 分鐘。` };
+        return { skill: 'later', prompt: `鐘面上現在的時刻，再過 ${add} 分鐘是幾時幾分？`, type: 'choice', answer: ans, options, visual: V.clock(h, m), hint: `現在是 ${timeStr(h, m)}，分針再走 ${add} 分鐘。` };
       }
       const ans = timeStr(h, m);
       const options = choiceOf(ans, () => {
@@ -328,7 +328,7 @@
         if (tier === 1) return timeStr(h, m === 0 ? 30 : 0);
         return timeStr(h, DK.clamp(m + P([-5, 5, 10]), 0, 55));
       });
-      return { prompt: '鐘面上是幾時幾分？', type: 'choice', answer: ans, options, visual: V.clock(h, m), hint: '短的紅色針是時針，指著或剛過幾，就是幾時；長的藍色針是分針，從 12 開始一大格是 5 分鐘。' };
+      return { skill: 'read', prompt: '鐘面上是幾時幾分？', type: 'choice', answer: ans, options, visual: V.clock(h, m), hint: '短的紅色針是時針，指著或剛過幾，就是幾時；長的藍色針是分針，從 12 開始一大格是 5 分鐘。' };
     },
   };
 
@@ -339,6 +339,7 @@
     q.topic = topic; q.tier = tier; q.element = 'math'; q.id = DK.uid();
     if (q.type === 'choice') q.answer = String(q.answer);
     q.sig = `${topic}|${q.prompt}|${q.answer}`;
+    q.skill = q.skill || 'main'; // 技能小類：錯題菁英怪換題時，出同一種題型的新題
     return q;
   };
   // 多科目：每科把自己的題庫登記在 DK.QB，js/questions/registry.js 再合成 DK.Q

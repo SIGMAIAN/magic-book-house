@@ -223,11 +223,15 @@
     askElite(mon) {
       if (this.over || DK.Ask.isOpen() || this.paused) return;
       let q;
-      if (mon.review) { q = Object.assign({}, mon.review.q, { id: DK.uid(), isReview: true }); }
-      else q = this.quiz.next();
+      if (mon.review) {
+        // 第一次出原本答錯的題目；答錯後再點，每次換一題同題型、同難度的新題
+        const src = mon.reviewMiss ? DK.Review.fresh(mon.review.q, mon.reviewSeen) : mon.review.q;
+        q = Object.assign({}, src, { id: DK.uid(), isReview: true });
+      } else q = this.quiz.next();
       mon.asking = true; DK.Sound.tap();
-      DK.Ask.open(q, { title: mon.review ? '錯題菁英怪：上次答錯的題目' : '菁英怪：答對打破護盾', onDone: (ok, ms) => this.answered(q, ok, ms, (good) => {
+      DK.Ask.open(q, { title: mon.review ? (mon.reviewMiss ? '錯題菁英怪：同一種題目，換一題試試' : '錯題菁英怪：上次答錯的題目') : '菁英怪：答對打破護盾', onDone: (ok, ms) => this.answered(q, ok, ms, (good) => {
         mon.asking = false;
+        if (!good && mon.review) { mon.reviewMiss = (mon.reviewMiss || 0) + 1; (mon.reviewSeen = mon.reviewSeen || []).push(q.sig); }
         if (!good || mon.dead) return;
         if (mon.review) { DK.Review.done(this.child, mon.review.q.sig); this.res.reviewed++; this.float(mon.x, mon.y - 50, '複習完成！', '#e09b00'); this.kill(mon); }
         else { mon.shield = false; this.damage(mon, mon.maxHp * 0.5, true); this.float(mon.x, mon.y - 50, '護盾破了！', '#e09b00'); }
