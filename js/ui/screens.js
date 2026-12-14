@@ -53,7 +53,8 @@
     $('.title-bunny').src = DK.Art.url('fox');
     $('.title-bug.b1').src = DK.Art.url('ink'); $('.title-bug.b2').src = DK.Art.url('inkblob');
     const p = DK.Store.data.parent;
-    $('#saveNote').textContent = p.mode === 'cloud' ? `已用 ${p.displayName} 的 Google 帳號登入，進度會存到雲端。` : '進度存在這台裝置上（家長設定可以改成 Google 登入雲端存檔）。';
+    $('#saveNote').textContent = DK.Store.cloudBlocked ? '已登入，但雲端進度暫時讀不到，先用這台裝置的進度。'
+      : p.mode === 'cloud' ? `已用 ${p.displayName} 的 Google 帳號登入，進度會存到雲端。` : '進度存在這台裝置上（家長設定可以改成 Google 登入雲端存檔）。';
     // 「全螢幕」旁的 Google 登入按鈕（試玩網頁版和還沒設定雲端時不顯示）
     const cloud = DK.Store.cloud;
     let b = $('#btnTitleLogin');
@@ -182,8 +183,9 @@
   const openPrep = (i) => {
     const c = child();
     prep.i = i;
-    prep.deck = (c.deck || []).filter((k) => c.cards[k]).slice(0, 5);
-    if (!prep.deck.length) prep.deck = Object.keys(c.cards).slice(0, 5);
+    const hatched = (k) => c.cards[k] && DK.CARDS[k] && !DK.isEgg(c, k); // 蛋還不能上場
+    prep.deck = (c.deck || []).filter(hatched).slice(0, 5);
+    if (!prep.deck.length) prep.deck = Object.keys(c.cards).filter(hatched).slice(0, 5);
     UI.show('prep');
   };
   UI.render.prep = () => {
@@ -201,13 +203,14 @@
     modes.innerHTML = Object.entries(DK.MODES).map(([k, m]) => `<button class="mode ${k === prep.mode ? 'on' : ''}" data-m="${k}" type="button"><b>${m.name}</b><span>${k === 'easy' ? '答題時遊戲會停下來' : k === 'normal' ? '答題時遊戲變慢動作' : '墨水怪更多更快更硬'}</span><span class="rw">獎勵 ${'★'.repeat(m.reward)}</span></button>`).join('');
     modes.querySelectorAll('.mode').forEach((b) => b.addEventListener('click', () => { prep.mode = b.dataset.m; DK.Sound.tap(); UI.render.prep(); }));
     $('#deckTitle').textContent = `帶 ${prep.deck.length} / 5 張卡出發（點卡片選擇）`;
-    const owned = Object.keys(DK.CARDS).filter((k) => c.cards[k]);
+    const owned = Object.keys(DK.CARDS).filter((k) => c.cards[k] && !DK.isEgg(c, k));
+    const eggs = Object.keys(DK.CARDS).filter((k) => DK.isEgg(c, k)).length;
     const dp = $('#screen-prep .deck-pick');
     dp.innerHTML = owned.map((k) => {
       const card = DK.CARDS[k], on = prep.deck.includes(k), pw = DK.cardPower(c, k);
-      return `<button class="mini-card r${card.rarity} ${on ? 'on' : ''}" data-k="${k}" type="button"><img src="${DK.Art.url(card.art)}" alt=""><b>${esc(card.name)}</b><span>Lv.${pw.level}　${st.kind === 'boss' ? esc(card.battle.text) : esc(card.desc)}</span>${on ? `<i>${prep.deck.indexOf(k) + 1}</i>` : ''}</button>`;
-    }).join('');
-    dp.querySelectorAll('.mini-card').forEach((b) => b.addEventListener('click', () => {
+      return `<button class="mini-card r${card.rarity} ${on ? 'on' : ''}" data-k="${k}" type="button"><img src="${DK.Art.url(DK.cardArt(c, k))}" alt=""><b>${esc(DK.cardName(c, k))}</b><span>Lv.${pw.level}　${st.kind === 'boss' ? esc(card.battle.text) : esc(card.desc)}</span>${on ? `<i>${prep.deck.indexOf(k) + 1}</i>` : ''}</button>`;
+    }).join('') + (eggs ? `<p class="egg-note"><img src="${DK.Art.url('egg_1')}" alt="">還有 ${eggs} 顆蛋，答對題目就會孵化，孵化後才能帶上場。</p>` : '');
+    dp.querySelectorAll('.mini-card[data-k]').forEach((b) => b.addEventListener('click', () => {
       const k = b.dataset.k, at = prep.deck.indexOf(k);
       if (at >= 0) { if (prep.deck.length > 1) prep.deck.splice(at, 1); }
       else if (prep.deck.length < 5) prep.deck.push(k);
@@ -218,6 +221,7 @@
   const startStage = () => {
     const c = child(), st = MAP().stages[prep.i];
     c.deck = prep.deck.slice(); DK.Store.touch(c);
+    DK.Growth.resetSession();
     const opts = { child: c, stage: st, stageIndex: prep.i, mode: prep.mode, deck: prep.deck.slice(), onEnd: (r) => finishStage(r), onPause: () => pause(true) };
     if (st.kind === 'boss') { setBg('#screen-boss', 'boss_bg', 'rgba(255, 255, 255, .38)'); UI.show('boss'); DK.Boss.start(opts); }
     else { UI.show('td'); DK.TD.start(opts); }
@@ -236,7 +240,8 @@
     let packs = 0;
     while (c.fragments >= DK.FRAGMENTS_PER_PACK) { c.fragments -= DK.FRAGMENTS_PER_PACK; c.packs++; packs++; }
     let newCard = null;
-    if (first && st.firstReward) { newCard = st.firstReward; addCard(c, newCard); }
+    let newHow = null;
+    if (first && st.firstReward) { newCard = st.firstReward; newHow = addCard(c, newCard); }
     if (first && st.kind === 'boss') { c.packs++; packs++; }
     DK.Store.touch(c); DK.Store.flush();
     const title = r.win ? (st.kind === 'boss' ? `打倒${st.boss.name}了！` : '守住數字之書了！') : (st.kind === 'boss' ? `${st.boss.name}好強，再試一次！` : r.why === 'glutton' ? '大胃書蟲把數字之書吃掉了，再試一次！' : '書頁被偷光了，再試一次！');
@@ -245,7 +250,8 @@
     box.innerHTML = `<img class="res-hero" src="${r.win ? heroUrl(c) : DK.Art.url(r.why === 'glutton' ? 'glutton' : 'ink')}" alt=""><h2>${title}</h2>
       <div class="stars-big">${starsHtml(r.stars, 44)}</div>
       <ul class="res-stats"><li>答對 <b>${r.correct}</b> 題</li><li>答錯 <b>${r.wrong}</b> 題</li>${r.bestCombo ? `<li>最高連擊 <b>${r.bestCombo}</b></li>` : ''}${r.reviewed ? `<li>錯題複習完成 <b>${r.reviewed}</b></li>` : ''}</ul>
-      <div class="rewards">${frag ? `<span><img src="${DK.Art.url('fragment')}" alt="">書頁碎片 +${frag}</span>` : ''}${packs ? `<span><img src="${DK.Art.url('pack')}" alt="">神秘書頁 +${packs}</span>` : ''}${newCard ? `<span class="new"><img src="${DK.Art.url(DK.CARDS[newCard].art)}" alt="">新卡：${esc(DK.CARDS[newCard].name)}</span>` : ''}</div>
+      <div class="rewards">${frag ? `<span><img src="${DK.Art.url('fragment')}" alt="">書頁碎片 +${frag}</span>` : ''}${packs ? `<span><img src="${DK.Art.url('pack')}" alt="">神秘書頁 +${packs}</span>` : ''}${newCard ? (newHow === 'egg' ? `<span class="new"><img src="${DK.Art.url(DK.eggArt(newCard))}" alt="">得到一顆${DK.RARITY[DK.CARDS[newCard].rarity]}的蛋！</span>` : `<span class="new"><img src="${DK.Art.url(DK.cardArt(c, newCard))}" alt="">${esc(DK.cardName(c, newCard))} 升級了！</span>`) : ''}</div>
+      ${growthHtml(c)}
       ${r.wrong ? '<p class="note">答錯的題目過幾天會變成發光的錯題菁英怪回來，打倒它就複習完成了。</p>' : ''}
       <div class="row center"><button class="btn" id="resAgain" type="button">再玩一次</button>${c.packs ? '<button class="btn primary" id="resPack" type="button">打開神秘書頁</button>' : ''}<button class="btn primary" id="resMap" type="button">回地圖</button></div>`;
     UI.show('result');
@@ -253,10 +259,14 @@
     $('#resMap').onclick = () => UI.show('map');
     if ($('#resPack')) $('#resPack').onclick = () => UI.show('pack');
   };
-  const addCard = (c, k) => {
-    const cur = c.cards[k];
-    if (cur) { cur.count++; cur.level = Math.min(DK.MAX_LEVEL, cur.level + 1); return 'up'; }
-    c.cards[k] = { level: 1, count: 1 }; return 'new';
+  const addCard = (c, k) => DK.Growth.addCard(c, k);
+  // 結算畫面：這一關孵化的蛋、可以進化的生物
+  const growthHtml = (c) => {
+    const g = DK.Growth.session;
+    const hatched = g.hatched.filter((k) => c.cards[k] && !DK.isEgg(c, k));
+    const ready = g.ready.filter((k) => { const e = DK.evoState(c, k); return e && e.ready; });
+    if (!hatched.length && !ready.length) return '';
+    return `<div class="growth">${hatched.map((k) => `<span class="hatch"><img src="${DK.Art.url(DK.cardArt(c, k))}" alt="">蛋孵化了：${esc(DK.cardName(c, k))}！</span>`).join('')}${ready.map((k) => `<span class="evo"><img src="${DK.Art.url(DK.cardArt(c, k))}" alt="">${esc(DK.cardName(c, k))} 可以進化了！到卡牌圖鑑按「進化」</span>`).join('')}</div>`;
   };
 
   // ---------- 卡牌圖鑑 ----------
@@ -268,14 +278,40 @@
       const n = c.stats.byElement[k] || 0, bonus = Math.min(30, Math.floor(n / 10));
       return `<div class="el ${e.active ? '' : 'off'}" style="--el:${e.color}"><b>${e.name}屬性</b><span>${e.active ? `答對 ${n} 題・卡牌 +${bonus}%` : '之後開放'}</span></div>`;
     }).join('');
+    const bar = (have, need) => `<span class="gbar"><i style="width:${Math.round((100 * have) / need)}%"></i></span>`;
     $('#screen-cards .collection').innerHTML = Object.entries(DK.CARDS).map(([k, card]) => {
-      const own = c.cards[k];
-      return `<div class="card r${card.rarity} ${own ? '' : 'unknown'}" style="--el:${DK.ELEMENTS[card.element].color}">
-        <div class="card-top"><span>${DK.RARITY[card.rarity]}</span><span>${own ? 'Lv.' + own.level : ''}</span></div>
-        <img src="${DK.Art.url(card.art)}" alt=""><b>${own ? esc(card.name) : '？？？'}</b>
-        <p>${own ? esc(card.desc) : card.bossOnly ? '打倒算盤蟲王才拿得到' : '打開神秘書頁可能孵出'}</p>
-        ${own ? `<p class="bt">卡牌戰：${esc(card.battle.text)}</p>` : ''}</div>`;
+      const own = c.cards[k], el = DK.ELEMENTS[card.element].color;
+      if (own && DK.isEgg(c, k)) {
+        return `<div class="card egg r${card.rarity}" data-k="${k}" style="--el:${el}">
+          <div class="card-top"><span>${DK.RARITY[card.rarity]}</span><span>Lv.${own.level}</span></div>
+          <img src="${DK.Art.url(DK.eggArt(k))}" alt=""><b>${DK.RARITY[card.rarity]}的蛋</b>
+          <p>還要答對 <b>${DK.EGG_HATCH - own.egg}</b> 題就會孵化！</p>${bar(own.egg, DK.EGG_HATCH)}</div>`;
+      }
+      if (!own) {
+        return `<div class="card unknown r${card.rarity}" style="--el:${el}"><div class="card-top"><span>${DK.RARITY[card.rarity]}</span><span></span></div>
+          <img src="${DK.Art.url(card.art)}" alt=""><b>？？？</b><p>${card.bossOnly ? '打倒算盤蟲王才拿得到' : '打開神秘書頁可能得到牠的蛋'}</p></div>`;
+      }
+      const stg = DK.cardStage(c, k), e = DK.evoState(c, k), role = DK.ROLE[card.battle.kind];
+      const evoHtml = !e ? '<p class="evo-done">已經是最終型態</p>'
+        : e.waitLevel ? `<p class="evo-wait">升到 Lv.${e.level} 後開始累積進化</p>`
+        : e.ready ? `<button class="btn small primary evo-btn" data-evo="${k}" type="button">進化</button>`
+        : `<p class="evo-wait">再答對 <b>${e.need - e.have}</b> 題可以進化</p>${bar(e.have, e.need)}`;
+      return `<div class="card r${card.rarity} st${stg}" data-k="${k}" style="--el:${el}">
+        <div class="card-top"><span>${DK.RARITY[card.rarity]}</span><span>Lv.${own.level}</span></div>
+        <div class="card-tags">${role ? `<span class="role ${card.battle.kind}">${role}</span>` : ''}<span class="stage">${DK.STAGE_NAME[stg]}</span></div>
+        <img src="${DK.Art.url(DK.cardArt(c, k))}" alt=""><b>${esc(DK.cardName(c, k))}</b>
+        <p>${esc(card.desc)}</p>
+        <p class="bt">卡牌戰：${esc(card.battle.text)}${stg > 1 ? `（進化 +${Math.round(DK.STAGE_BOOST[stg] * 100)}%）` : ''}</p>${evoHtml}</div>`;
     }).join('');
+    DK.$$('#screen-cards [data-evo]').forEach((b) => b.addEventListener('click', () => evolve(b.dataset.evo)));
+  };
+  const evolve = (k) => {
+    const c = child(), before = DK.cardName(c, k);
+    if (!DK.Growth.evolve(c, k)) return;
+    DK.Store.touch(c); DK.Store.flush(); DK.Sound.win();
+    UI.render.cards();
+    const el = $(`#screen-cards .card[data-k="${k}"]`); if (el) el.classList.add('evolving');
+    flash(`${before} 進化成 ${DK.cardName(c, k)} 了！`);
   };
 
   // ---------- 打開神秘書頁（卡包） ----------
@@ -299,10 +335,13 @@
     const got = [rollCard(), rollCard()].map((k) => ({ k, how: addCard(c, k) }));
     DK.Store.touch(c); DK.Store.flush();
     $('#screen-pack .pack-btn').classList.add('hidden');
-    $('#screen-pack .pack-tip').textContent = '孵出來了！';
+    $('#screen-pack .pack-tip').textContent = got.some((g) => g.how === 'egg') ? '得到新的蛋了！答對題目就會孵化。' : '打開了！';
     $('#screen-pack .pack-cards').innerHTML = got.map(({ k, how }, i) => {
-      const card = DK.CARDS[k];
-      return `<div class="card flip r${card.rarity}" style="--el:${DK.ELEMENTS[card.element].color};animation-delay:${i * 0.25}s"><div class="card-top"><span>${DK.RARITY[card.rarity]}</span><span>Lv.${c.cards[k].level}</span></div><img src="${DK.Art.url(card.art)}" alt=""><b>${esc(card.name)}</b><p class="tag">${how === 'new' ? '新卡！' : '升級了！'}</p></div>`;
+      const card = DK.CARDS[k], egg = DK.isEgg(c, k);
+      const img = egg ? DK.Art.url(DK.eggArt(k)) : DK.Art.url(DK.cardArt(c, k));
+      const name = egg ? `${DK.RARITY[card.rarity]}的蛋` : DK.cardName(c, k);
+      const tag = how === 'egg' ? '新的蛋！' : egg ? '蛋升級了！' : '升級了！';
+      return `<div class="card flip r${card.rarity}${egg ? ' egg' : ''}" style="--el:${DK.ELEMENTS[card.element].color};animation-delay:${i * 0.25}s"><div class="card-top"><span>${DK.RARITY[card.rarity]}</span><span>Lv.${c.cards[k].level}</span></div><img src="${img}" alt=""><b>${esc(name)}</b><p class="tag">${tag}</p></div>`;
     }).join('');
     $('#screen-pack .pack-actions').classList.remove('hidden');
     const more = $('#btnPackMore');
@@ -317,11 +356,12 @@
   };
   UI.render.parent = () => {
     const c = child(), d = DK.Store.data, st = MAP().stages, cloud = DK.Store.cloud;
+    if (!c) return UI.show('title'); // 剛登出、這台裝置沒有小孩資料時
     const topics = Object.keys(DK.Q.topics);
     const box = $('#screen-parent .parent');
     const cloudHtml = DK.SINGLE_FILE ? '<p>這是試玩網頁版，進度只存在這個瀏覽器。正式版放到 GitHub Pages 並設定 Firebase 後，可以用家長的 Google 帳號登入雲端存檔。</p>'
       : !cloud.configured() ? '<p>雲端存檔尚未設定：建好 Firebase 專案、把設定貼進 <code>js/firebase-config.js</code> 後，這裡會出現 Google 登入按鈕。</p>'
-      : cloud.user ? `<p>已登入：${esc(cloud.user.displayName || '')}（${esc(cloud.user.email || '')}）</p><button class="btn" id="pSignOut" type="button">登出</button>`
+      : cloud.user ? `<p>已登入：${esc(cloud.user.displayName || '')}（${esc(cloud.user.email || '')}）</p>${DK.Store.cloudBlocked ? '<p class="note warn">雲端進度暫時讀不到，現在用的是這台裝置的進度，讀到之前不會寫上雲端。</p>' : ''}<button class="btn" id="pSignOut" type="button">登出</button><p class="note">登出時會先把進度存到雲端，再清掉這台裝置上的存檔。</p>`
       : '<p>用家長的 Gmail 登入後，進度會存到雲端，換裝置也能接著玩。</p><button class="btn primary" id="pSignIn" type="button">用 Google 登入</button>';
     box.innerHTML = `
       <div class="pcol">
@@ -359,7 +399,13 @@
       flash(`已重新開始 ${fresh.name} 的進度`); UI.show('map');
     };
     if ($('#pSignIn')) $('#pSignIn').onclick = () => cloudSignIn();
-    if ($('#pSignOut')) $('#pSignOut').onclick = () => cloud.signOut();
+    if ($('#pSignOut')) $('#pSignOut').onclick = async () => {
+      const b = $('#pSignOut'); b.disabled = true; b.textContent = '存檔中…';
+      const done = await DK.Store.signOutAndClear(() => UI.confirm('還有進度沒有存到雲端。現在登出，這台裝置上這些還沒存上去的進度會被清掉。確定要登出嗎？'))
+        .catch((e) => { flash('登出沒有完成：' + (e.code || e.message)); return false; });
+      if (done) { flash('已登出，這台裝置的存檔已經清掉'); UI.show('title'); }
+      else if ($('#pSignOut')) { const nb = $('#pSignOut'); nb.disabled = false; nb.textContent = '登出'; }
+    };
   };
 
   // ---------- 綁定按鈕 ----------

@@ -317,12 +317,27 @@
     head: `<ellipse cx="50" cy="55" rx="24" ry="20" fill="#b07a4f" stroke="${O}" stroke-width="2.5"/><ellipse cx="50" cy="63" rx="11" ry="8" fill="#e8c9a6"/>`,
     face: `${eyes(40, 60, 53, 3.6)}${cheeks}<ellipse cx="50" cy="60" rx="4" ry="2.8" fill="#2a1f40"/>${smile}`,
   });
+  // 第三階段：四種稀有度的蛋（暫代圖；放了 art/egg_1.png～egg_4.png 會自動換掉）
+  const EGG_D = 'M50 10 C70 10 84 40 84 60 C84 80 69 92 50 92 C31 92 16 80 16 60 C16 40 30 10 50 10 Z';
+  const egg = (fill, shade, deco) => svg(`${shadow(50, 94, 28)}<path d="${EGG_D}" fill="${fill}" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M30 70 C34 84 50 88 62 86 C52 82 40 78 30 70 Z" fill="${shade}" opacity=".55"/>${deco}
+    <ellipse cx="36" cy="34" rx="6" ry="10" fill="#fff" opacity=".55" transform="rotate(25 36 34)"/>`);
+  const dots = (c) => [[38, 52, 4], [60, 40, 3.5], [64, 64, 5], [44, 74, 3.5], [52, 24, 3]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${O}" stroke-width="1"/>`).join('');
+  S.egg_1 = egg('#fff4dc', '#e8cf9a', dots('#ffd166'));
+  S.egg_2 = egg('#d8efff', '#9ccaf0', starPath(40, 52, 0.7, '#f2f5ff') + starPath(62, 38, 0.55, '#f2f5ff') + starPath(60, 70, 0.75, '#f2f5ff'));
+  S.egg_3 = egg('#e6dbff', '#b9a3f0', sparkle(38, 50, 1.1, '#fff') + sparkle(62, 36, 0.8, '#fff') + sparkle(60, 68, 1.2, '#ffe27a') + sparkle(42, 76, 0.7, '#fff') + sparkle(52, 24, 0.6, '#ffe27a'));
+  S.egg_4 = egg('#ffd84d', '#e0a800', `<g font-family="Arial, sans-serif" font-weight="700" fill="#fff6d0" stroke="${O}" stroke-width="1" text-anchor="middle"><text x="40" y="56" font-size="16">9</text><text x="62" y="44" font-size="12">×</text><text x="62" y="74" font-size="16">9</text></g>` + crown(50, 18, 0.55));
+  DK.EGG_KEYS = ['egg_1', 'egg_2', 'egg_3', 'egg_4'];
+
   // 可以選的主角（存在小孩資料的 hero 欄位；沒有選過的舊存檔用小狐狸）
   DK.HEROES = [{ key: 'fox', name: '小狐狸' }, { key: 'cat', name: '小貓咪' }, { key: 'owl', name: '貓頭鷹' }, { key: 'bear', name: '小熊' }];
 
   // 背景（守塔戰場與地圖）由程式現場畫；若放了 art/field_bg.png 或 art/map_bg.png 會改用圖片。
   const BG_KEYS = ['field_bg', 'map_bg', 'title_bg', 'boss_bg', 'win_bg', 'carpet']; // 背景圖和地毯長條圖是 art/<key>.jpg，其他是 art/<key>.png
-  const KEYS = Object.keys(S).concat(BG_KEYS);
+  // 卡牌生物的第二、第三型態（art/c_dragon_2.png 這類）：沒有內建圖，沒放檔案時程式會用第一型態的圖
+  const STAGE_KEYS = [];
+  Object.keys(S).filter((k) => k.startsWith('c_')).forEach((k) => STAGE_KEYS.push(k + '_2', k + '_3'));
+  const KEYS = Object.keys(S).concat(BG_KEYS, STAGE_KEYS);
   const urls = {}, imgs = {};
   Object.keys(S).forEach((k) => (urls[k] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(S[k])));
 

@@ -13,27 +13,97 @@
   //     vs 對某種墨水怪的傷害倍數、seeGhost 看得見隱形墨怪、guardBreak 一下打掉幾格書皮盾（第二階段新增）
   // battle：Boss 戰效果（attack 攻擊、shield 護盾、heal 補血）
   DK.CARDS = {
-    strawberry: { name: '算數小龍', art: 'c_dragon', element: 'math', rarity: 1, starter: true, desc: '吐出數字火球，穩穩打中一隻墨水怪。', td: { range: 160, rate: 0.55, dmg: 5, charge: 7 }, battle: { kind: 'attack', power: 9, text: '攻擊 9' } },
-    macaron: { name: '數字蜂鳥', art: 'c_hummingbird', element: 'math', rarity: 1, starter: true, desc: '飛得超快，連續啄好多下。追紙飛機怪特別厲害。', td: { range: 140, rate: 0.22, dmg: 2, charge: 7, vs: { plane: 1.6 } }, battle: { kind: 'attack', power: 4, hits: 3, text: '連打 4×3' } },
-    pudding: { name: '雪花小企鵝', art: 'c_penguin', element: 'math', rarity: 1, starter: true, desc: '吹出雪花，讓墨水怪走慢一點。', td: { range: 150, rate: 0.7, dmg: 2, slow: 0.5, charge: 7 }, battle: { kind: 'shield', power: 12, text: '護盾 12' } },
-    donut: { name: '泡泡水母', art: 'c_jellyfish', element: 'math', rarity: 1, starter: true, desc: '泡泡落地會炸開，打到一群。墨水泡泡怪最怕它。', td: { range: 150, rate: 1.0, dmg: 5, splash: 60, charge: 7, vs: { bubble: 1.5, bubblet: 1.5 } }, battle: { kind: 'attack', power: 7, pierce: true, text: '攻擊 7，穿透護盾' } },
-    honey: { name: '治癒小精靈', art: 'c_fairy', element: 'math', rarity: 1, starter: true, desc: '答對時補回 1 張書頁，也會撒花粉。', td: { range: 130, rate: 0.9, dmg: 2, slow: 0.7, heal: 1, charge: 6 }, battle: { kind: 'heal', power: 12, text: '補血 12' } },
-    lollipop: { name: '望遠貓頭鷹', art: 'c_owl', element: 'math', rarity: 2, desc: '看得很遠，一發很痛。看得見隱形墨怪，打紙飛機怪也很痛。', td: { range: 240, rate: 1.2, dmg: 14, charge: 7, seeGhost: true, vs: { plane: 1.5 } }, battle: { kind: 'attack', power: 13, text: '攻擊 13' } },
-    icecream: { name: '旋風小飛馬', art: 'c_pegasus', element: 'math', rarity: 3, desc: '拍翅膀颳起旋風，打中旁邊所有的墨水怪。旋風會把紙飛機怪吹歪。', td: { range: 130, rate: 0.9, dmg: 3, all: true, slow: 0.6, charge: 7, vs: { plane: 1.5 } }, battle: { kind: 'attack', power: 7, shield: 6, text: '攻擊 7＋護盾 6' } },
-    whipcream: { name: '書殼烏龜', art: 'c_turtle', element: 'math', rarity: 2, desc: '背著厚厚的書殼，擋住墨水怪。一下打掉 2 格書皮盾。', td: { range: 120, rate: 0.6, dmg: 2, slow: 0.4, charge: 9, guardBreak: 2 }, battle: { kind: 'shield', power: 16, text: '護盾 16' } },
-    choco: { name: '九九神龍', art: 'c_kingdragon', element: 'math', rarity: 4, bossOnly: true, desc: '打倒算盤蟲王才拿得到的傳說神龍。', td: { range: 190, rate: 1.4, dmg: 18, splash: 80, charge: 7 }, battle: { kind: 'attack', power: 18, text: '攻擊 18' } },
+    strawberry: { name: '算數小龍', names: ['算數小龍', '算數飛龍', '算數龍王'], art: 'c_dragon', element: 'math', rarity: 1, starter: true, desc: '吐出數字火球，穩穩打中一隻墨水怪。', td: { range: 160, rate: 0.55, dmg: 5, charge: 7 }, battle: { kind: 'attack', power: 9, text: '攻擊 9' } },
+    macaron: { name: '數字蜂鳥', names: ['數字蜂鳥', '彩虹蜂鳥', '光速蜂鳥'], art: 'c_hummingbird', element: 'math', rarity: 1, starter: true, desc: '飛得超快，連續啄好多下。追紙飛機怪特別厲害。', td: { range: 140, rate: 0.22, dmg: 2, charge: 7, vs: { plane: 1.6 } }, battle: { kind: 'attack', power: 4, hits: 3, text: '連打 4×3' } },
+    pudding: { name: '雪花小企鵝', names: ['雪花小企鵝', '冰晶企鵝', '極光企鵝皇帝'], art: 'c_penguin', element: 'math', rarity: 1, starter: true, desc: '吹出雪花，讓墨水怪走慢一點。', td: { range: 150, rate: 0.7, dmg: 2, slow: 0.5, charge: 7 }, battle: { kind: 'shield', power: 12, text: '護盾 12' } },
+    donut: { name: '泡泡水母', names: ['泡泡水母', '珍珠水母', '星海水母'], art: 'c_jellyfish', element: 'math', rarity: 1, starter: true, desc: '泡泡落地會炸開，打到一群。墨水泡泡怪最怕它。', td: { range: 150, rate: 1.0, dmg: 5, splash: 60, charge: 7, vs: { bubble: 1.5, bubblet: 1.5 } }, battle: { kind: 'attack', power: 7, pierce: true, text: '攻擊 7，穿透護盾' } },
+    honey: { name: '治癒小精靈', names: ['治癒小精靈', '花冠精靈', '大地守護精靈'], art: 'c_fairy', element: 'math', rarity: 1, starter: true, desc: '答對時補回 1 張書頁，也會撒花粉。', td: { range: 130, rate: 0.9, dmg: 2, slow: 0.7, heal: 1, charge: 6 }, battle: { kind: 'heal', power: 12, text: '補血 12' } },
+    lollipop: { name: '望遠貓頭鷹', names: ['望遠貓頭鷹', '星象貓頭鷹', '智慧貓頭鷹長老'], art: 'c_owl', element: 'math', rarity: 2, desc: '看得很遠，一發很痛。看得見隱形墨怪，打紙飛機怪也很痛。', td: { range: 240, rate: 1.2, dmg: 14, charge: 7, seeGhost: true, vs: { plane: 1.5 } }, battle: { kind: 'attack', power: 13, text: '攻擊 13' } },
+    icecream: { name: '旋風小飛馬', names: ['旋風小飛馬', '雲翼飛馬', '天空神馬'], art: 'c_pegasus', element: 'math', rarity: 3, desc: '拍翅膀颳起旋風，打中旁邊所有的墨水怪。旋風會把紙飛機怪吹歪。', td: { range: 130, rate: 0.9, dmg: 3, all: true, slow: 0.6, charge: 7, vs: { plane: 1.5 } }, battle: { kind: 'attack', power: 7, shield: 6, text: '攻擊 7＋護盾 6' } },
+    whipcream: { name: '書殼烏龜', names: ['書殼烏龜', '書塔烏龜', '圖書館巨龜'], art: 'c_turtle', element: 'math', rarity: 2, desc: '背著厚厚的書殼，擋住墨水怪。一下打掉 2 格書皮盾。', td: { range: 120, rate: 0.6, dmg: 2, slow: 0.4, charge: 9, guardBreak: 2 }, battle: { kind: 'shield', power: 16, text: '護盾 16' } },
+    choco: { name: '九九小神龍', names: ['九九小神龍', '九九神龍', '九九天龍'], art: 'c_kingdragon', element: 'math', rarity: 4, bossOnly: true, desc: '打倒算盤蟲王才拿得到的傳說神龍。', td: { range: 190, rate: 1.4, dmg: 18, splash: 80, charge: 7 }, battle: { kind: 'attack', power: 18, text: '攻擊 18' } },
   };
   DK.RARITY = { 1: '普通', 2: '稀有', 3: '閃耀', 4: '傳說' };
   DK.STARTER_CARDS = Object.keys(DK.CARDS).filter((k) => DK.CARDS[k].starter);
   DK.PACK_POOL = Object.keys(DK.CARDS).filter((k) => !DK.CARDS[k].bossOnly);
   DK.FRAGMENTS_PER_PACK = 5;
   DK.MAX_LEVEL = 5;
-  // 卡牌強度：等級（重複抽到升級）＋屬性加成（那科答對越多越強）
+
+  // ---- 第三階段：蛋和三段進化 ----
+  // 每張卡的存檔：{ level, count, stage, evo, egg? }
+  //   egg：還是蛋時才有，記已經累積的答對題數；答對 EGG_HATCH 題就孵化（拿掉 egg）
+  //   stage：型態 1～3；evo：達到下一型態的等級後，再答對的題數（進化後歸零）
+  DK.EGG_HATCH = 10;
+  DK.EVO = { 2: { level: 3, need: 10 }, 3: { level: 5, need: 20 } };
+  DK.STAGE_BOOST = { 1: 0, 2: 0.1, 3: 0.2 }; // 進化後的能力加成
+  DK.STAGE_NAME = { 1: '第一型態', 2: '第二型態', 3: '第三型態' };
+  DK.ROLE = { attack: '攻擊', shield: '防守', heal: '治療' }; // 卡上的小標籤，只是顯示
+  DK.cardStage = (child, k) => Math.min(3, Math.max(1, ((child.cards[k] || {}).stage) || 1));
+  DK.cardName = (child, k) => { const c = DK.CARDS[k]; return (c.names && c.names[DK.cardStage(child, k) - 1]) || c.name; };
+  // 第二、三型態的圖是 art/<圖>_2.png、_3.png；還沒放圖時先用第一型態的圖
+  DK.cardArt = (child, k) => {
+    const base = DK.CARDS[k].art, st = DK.cardStage(child, k);
+    const key = st > 1 ? `${base}_${st}` : base;
+    return st > 1 && DK.Art && DK.Art.has(key) ? key : base;
+  };
+  DK.isEgg = (child, k) => { const o = child.cards[k]; return !!o && typeof o.egg === 'number'; };
+  DK.eggArt = (k) => 'egg_' + DK.CARDS[k].rarity;
+  // 下一次進化的狀態：{ next, level, need, have, ready, waitLevel }；已經是第三型態回傳 null
+  DK.evoState = (child, k) => {
+    const o = child.cards[k]; if (!o || DK.isEgg(child, k)) return null;
+    const next = DK.cardStage(child, k) + 1; if (next > 3) return null;
+    const e = DK.EVO[next], have = Math.min(e.need, o.evo || 0);
+    return { next, level: e.level, need: e.need, have, waitLevel: o.level < e.level, ready: o.level >= e.level && have >= e.need };
+  };
+  DK.Growth = {
+    // 拿到一張卡：沒有的話先變成蛋；已經有（不管是不是蛋）就升 1 級
+    addCard(child, k) {
+      const cur = child.cards[k];
+      if (cur) { cur.count = (cur.count || 1) + 1; cur.level = Math.min(DK.MAX_LEVEL, cur.level + 1); return 'up'; }
+      child.cards[k] = { level: 1, count: 1, stage: 1, evo: 0, egg: 0 }; return 'egg';
+    },
+    // 答對一題：所有蛋 +1（滿 10 題孵化），所有等級夠的卡往下一型態 +1。回傳這一題孵化／可以進化的卡
+    onCorrect(child) {
+      const out = { hatched: [], ready: [] };
+      Object.keys(child.cards).forEach((k) => {
+        if (!DK.CARDS[k]) return;
+        const o = child.cards[k];
+        if (DK.isEgg(child, k)) {
+          o.egg++;
+          if (o.egg >= DK.EGG_HATCH) { delete o.egg; o.evo = 0; out.hatched.push(k); }
+          return;
+        }
+        const s = DK.evoState(child, k);
+        if (!s || s.waitLevel || s.ready) return;
+        o.evo = (o.evo || 0) + 1;
+        if (o.evo >= s.need) out.ready.push(k);
+      });
+      return out;
+    },
+    evolve(child, k) {
+      const s = DK.evoState(child, k); if (!s || !s.ready) return false;
+      const o = child.cards[k]; o.stage = s.next; o.evo = 0; return true;
+    },
+    // 舊存檔：沒有型態的卡一律算已孵化、第一型態，進化題數從現在開始算
+    migrate(child) {
+      Object.keys(child.cards || {}).forEach((k) => {
+        const o = child.cards[k]; if (!o || typeof o !== 'object') return;
+        if (o.stage === undefined) o.stage = 1;
+        if (o.evo === undefined) o.evo = 0;
+        if (o.egg !== undefined && typeof o.egg !== 'number') delete o.egg;
+      });
+    },
+    // 一場關卡裡孵化／可以進化的卡（結算畫面用）
+    session: { hatched: [], ready: [] },
+    resetSession() { this.session = { hatched: [], ready: [] }; },
+  };
+  // 卡牌強度：等級（重複抽到升級）＋屬性加成（那科答對越多越強）＋進化加成
   DK.cardPower = (child, cardId) => {
     const c = child.cards[cardId] || { level: 1 };
     const el = DK.CARDS[cardId].element;
     const correct = (child.stats.byElement && child.stats.byElement[el]) || 0;
     const elBonus = Math.min(0.3, Math.floor(correct / 10) * 0.01);
-    return { mult: 1 + (c.level - 1) * 0.15 + elBonus, level: c.level, elBonus };
+    const stage = DK.cardStage(child, cardId), boost = DK.STAGE_BOOST[stage] || 0;
+    return { mult: (1 + (c.level - 1) * 0.15 + elBonus) * (1 + boost), level: c.level, elBonus, stage, boost };
   };
 })(window.DK);

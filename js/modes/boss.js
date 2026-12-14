@@ -35,7 +35,7 @@
     const hand = el('.boss-hand');
     hand.innerHTML = b.hand.map((id, i) => {
       const c = DK.CARDS[id], pw = DK.cardPower(b.child, id);
-      return `<button class="bcard ${c.battle.kind}" data-i="${i}" type="button"><span class="key">${i + 1}</span><img src="${DK.Art.url(c.art)}" alt=""><b>${c.name}</b><span class="eff">${c.battle.text}</span><span class="lv">Lv.${pw.level}</span></button>`;
+      return `<button class="bcard ${c.battle.kind}" data-i="${i}" type="button"><span class="key">${i + 1}</span><img src="${DK.Art.url(DK.cardArt(b.child, id))}" alt=""><b>${DK.cardName(b.child, id)}</b><span class="eff">${c.battle.text}</span><span class="lv">Lv.${pw.level}</span></button>`;
     }).join('');
     hand.querySelectorAll('.bcard').forEach((btn) => btn.addEventListener('click', () => play(Number(btn.dataset.i))));
     b.busy = false;
@@ -47,9 +47,9 @@
     const id = b.hand[i], card = DK.CARDS[id];
     el('.boss-hand').querySelectorAll('.bcard').forEach((x, k) => x.classList.toggle('picked', k === i));
     const q = b.quiz.next();
-    DK.Ask.open(q, { title: `${card.name}：${card.battle.text}`, fastMs: 15000, onDone: (ok, ms) => {
+    DK.Ask.open(q, { title: `${DK.cardName(b.child, id)}：${card.battle.text}`, fastMs: 15000, onDone: (ok, ms) => {
       b.quiz.report(q, ok, ms); DK.Store.touch(b.child);
-      if (ok) { b.res.correct++; act(id, ms < 15000); } else { b.res.wrong++; log(`<b>${card.name}</b> 沒有發動……沒關係，下一回合再試！`); }
+      if (ok) { b.res.correct++; act(id, ms < 15000); } else { b.res.wrong++; log(`<b>${DK.cardName(b.child, id)}</b> 沒有發動……沒關係，下一回合再試！`); }
       setTimeout(bossTurn, ok ? 900 : 700);
     } });
   };
@@ -66,13 +66,13 @@
       }
       if (bt.shield) b.shield += Math.round(bt.shield * pw.mult);
       shake('.boss-fig'); num('.boss-fig', `-${total}`, weak > 1 ? 'weak' : '');
-      log(`<b>${c.name}</b> 打中${b.name} ${total} 點！${weak > 1 ? '（弱點！）' : ''}${fast ? '（答得快 +20%）' : ''}`);
+      log(`<b>${DK.cardName(b.child, id)}</b> 打中${b.name} ${total} 點！${weak > 1 ? '（弱點！）' : ''}${fast ? '（答得快 +20%）' : ''}`);
     } else if (bt.kind === 'shield') {
       const s = Math.round(bt.power * pw.mult * bonus); b.shield += s; num('.hero-fig', `+${s} 盾`, 'shield');
-      log(`<b>${c.name}</b> 張開護盾 ${s} 點！`);
+      log(`<b>${DK.cardName(b.child, id)}</b> 張開護盾 ${s} 點！`);
     } else if (bt.kind === 'heal') {
       const h = Math.min(HERO_HP - b.hp, Math.round(bt.power * pw.mult * bonus)); b.hp += h; num('.hero-fig', `+${h}`, 'heal');
-      log(`<b>${c.name}</b> 補回 ${h} 點體力！`);
+      log(`<b>${DK.cardName(b.child, id)}</b> 補回 ${h} 點體力！`);
     }
     DK.Sound.pop(); render();
     if (b.bossHp <= 0) finish(true);

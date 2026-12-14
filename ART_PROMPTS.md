@@ -17,6 +17,12 @@
 - 幻想生物卡 9 張（2026-12-13 第二批）：c_dragon、c_hummingbird、c_penguin、c_jellyfish、c_fairy、c_owl、c_pegasus、c_turtle、c_kingdragon（512×512 透明 PNG；c_fairy 原圖透明處有很淡的方塊殘影，匯入時已清掉，角色本身沒動）
 - 戰場地毯長條 1 張：carpet（512×128 JPG，左右兩端接得起來，遊戲沿路線一段段鋪）
 
+**第三階段還在等的圖（22 張，放進 `art/` 就會自動換上，程式不用改）：**
+
+- 第二、第三型態 18 張：`c_<圖名>_2.png`、`c_<圖名>_3.png`（例如 `c_dragon_2.png`、`c_dragon_3.png`），9 隻都要。還沒放圖時，遊戲先用第一型態的圖。
+- 蛋 4 張：`egg_1.png` 普通（奶油色金點）、`egg_2.png` 稀有（淺藍銀星）、`egg_3.png` 閃耀（薰衣草紫亮粉）、`egg_4.png` 傳說（金色數字紋）。還沒放圖時，遊戲用程式畫的四色蛋。
+- 放進來前一樣縮成 512×512、壓成 256 色透明 PNG。
+
 原圖是 1600×1600（背景 1920×1080），放進遊戲前縮小、壓成 256 色 PNG（背景壓成 JPG），讓手機載得快。
 程式畫的平面圖現在只剩私人試玩網頁（單一檔案版）在用。
 
@@ -64,7 +70,21 @@ no text, no watermark, centered subject, transparent background, PNG.
 | `art/c_owl.png` | 望遠貓頭鷹 | 256×256 | A wise round owl with a small telescope and big glasses |
 | `art/c_pegasus.png` | 旋風小飛馬 | 256×256 | A small white pegasus with flapping wings making a little whirlwind |
 | `art/c_turtle.png` | 書殼烏龜 | 256×256 | A turtle whose shell is a thick closed book, calm and sturdy, shield pose |
-| `art/c_kingdragon.png` | 九九神龍（傳說） | 256×256 | A legendary golden dragon wrapped around a glowing book of multiplication, majestic but cute, shiny rare look |
+| `art/c_kingdragon.png` | 九九小神龍（傳說） | 256×256 | A legendary golden dragon wrapped around a glowing book of multiplication, majestic but cute, shiny rare look |
+
+### 三個型態的名字（第二、三型態的圖檔名加 `_2`、`_3`）
+
+| 第一型態圖 | 第一型態 | 第二型態 | 第三型態 |
+|---|---|---|---|
+| c_dragon | 算數小龍 | 算數飛龍 | 算數龍王 |
+| c_hummingbird | 數字蜂鳥 | 彩虹蜂鳥 | 光速蜂鳥 |
+| c_penguin | 雪花小企鵝 | 冰晶企鵝 | 極光企鵝皇帝 |
+| c_jellyfish | 泡泡水母 | 珍珠水母 | 星海水母 |
+| c_fairy | 治癒小精靈 | 花冠精靈 | 大地守護精靈 |
+| c_owl | 望遠貓頭鷹 | 星象貓頭鷹 | 智慧貓頭鷹長老 |
+| c_pegasus | 旋風小飛馬 | 雲翼飛馬 | 天空神馬 |
+| c_turtle | 書殼烏龜 | 書塔烏龜 | 圖書館巨龜 |
+| c_kingdragon | 九九小神龍 | 九九神龍 | 九九天龍 |
 
 ## 小圖示
 

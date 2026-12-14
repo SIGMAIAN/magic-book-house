@@ -11,7 +11,7 @@
 
   DK.newChild = (name, avatar) => {
     const cards = {};
-    DK.STARTER_CARDS.forEach((k) => (cards[k] = { level: 1, count: 1 }));
+    DK.STARTER_CARDS.forEach((k) => (cards[k] = { level: 1, count: 1, stage: 1, evo: 0 })); // 起始卡一開始就孵好
     const t = DK.now();
     return {
       id: 'c_' + DK.uid(), name: name || '小魔法師', avatar: avatar || 'pink', createdAt: t, updatedAt: t,
@@ -34,6 +34,7 @@
       for (const k of Object.keys(base)) if (c[k] === undefined) c[k] = base[k];
       for (const k of Object.keys(base.settings)) if (c.settings[k] === undefined) c.settings[k] = base.settings[k];
       for (const k of Object.keys(base.stats)) if (c.stats[k] === undefined) c.stats[k] = base.stats[k];
+      if (DK.Growth) DK.Growth.migrate(c); // 第三階段：舊卡補上型態和進化題數
     });
     data.schema = SCHEMA;
     return data;
@@ -48,6 +49,11 @@
     save(data) {
       const s = JSON.stringify(data);
       try { localStorage.setItem(KEY, s); } catch (e) { this.mem = s; }
+    },
+    // 登出時清掉這台裝置的存檔
+    clear() {
+      this.mem = null;
+      try { localStorage.removeItem(KEY); } catch (e) { /* 不能用 localStorage 時只有記憶體 */ }
     },
   };
 
@@ -65,6 +71,21 @@
     if (!t) { t = document.createElement('div'); t.id = 'cloudErr'; t.className = 'flash cloud-err'; t.setAttribute('role', 'alert'); stage.appendChild(t); }
     t.textContent = '雲端存檔失敗：進度先存在這台裝置，稍後會再試';
     t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
+  };
+
+  // 登入後讀不到雲端進度時，在畫面上方一直顯示提示和「再試一次」，直到讀到為止
+  const showCloudReadFail = (on, retry) => {
+    if (typeof document === 'undefined') return;
+    const stage = document.getElementById('stage'); if (!stage) return;
+    let t = document.getElementById('cloudReadErr');
+    if (!on) { if (t) t.remove(); return; }
+    if (!t) {
+      t = document.createElement('div'); t.id = 'cloudReadErr'; t.className = 'cloud-read-err'; t.setAttribute('role', 'alert');
+      t.innerHTML = '<span>已登入，但雲端進度暫時讀不到，先用這台裝置的進度。</span><button class="btn small" type="button">再試一次</button>';
+      stage.appendChild(t);
+    }
+    const b = t.querySelector('button'); b.disabled = false; b.textContent = '再試一次';
+    b.onclick = () => { b.disabled = true; b.textContent = '讀取中…'; retry(); };
   };
 
   // Firebase：只在 firebase-config.js 填好時才載入 SDK
@@ -107,10 +128,13 @@
       const { fsM, db } = this.fb, uid = this.user.uid;
       const batch = fsM.writeBatch(db);
       batch.set(fsM.doc(db, 'parents', uid), { activeChildId: data.activeChildId || null, updatedAt: DK.now(), schema: SCHEMA }, { merge: true });
-      (changedChildIds || Object.keys(data.children)).forEach((id) => {
-        if (data.children[id]) batch.set(fsM.doc(db, 'parents', uid, 'children', id), clean(data.children[id]));
-      });
+      const ids = (changedChildIds || Object.keys(data.children)).filter((id) => data.children[id]);
+      ids.forEach((id) => batch.set(fsM.doc(db, 'parents', uid, 'children', id), clean(data.children[id])));
       await batch.commit();
+      // 存上雲端成功後，記下這個小孩屬於哪個帳號（之後在雲端刪掉，本機的舊副本就不會再傳回去）
+      let marked = false;
+      ids.forEach((id) => { const c = data.children[id]; if (c && c.cloudUid !== uid) { c.cloudUid = uid; marked = true; } });
+      if (marked) LocalAdapter.save(data);
     },
     async removeChild(id) {
       const { fsM, db } = this.fb;
@@ -121,6 +145,7 @@
   // 對外：DK.Store
   const Store = {
     data: null, cloud: FirebaseAdapter, dirty: new Set(), timer: null, listeners: [],
+    cloudBlocked: false, // 登入了但還沒讀到雲端：這段時間不把本機進度寫上雲端，以免蓋掉較新的雲端進度
     boot() {
       this.data = LocalAdapter.load() || emptySave();
       return this.data;
@@ -129,26 +154,68 @@
       if (!FirebaseAdapter.configured() || DK.SINGLE_FILE) return false;
       try {
         await FirebaseAdapter.init(async (u) => {
-          if (u) {
-            const cloudData = await FirebaseAdapter.load();
-            // 合併：同一個小孩以較新的為準；本機新建的小孩一併上傳
-            const local = this.data;
-            Object.values(local.children).forEach((c) => {
-              const cc = cloudData.children[c.id];
-              if (!cc || (c.updatedAt || 0) > (cc.updatedAt || 0)) cloudData.children[c.id] = c;
-            });
-            if (!cloudData.activeChildId) cloudData.activeChildId = local.activeChildId;
-            this.data = cloudData;
-            LocalAdapter.save(this.data);
-            try { await FirebaseAdapter.save(this.data); }
-            catch (e) { Object.keys(this.data.children).forEach((i) => this.dirty.add(i)); warnCloudFail(e); }
-          } else {
+          if (u) await this.syncFromCloud(u);
+          else {
+            this.cloudBlocked = false; showCloudReadFail(false);
             this.data.parent = { uid: 'local', displayName: '這台裝置', mode: 'local' };
           }
           this.emit();
         });
         return true;
       } catch (e) { console.warn('Firebase 無法啟動', e); return false; }
+    },
+    // 登入後讀雲端並和本機合併；讀不到時顯示提示，先用本機進度，不寫上雲端
+    async syncFromCloud(u) {
+      let cloudData;
+      try { cloudData = await FirebaseAdapter.load(); }
+      catch (e) {
+        console.warn('雲端進度讀不到', e);
+        this.cloudBlocked = true;
+        showCloudReadFail(true, () => { if (FirebaseAdapter.user) this.syncFromCloud(FirebaseAdapter.user).then(() => this.emit()); });
+        return false;
+      }
+      this.cloudBlocked = false; showCloudReadFail(false);
+      // 合併：同一個小孩以較新的為準；本機新建的小孩一併上傳。
+      // 已經存上過這個帳號、但雲端已經沒有的小孩，是在別處刪掉的，不再傳回去。
+      const local = this.data;
+      Object.values(local.children).forEach((c) => {
+        const cc = cloudData.children[c.id];
+        if (!cc && c.cloudUid === u.uid) return;
+        if (!cc || (c.updatedAt || 0) > (cc.updatedAt || 0)) cloudData.children[c.id] = c;
+      });
+      if (!cloudData.activeChildId || !cloudData.children[cloudData.activeChildId]) {
+        cloudData.activeChildId = cloudData.children[local.activeChildId] ? local.activeChildId : cloudData.activeChildId;
+      }
+      this.data = cloudData;
+      LocalAdapter.save(this.data);
+      try { await FirebaseAdapter.save(this.data); }
+      catch (e) { Object.keys(this.data.children).forEach((i) => this.dirty.add(i)); warnCloudFail(e); }
+      return true;
+    },
+    // 按「登出」：先把還沒存的進度存上雲端，成功才登出並清掉這台裝置的存檔。
+    // 存不上去時呼叫 askAnyway()，回傳 true 才仍然登出。回傳是否已登出。
+    async signOutAndClear(askAnyway) {
+      clearTimeout(this.timer);
+      let synced = true;
+      if (FirebaseAdapter.user) {
+        LocalAdapter.save(this.data);
+        if (this.cloudBlocked) synced = false;
+        else {
+          const ids = [...this.dirty]; this.dirty.clear();
+          if (ids.length) {
+            try { await FirebaseAdapter.save(this.data, ids); }
+            catch (e) { ids.forEach((i) => this.dirty.add(i)); synced = false; console.warn('登出前存檔失敗', e); }
+          }
+        }
+      }
+      if (!synced && !(askAnyway && (await askAnyway()))) return false;
+      await FirebaseAdapter.signOut();
+      clearTimeout(this.timer);
+      LocalAdapter.clear();
+      this.data = emptySave(); this.dirty.clear();
+      this.cloudBlocked = false; showCloudReadFail(false);
+      this.emit();
+      return true;
     },
     on(fn) { this.listeners.push(fn); },
     emit() { this.listeners.forEach((f) => f(this.data)); },
@@ -173,7 +240,7 @@
     },
     async flush() {
       LocalAdapter.save(this.data);
-      if (FirebaseAdapter.user) {
+      if (FirebaseAdapter.user && !this.cloudBlocked) {
         const ids = [...this.dirty]; this.dirty.clear();
         try { await FirebaseAdapter.save(this.data, ids); } catch (e) { ids.forEach((i) => this.dirty.add(i)); warnCloudFail(e); }
       }

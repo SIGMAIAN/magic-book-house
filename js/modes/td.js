@@ -170,7 +170,7 @@
       this.res = { correct: 0, wrong: 0, reviewed: 0, killed: 0 };
       this.towers = opts.deck.slice(0, SLOTS.length).map((cardId, i) => {
         const card = DK.CARDS[cardId], pw = DK.cardPower(this.child, cardId);
-        return { i, cardId, card, mult: pw.mult, x: SLOTS[i][0], y: SLOTS[i][1], charge: 0, chargeMax: 1, cd: 0, bob: Math.random() * 6, flash: 0 };
+        return { i, cardId, card, name: DK.cardName(this.child, cardId), art: DK.cardArt(this.child, cardId), mult: pw.mult, x: SLOTS[i][0], y: SLOTS[i][1], charge: 0, chargeMax: 1, cd: 0, bob: Math.random() * 6, flash: 0 };
       });
       this.buildSchedule();
     }
@@ -212,7 +212,7 @@
       if (this.over || DK.Ask.isOpen() || this.paused) return;
       const q = this.quiz.next();
       this.asking = true; DK.Sound.tap();
-      DK.Ask.open(q, { title: `${tw.card.name}　答對就施放魔法！`, autoSpeak: false, onDone: (ok, ms) => this.answered(q, ok, ms, (good) => {
+      DK.Ask.open(q, { title: `${tw.name}　答對就施放魔法！`, autoSpeak: false, onDone: (ok, ms) => this.answered(q, ok, ms, (good) => {
         if (!good) return;
         const comboMult = 1 + 0.15 * Math.min(this.combo, 4);
         tw.chargeMax = tw.charge = tw.card.td.charge * comboMult; tw.flash = 0.6;
@@ -356,7 +356,7 @@
         if (tw.charge > 0) { ctx.fillStyle = 'rgba(255,209,102,.18)'; ctx.beginPath(); ctx.arc(tw.x, tw.y, tw.card.td.range, 0, 7); ctx.fill(); }
         ctx.fillStyle = 'rgba(61,44,94,.14)'; ctx.beginPath(); ctx.ellipse(tw.x, tw.y + 30, 40, 12, 0, 0, 7); ctx.fill();
         if (tw.flash > 0) { ctx.shadowColor = '#ffd166'; ctx.shadowBlur = 30; }
-        ctx.drawImage(A.img(tw.card.art), tw.x - s / 2, tw.y - s / 2 - 6 + by, s, s);
+        ctx.drawImage(A.img(tw.art), tw.x - s / 2, tw.y - s / 2 - 6 + by, s, s);
         ctx.restore();
         // 充能環
         if (tw.charge > 0) {

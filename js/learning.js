@@ -70,6 +70,12 @@
       st.byTopic[q.topic] = st.byTopic[q.topic] || { correct: 0, wrong: 0 };
       if (correct) {
         st.correct++; st.byElement[q.element] = (st.byElement[q.element] || 0) + 1; st.byTopic[q.topic].correct++;
+        // 第三階段：答對一題，蛋和等著進化的卡都會往前一步
+        if (DK.Growth) {
+          const g = DK.Growth.onCorrect(child), ss = DK.Growth.session;
+          g.hatched.forEach((k) => ss.hatched.includes(k) || ss.hatched.push(k));
+          g.ready.forEach((k) => ss.ready.includes(k) || ss.ready.push(k));
+        }
       } else {
         st.wrong++; st.byTopic[q.topic].wrong++;
         if (!q.isReview) Review.add(child, q);
