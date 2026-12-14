@@ -8,7 +8,7 @@
 
 ## 目前狀態：3D 版（2026-12-13 換上）
 
-`art/` 裡已經有 37 張 3D 立體風格的圖，取代程式畫的版本：
+`art/` 裡已經有 59 張 3D 立體風格的圖，取代程式畫的版本：
 
 - 主角 4 張：fox、cat、owl、bear（512×512 透明 PNG）
 - 怪物和頭目 12 張：ink、bookworm、inkblob、elite、paperplane、bookcover、bubble、bubblet、ghostink、abacusbug、glutton、boss（512×512 透明 PNG）
@@ -16,12 +16,10 @@
 - 背景 5 張：title_bg、map_bg、field_bg、boss_bg、win_bg（1600×900 JPG）
 - 幻想生物卡 9 張（2026-12-13 第二批）：c_dragon、c_hummingbird、c_penguin、c_jellyfish、c_fairy、c_owl、c_pegasus、c_turtle、c_kingdragon（512×512 透明 PNG；c_fairy 原圖透明處有很淡的方塊殘影，匯入時已清掉，角色本身沒動）
 - 戰場地毯長條 1 張：carpet（512×128 JPG，左右兩端接得起來，遊戲沿路線一段段鋪）
+- 第二、第三型態 18 張（2026-12-14 換上）：9 隻幻想生物的 `c_<圖名>_2.png`、`c_<圖名>_3.png`（512×512、256 色透明 PNG）
+- 蛋 4 張（2026-12-14 換上）：`egg_1.png` 普通、`egg_2.png` 稀有、`egg_3.png` 閃耀、`egg_4.png` 傳說（512×512、256 色透明 PNG）
 
-**第三階段還在等的圖（22 張，放進 `art/` 就會自動換上，程式不用改）：**
-
-- 第二、第三型態 18 張：`c_<圖名>_2.png`、`c_<圖名>_3.png`（例如 `c_dragon_2.png`、`c_dragon_3.png`），9 隻都要。還沒放圖時，遊戲先用第一型態的圖。
-- 蛋 4 張：`egg_1.png` 普通（奶油色金點）、`egg_2.png` 稀有（淺藍銀星）、`egg_3.png` 閃耀（薰衣草紫亮粉）、`egg_4.png` 傳說（金色數字紋）。還沒放圖時，遊戲用程式畫的四色蛋。
-- 放進來前一樣縮成 512×512、壓成 256 色透明 PNG。
+**第三階段的 22 張圖（第二、三型態 18 張和蛋 4 張）已換上（2026-12-14）。**
 
 **國語（文字之書）還在等的圖（5 張，放進 `art/` 就會自動換上，程式不用改）：**
 
