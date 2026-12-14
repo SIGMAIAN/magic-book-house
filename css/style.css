@@ -450,3 +450,8 @@ code { background: #fff; padding: 1px 5px; border-radius: 5px; font-size: 13px; 
 .card.st2 { box-shadow: inset 0 0 0 4px var(--el), 0 0 0 3px #a88bff, 0 4px 0 var(--choco), var(--soft-big); }
 .card.st3 { box-shadow: inset 0 0 0 4px var(--el), 0 0 0 3px #ffd166, 0 0 16px 4px rgba(255, 209, 102, .7), 0 4px 0 var(--choco), var(--soft-big); }
 .card-tags span { background-image: linear-gradient(rgba(255, 255, 255, .6), rgba(255, 255, 255, 0)); }
+
+/* 背景音樂：開關按鈕和家長區音量條 */
+.mus-btn.off { opacity: .65; }
+.parent label.vol span { display: flex; align-items: center; gap: 10px; }
+.parent label.vol input[type=range] { width: 200px; accent-color: #7b5cff; }

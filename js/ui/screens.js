@@ -16,6 +16,7 @@
       $('#screen-' + name).classList.remove('hidden');
       this.cur = name;
       const r = this.render[name]; if (r) r();
+      if (DK.Music) DK.Music.sync(); // 換畫面時更新音樂按鈕的字，音樂也跟著換曲風
     },
     confirm(msg) {
       return new Promise((res) => {
@@ -395,6 +396,8 @@
           ${(DK.MAP_ORDER || ['g2-math-1']).map((id) => { const m = DK.MAPS[id], lk = lockOf(c, m); return `<label>${esc(m.book)}鎖定單元<select class="pLock" data-map="${id}"><option value="0">不鎖定（照順序過關解鎖）</option>${m.stages.map((s, i) => `<option value="${i + 1}" ${lk === i + 1 ? 'selected' : ''}>只開放到第 ${i + 1} 關：${esc(s.name)}</option>`).join('')}</select></label>`; }).join('')}
           <label>錯題多久後回來<select id="pDelay">${[[0, '立刻（測試用）'], [1, '1 天後'], [2, '2 天後'], [3, '3 天後']].map(([v, t]) => `<option value="${v}" ${c.settings.reviewDelayDays === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
           <label class="check"><input type="checkbox" id="pSound" ${c.settings.sound !== false ? 'checked' : ''}> 音效</label>
+          <label class="check"><input type="checkbox" id="pMusic" ${c.settings.music !== false ? 'checked' : ''}> 背景音樂</label>
+          <label class="vol">背景音樂音量 <span><input type="range" id="pMusicVol" min="0" max="100" step="5" value="${DK.Music.settings().vol}"><b id="pMusicVolN">${DK.Music.settings().vol}</b></span></label>
           <p class="note">錯題：${c.review.length} 題，其中 ${DK.Review.countDue(c)} 題已經可以複習。</p>
         </section>
         <section><h3>帳號與存檔</h3>${cloudHtml}
@@ -418,6 +421,9 @@
     }));
     $('#pDelay').onchange = (e) => { c.settings.reviewDelayDays = Number(e.target.value); c.review.forEach((r) => (r.dueAt = Math.min(r.dueAt, (r.addedAt || DK.now()) + c.settings.reviewDelayDays * DK.DAY))); save(); };
     $('#pSound').onchange = (e) => { c.settings.sound = e.target.checked; save(); };
+    $('#pMusic').onchange = (e) => { c.settings.music = e.target.checked; save(); if (c.settings.music) DK.Music.start(); DK.Music.sync(); };
+    $('#pMusicVol').oninput = (e) => { c.settings.musicVol = Number(e.target.value); $('#pMusicVolN').textContent = e.target.value; DK.Music.sync(); };
+    $('#pMusicVol').onchange = () => save();
     $('#pExport').onclick = () => {
       const ta = $('#pExportBox'); ta.value = DK.Store.exportText(); ta.classList.remove('hidden'); ta.select();
       try { navigator.clipboard.writeText(ta.value).then(() => flash('已複製存檔文字'), () => {}); } catch (e) { /* 手動複製 */ }
@@ -441,7 +447,8 @@
   // ---------- 綁定按鈕 ----------
   UI.bind = () => {
     DK.$$('[data-go]').forEach((b) => b.addEventListener('click', () => { DK.Sound.tap(); UI.show(b.dataset.go); }));
-    $('#btnStart').onclick = () => { DK.Sound.tap(); UI.show(DK.Store.child() ? 'map' : 'profiles'); };
+    $('#btnStart').onclick = () => { DK.Sound.tap(); DK.Music.start(); UI.show(DK.Store.child() ? 'map' : 'profiles'); };
+    DK.$$('.mus-btn').forEach((b) => b.addEventListener('click', () => { DK.Music.toggle(); DK.Sound.tap(); }));
     $('#btnFull').onclick = () => { const r = document.documentElement; (r.requestFullscreen ? r.requestFullscreen() : Promise.reject()).catch(() => flash('這個瀏覽器不能切換全螢幕')); };
     $('#mapWho').onclick = () => UI.show('profiles');
     $('#btnPacks').onclick = () => UI.show('pack');

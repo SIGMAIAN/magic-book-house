@@ -22,8 +22,8 @@
       review: [], // 錯題：{ q, dueAt, misses, addedAt }
       stats: { correct: 0, wrong: 0, byElement: {}, byTopic: {} },
       // lock：家長鎖關卡，每本書分開 { 地圖代號: 開放到第幾關 }，0 或沒有 = 不鎖；lockUpTo 是舊版只有數學時的欄位，留著給舊版程式看
-      // book：地圖上方現在選的書
-      settings: { lockUpTo: 0, lock: {}, book: 'g2-math-1', reviewDelayDays: 1, sound: true },
+      // book：地圖上方現在選的書；music / musicVol：背景音樂開關和音量（0～100，預設小聲 20）
+      settings: { lockUpTo: 0, lock: {}, book: 'g2-math-1', reviewDelayDays: 1, sound: true, music: true, musicVol: 20 },
     };
   };
   const emptySave = () => ({ schema: SCHEMA, parent: { uid: 'local', displayName: '這台裝置', mode: 'local' }, activeChildId: null, children: {} });

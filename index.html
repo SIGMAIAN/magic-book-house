@@ -55,6 +55,7 @@
         <div class="row">
           <button class="btn small" id="btnPacks" type="button"></button>
           <button class="btn small" id="btnCards" type="button">卡牌</button>
+          <button class="btn small mus-btn" type="button" aria-label="背景音樂開關">♪ 開</button>
           <button class="btn small ghost" id="btnParent" type="button">家長</button>
         </div>
       </header>
@@ -89,12 +90,12 @@
         <button class="btn small" id="btnPause" type="button">暫停</button>
       </div>
       <div id="tdToast" class="toast"></div>
-      <div class="overlay hidden" id="pauseMenu"><div class="panel"><h2>暫停中</h2><div class="col"><button class="btn primary" data-pause="resume" type="button">繼續</button><button class="btn" data-pause="restart" type="button">重新開始</button><button class="btn ghost" data-pause="quit" type="button">回地圖</button></div></div></div>
+      <div class="overlay hidden" id="pauseMenu"><div class="panel"><h2>暫停中</h2><div class="col"><button class="btn primary" data-pause="resume" type="button">繼續</button><button class="btn" data-pause="restart" type="button">重新開始</button><button class="btn mus-btn" data-long="1" type="button">背景音樂：開</button><button class="btn ghost" data-pause="quit" type="button">回地圖</button></div></div></div>
     </section>
 
     <!-- Boss 卡牌戰 -->
     <section id="screen-boss" class="screen hidden">
-      <div class="boss-top"><span class="boss-turn"></span><span class="boss-weak"></span><button class="btn small ghost" id="btnBossQuit" type="button">離開</button></div>
+      <div class="boss-top"><span class="boss-turn"></span><span class="boss-weak"></span><span class="row"><button class="btn small mus-btn" type="button" aria-label="背景音樂開關">♪ 開</button><button class="btn small ghost" id="btnBossQuit" type="button">離開</button></span></div>
       <div class="arena">
         <div class="side hero"><div class="hero-fig fig"><img alt="小狐狸魔法師"></div><div class="bar-hp hero-hp"><div class="fill"></div><span class="txt"></span></div><span class="badge hero-shield hidden"></span><b>小狐狸魔法師</b></div>
         <div class="boss-log"></div>
