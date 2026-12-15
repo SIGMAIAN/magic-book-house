@@ -1,11 +1,11 @@
 // 卡牌資料：數字之書的幻想生物。每張卡同時是守塔關站在魔法陣上的一座塔，也是 Boss 卡牌戰的一張牌。
 // 卡牌代號（strawberry 等）沿用樣品第一版，已存的進度才不會壞掉；名字和圖（art）換成魔法書屋。
-// element：五科＝五種屬性（math 數學、chinese 國語、english 英語、social 社會、science 自然）。目前開放數學和國語。
+// element：五科＝五種屬性（math 數學、chinese 國語、english 英語、social 社會、science 自然）。目前開放數學、國語和英語。
 (function (DK) {
   DK.ELEMENTS = {
     math: { name: '數學', book: '數字之書', color: '#8b6cff', active: true },
     chinese: { name: '國語', book: '文字之書', color: '#ffb703', active: true },
-    english: { name: '英語', book: '星語之書', color: '#4ab2f0', active: false },
+    english: { name: '英語', book: '星語之書', color: '#4ab2f0', active: true },
     social: { name: '社會', book: '世界之書', color: '#f4a261', active: false },
     science: { name: '自然', book: '森林之書', color: '#06d6a0', active: false },
   };
@@ -27,6 +27,11 @@
     zh_koi: { name: '錦鯉', names: ['錦鯉', '金鱗錦鯉', '龍門錦鯉'], art: 'c_koi', element: 'chinese', rarity: 1, desc: '甩尾巴灑出清水，答對時補回 1 張書頁，也讓墨水怪走慢一點。', td: { range: 140, rate: 0.9, dmg: 2, slow: 0.7, heal: 1, charge: 6 }, battle: { kind: 'heal', power: 12, text: '補血 12' } },
     zh_panda: { name: '竹簡熊貓', names: ['竹簡熊貓', '書卷熊貓', '守書熊貓大俠'], art: 'c_panda', element: 'chinese', rarity: 2, desc: '舉起竹簡擋住墨水怪，一下打掉 2 格書皮盾。', td: { range: 120, rate: 0.6, dmg: 2, slow: 0.4, charge: 9, guardBreak: 2 }, battle: { kind: 'shield', power: 16, text: '護盾 16' } },
     zh_qilin: { name: '文字麒麟', names: ['文字麒麟', '聖光麒麟', '天書麒麟'], art: 'c_qilin', element: 'chinese', rarity: 4, bossOnly: true, bossFrom: '錯字墨水王', desc: '打倒錯字墨水王才拿得到的傳說麒麟。', td: { range: 190, rate: 1.4, dmg: 18, splash: 80, charge: 7 }, battle: { kind: 'attack', power: 18, text: '攻擊 18' } },
+    // 英語・星語之書（數值和國語的四隻一樣）
+    en_bee: { name: '星星小蜜蜂', names: ['星星小蜜蜂', '彩虹星蜂', '流星蜂王'], art: 'c_bee', element: 'english', rarity: 2, desc: '翅膀會灑星星粉的小蜜蜂，飛得快、連續叮好幾下。追紙飛機怪特別厲害。', td: { range: 170, rate: 0.3, dmg: 3, charge: 7, vs: { plane: 1.6 } }, battle: { kind: 'attack', power: 6, hits: 2, text: '連打 6×2' } },
+    en_dolphin: { name: '唱歌小海豚', names: ['唱歌小海豚', '音符海豚', '星海歌王海豚'], art: 'c_dolphin', element: 'english', rarity: 1, desc: '唱英文歌噴出音符泡泡，答對時補回 1 張書頁，也讓墨水怪走慢一點。', td: { range: 140, rate: 0.9, dmg: 2, slow: 0.7, heal: 1, charge: 6 }, battle: { kind: 'heal', power: 12, text: '補血 12' } },
+    en_blockbear: { name: '積木小熊', names: ['積木小熊', '城堡積木熊', '星光守衛熊'], art: 'c_blockbear', element: 'english', rarity: 2, desc: '用字母積木蓋城牆擋住墨水怪，一下打掉 2 格書皮盾。', td: { range: 120, rate: 0.6, dmg: 2, slow: 0.4, charge: 9, guardBreak: 2 }, battle: { kind: 'shield', power: 16, text: '護盾 16' } },
+    en_unicorn: { name: '星空小獨角獸', names: ['星空小獨角獸', '星河獨角獸', '天星獨角獸'], art: 'c_unicorn', element: 'english', rarity: 4, bossOnly: true, bossFrom: '亂碼墨水王', desc: '打倒亂碼墨水王才拿得到的傳說獨角獸。', td: { range: 190, rate: 1.4, dmg: 18, splash: 80, charge: 7 }, battle: { kind: 'attack', power: 18, text: '攻擊 18' } },
   };
   DK.RARITY = { 1: '普通', 2: '稀有', 3: '閃耀', 4: '傳說' };
   DK.STARTER_CARDS = Object.keys(DK.CARDS).filter((k) => DK.CARDS[k].starter);

@@ -361,6 +361,24 @@ code { background: #fff; padding: 1px 5px; border-radius: 5px; font-size: 13px; 
 .ask-visual .passage { font-size: 20px; line-height: 1.7; text-align: left; background: #fffaf0; border: 3px solid #e8d9b5; border-radius: 16px; padding: 8px 14px; max-height: 200px; overflow: auto; }
 .ask-visual .hz-row { display: flex; gap: 14px; justify-content: center; font-size: 56px; font-weight: 700; color: var(--choco); }
 .ask-visual .hz-row span { border: 3px solid var(--choco); border-radius: 14px; padding: 0 12px; background: #fffaf0; }
+/* 英語・星語之書：英文放大、單字圖（毛毛的圖讀到才蓋掉 emoji 代替圖）、再聽一次按鈕 */
+.choices.big-en button { font-size: 26px; letter-spacing: .5px; text-transform: none; font-family: "Comic Sans MS", "Chalkboard SE", "Arial Rounded MT Bold", ui-rounded, system-ui, sans-serif; }
+.choices.big-pic button { min-height: 92px; padding: 4px; }
+.ask-visual .en-visual { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
+.ask-visual .en-big { font-size: 46px; font-weight: 700; color: var(--deep); letter-spacing: 2px; padding: 2px 18px; border: 3px solid #9fd6ff; border-radius: 16px; background: #f2faff; font-family: "Comic Sans MS", "Chalkboard SE", "Arial Rounded MT Bold", ui-rounded, system-ui, sans-serif; }
+.ask-visual .en-count { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; max-width: 420px; }
+.ask-visual .en-say { font-size: 20px; padding: 8px 18px; min-height: 52px; }
+.enpic { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 76px; height: 76px; vertical-align: middle; }
+.enpic.big { width: 120px; height: 120px; }
+.enpic.small { width: 40px; height: 40px; }
+.enpic .emo { font-size: 56px; line-height: 1; }
+.enpic.big .emo { font-size: 92px; }
+.enpic.small .emo { font-size: 30px; }
+.enpic svg { width: 100%; height: 100%; }
+.enpic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; visibility: hidden; }
+.enpic.ok img { visibility: visible; }
+.enpic.ok .emo, .enpic.ok > svg { visibility: hidden; }
+.parent-voice { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
 /* ---- 布偶立體：同一套配方（上亮下暗、上緣白色亮邊、底下有厚度和柔和影子、按下去會陷進去）----
    只加 background-image 和 box-shadow，顏色、文字、大小、位置都不變，所以版面不會移動。

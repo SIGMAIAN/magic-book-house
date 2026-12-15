@@ -2,6 +2,8 @@
 // 國語新增：排句子（type 'order'：依序點詞語卡，按 1-9 也可以，Backspace 拿回最後一張，Enter 送出）、
 //           拖部首組字（type 'build'：把部首拖到空格，或直接點部首；按 1-4 也可以，Enter 送出）、
 //           大字選擇題（choice 加 big:'hz' 字放大、big:'zy' 注音放大）。
+// 英語新增：big:'en' 英文放大、big:'pic' 選項是單字圖（選項的值是單字代號，圖由 DK.EN.pic 畫）；
+//           圖示區有「🔊 再聽一次」(.en-say) 的題目，打開時自動用英文聲音唸一次。
 // DK.Ask.open(q, { title, onDone(correct, ms) })
 (function (DK) {
   let el, state = null;
@@ -18,6 +20,8 @@
     DK.$('#stage').appendChild(el);
     el.querySelector('.ask-close').addEventListener('click', () => { const s = state; close(); s && s.opts.onCancel && s.opts.onCancel(); });
     el.querySelector('.ask-speak').addEventListener('click', () => state && DK.Sound.speak(state.q.speak || state.q.prompt));
+    // 英語聽力題：圖示區的「🔊 再聽一次」只唸英文
+    el.querySelector('.ask-visual').addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('.en-say'); if (b && state) DK.Sound.sayEn(b.dataset.say); });
     document.addEventListener('keydown', onKey);
   };
   const close = () => { if (el) el.classList.add('hidden'); state = null; };
@@ -40,7 +44,7 @@
     } else {
       DK.Sound.wrong();
       fb.className = 'ask-feedback bad';
-      const ans = `${DK.esc(q.answer)}${q.slot ? DK.esc(q.slot) : ''}${q.unit ? ' ' + DK.esc(q.unit) : ''}`;
+      const ans = q.big === 'pic' && DK.EN ? DK.EN.picAnswer(q.answer) : `${DK.esc(q.answer)}${q.slot ? DK.esc(q.slot) : ''}${q.unit ? ' ' + DK.esc(q.unit) : ''}`;
       fb.innerHTML = `<div><b>再想想看</b>　正確答案是 <b class="ans">${ans}</b></div><div class="hint">提示：${DK.esc(q.hint || '')}</div><button class="btn primary" type="button">知道了</button>`;
       const btn = fb.querySelector('button');
       btn.addEventListener('click', () => { const s = state; close(); s && s.opts.onDone(false, ms); });
@@ -118,7 +122,8 @@
     window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
   };
   const renderChoice = (right, q) => {
-    right.innerHTML = `<div class="choices ${q.options.length > 3 ? 'four' : ''} ${q.big ? 'big-' + q.big : ''}">${q.options.map((o, i) => `<button type="button" data-v="${DK.esc(o)}"><small>${i + 1}</small>${DK.esc(o)}</button>`).join('')}</div>`;
+    const label = (o) => (q.big === 'pic' && DK.EN ? DK.EN.pic(o) : DK.esc(o));
+    right.innerHTML = `<div class="choices ${q.options.length > 3 ? 'four' : ''} ${q.big ? 'big-' + q.big : ''}">${q.options.map((o, i) => `<button type="button" data-v="${DK.esc(o)}"><small>${i + 1}</small>${label(o)}</button>`).join('')}</div>`;
     right.querySelectorAll('.choices button').forEach((b) => b.addEventListener('click', () => submit(b.dataset.v)));
   };
   const press = (k) => {
@@ -180,7 +185,9 @@
       else if (q.type === 'build') renderBuild(right, q);
       else renderChoice(right, q);
       el.classList.remove('hidden');
+      const say = el.querySelector('.ask-visual .en-say');
       if (opts.autoSpeak) DK.Sound.speak(q.speak || q.prompt);
+      else if (say) DK.Sound.sayEn(say.dataset.say); // 英語聽力題：守塔、Boss 也自動唸英文
     },
     isOpen: () => !!state,
     close,

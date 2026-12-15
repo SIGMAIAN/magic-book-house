@@ -157,6 +157,38 @@
     },
   };
   DK.Music = Music;
+  // ---------- 英文聲音（星語之書） ----------
+  // 用瀏覽器內建的英文聲音，優先美式英文（en-US），沒有就用其他英文聲音。
+  // 這台裝置確定沒有任何英文聲音時，DK.EN_AUDIO 設成 false，英語題目就不出「聽」的題型，改出看字的題型。
+  const EnVoice = {
+    voice: null, checked: false,
+    pick() {
+      if (!('speechSynthesis' in window)) { this.checked = true; this.voice = null; DK.EN_AUDIO = false; return null; }
+      const vs = speechSynthesis.getVoices() || [];
+      if (!vs.length) return null; // 聲音清單還沒載好（有些瀏覽器要等一下）
+      const en = vs.filter((v) => /^en([-_]|$)/i.test(v.lang));
+      this.voice = en.find((v) => /^en[-_]US$/i.test(v.lang) && v.localService) || en.find((v) => /^en[-_]US$/i.test(v.lang)) || en[0] || null;
+      this.checked = true;
+      DK.EN_AUDIO = !!this.voice;
+      return this.voice;
+    },
+    // 有沒有英文聲音：true 有、false 確定沒有、null 還不知道（聲音清單還沒載好）
+    has() { if (!this.voice) this.pick(); return this.voice ? true : this.checked ? false : null; },
+    name() { return this.voice ? `${this.voice.name}（${this.voice.lang}）` : ''; },
+    say(text, queue) {
+      if (!this.voice) this.pick();
+      if (this.checked && !this.voice) return false;
+      const u = new SpeechSynthesisUtterance(String(text));
+      u.lang = (this.voice && this.voice.lang) || 'en-US'; u.rate = 0.8;
+      if (this.voice) u.voice = this.voice;
+      speechSynthesis.speak(u);
+      return true;
+    },
+  };
+  try {
+    if (!('speechSynthesis' in window)) DK.EN_AUDIO = false;
+    else { EnVoice.pick(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', () => EnVoice.pick()); }
+  } catch (e) { /* 沒有聲音也能玩 */ }
   DK.Sound = {
     tap: () => tone(660, 0.06, 'triangle', 0.08),
     right: () => { tone(784, 0.1, 'triangle'); tone(1047, 0.16, 'triangle', 0.12, 0.09); },
@@ -167,17 +199,28 @@
     win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.18, 'triangle', 0.12, i * 0.12)),
     lose: () => [392, 330, 262].forEach((f, i) => tone(f, 0.22, 'sine', 0.1, i * 0.16)),
     combo: (n) => tone(700 + n * 80, 0.08, 'triangle', 0.08),
+    // 唸題目：text 可以是一句中文，或一串段落 [{ zh: '中文' }, { en: 'English' }]，中文用台灣中文聲音、英文用美式英文聲音依序唸
     speak(text) {
       try {
         if (!('speechSynthesis' in window)) return false;
         speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(String(text).replace(/□/g, '方格').replace(/×/g, '乘以').replace(/−/g, '減').replace(/\+/g, '加'));
-        u.lang = 'zh-TW'; u.rate = 0.9;
-        const v = speechSynthesis.getVoices().find((x) => /zh[-_]TW/i.test(x.lang));
-        if (v) u.voice = v;
-        speechSynthesis.speak(u);
-        return true;
+        const parts = Array.isArray(text) ? text : [{ zh: String(text) }];
+        let any = false;
+        parts.forEach((p) => {
+          if (p.en) { if (EnVoice.say(p.en, true)) any = true; return; }
+          const u = new SpeechSynthesisUtterance(String(p.zh || '').replace(/□/g, '方格').replace(/×/g, '乘以').replace(/−/g, '減').replace(/\+/g, '加'));
+          u.lang = 'zh-TW'; u.rate = 0.9;
+          const v = speechSynthesis.getVoices().find((x) => /zh[-_]TW/i.test(x.lang));
+          if (v) u.voice = v;
+          speechSynthesis.speak(u); any = true;
+        });
+        return any;
       } catch (e) { return false; }
     },
+    // 只唸英文（聽力題自動播放、「🔊 再聽一次」）
+    sayEn(text) {
+      try { if (!('speechSynthesis' in window)) return false; speechSynthesis.cancel(); return EnVoice.say(text, false); } catch (e) { return false; }
+    },
+    en: () => EnVoice,
   };
 })(window.DK);

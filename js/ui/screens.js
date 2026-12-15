@@ -403,6 +403,11 @@
     DK.Ask.open({ prompt: `家長確認：請算出 ${a} × ${b} = ？`, type: 'num', answer: a * b, hint: '這一頁是給家長用的喔。', tier: 0, isReview: false },
       { title: '家長專區', cancelable: true, onDone: (ok) => { if (ok) UI.show('parent'); }, onCancel: () => {} });
   };
+  // 星語之書用的英文聲音：家長可以看這台裝置有沒有英文聲音、試聽一次
+  const enVoiceText = () => {
+    const v = DK.Sound.en && DK.Sound.en(), has = v ? v.has() : false;
+    return has ? `英語聲音：有（${esc(v.name())}）` : has === false ? '英語聲音：這台裝置沒有，英語的聽力題會換成看字的題目' : '英語聲音：還在讀取，按「試聽英文」看看';
+  };
   UI.render.parent = () => {
     const c = child(), d = DK.Store.data, cloud = DK.Store.cloud;
     if (!c) return UI.show('title'); // 剛登出、這台裝置沒有小孩資料時
@@ -420,6 +425,7 @@
           <label class="check"><input type="checkbox" id="pSound" ${c.settings.sound !== false ? 'checked' : ''}> 音效</label>
           <label class="check"><input type="checkbox" id="pMusic" ${c.settings.music !== false ? 'checked' : ''}> 背景音樂</label>
           <label class="vol">背景音樂音量 <span><input type="range" id="pMusicVol" min="0" max="100" step="5" value="${DK.Music.settings().vol}"><b id="pMusicVolN">${DK.Music.settings().vol}</b></span></label>
+          <div class="parent-voice"><span id="pEnVoice">${enVoiceText()}</span><button class="btn small" id="pEnTry" type="button">試聽英文</button></div>
           <p class="note">錯題：${c.review.length} 題，其中 ${DK.Review.countDue(c)} 題已經可以複習。</p>
         </section>
         <section><h3>帳號與存檔</h3>${cloudHtml}
@@ -446,6 +452,7 @@
     $('#pMusic').onchange = (e) => { c.settings.music = e.target.checked; save(); if (c.settings.music) DK.Music.start(); DK.Music.sync(); };
     $('#pMusicVol').oninput = (e) => { c.settings.musicVol = Number(e.target.value); $('#pMusicVolN').textContent = e.target.value; DK.Music.sync(); };
     $('#pMusicVol').onchange = () => save();
+    $('#pEnTry').onclick = () => { DK.Sound.sayEn('A, B, C. Hello!'); $('#pEnVoice').innerHTML = enVoiceText(); };
     $('#pExport').onclick = () => {
       const ta = $('#pExportBox'); ta.value = DK.Store.exportText(); ta.classList.remove('hidden'); ta.select();
       try { navigator.clipboard.writeText(ta.value).then(() => flash('已複製存檔文字'), () => {}); } catch (e) { /* 手動複製 */ }

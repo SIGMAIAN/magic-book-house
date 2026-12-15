@@ -98,6 +98,10 @@ no text, no watermark, centered subject, transparent background, PNG.
 | c_koi | 錦鯉 | 金鱗錦鯉 | 龍門錦鯉 |
 | c_panda | 竹簡熊貓 | 書卷熊貓 | 守書熊貓大俠 |
 | c_qilin | 文字麒麟 | 聖光麒麟 | 天書麒麟 |
+| c_bee | 星星小蜜蜂 | 彩虹星蜂 | 流星蜂王 |
+| c_dolphin | 唱歌小海豚 | 音符海豚 | 星海歌王海豚 |
+| c_blockbear | 積木小熊 | 城堡積木熊 | 星光守衛熊 |
+| c_unicorn | 星空小獨角獸 | 星河獨角獸 | 天星獨角獸 |
 
 ## 小圖示
 
@@ -129,6 +133,15 @@ no text, no watermark, centered subject, transparent background, PNG.
 放了 field_bg 後，遊戲會照下面的路線在圖上鋪魔法地毯（有 carpet.jpg 就用它的圖案，轉角修成圓角，加上厚度和陰影；沒有就畫平面紫色地毯，所以圖上不用畫地毯），也不會再畫程式的小裝飾和右下角的「數字之書」，所以圖裡要有那本攤開的魔法書。遊戲畫面是 960×540，路線轉角大約在這些位置（左上角是 0,0）：
 從左邊 (0,140) 進來 → (220,140) → 往下到 (220,390) → (480,390) → 往上到 (480,150) → (735,150) → 往下到 (735,410) → 終點停在魔法書上 (850,420)。
 現在的 3D 戰場圖，魔法書的書頁中央大約在 (845,420)。地毯鋪到書的左邊緣 (x=775) 就收尾，怪物最後一小段直接走上書頁，走到終點就扣書頁。
+
+## 星語之書（英語，2026-12-15 加入，圖還沒畫）
+
+完整提示詞放在專案資料夾的 `muse-prompts/`（給毛毛用），這裡只列檔名。圖還沒放進 `art/` 前，遊戲用程式畫的代替圖和 emoji。
+
+- 地圖背景和 4 隻英語生物，13 張（`毛毛_星語之書13張_提示詞.md`）：`map_bg_en.jpg`、`c_bee.png`、`c_dolphin.png`、`c_blockbear.png`、`c_unicorn.png`，以及這 4 隻的 `_2`、`_3`。換上 `map_bg_en.jpg` 後，要在 `js/data/map-g2-english.js` 加 `nodePos`，讓關卡按鈕排在畫好的路上。
+- 英語單字圖，60 張（`毛毛_星語之書單字圖60張_提示詞.md`）：`w_<代號>.png`，透明背景，512×512，一張只畫一樣東西，圖上不能有字母。代號：ant bird cup dog egg fish goat hat ink jet kite lion monkey nose ox pig queen rabbit sun toy up vest watch fox yoyo zebra cat duck frog bear cow bee apple banana cake milk candy dad mom brother sister grandpa grandma baby eye ear mouth hand standup sitdown listen look bequiet comehere goodjob moonfest halloween christmas newyear teachersday。
+- 數字（one～ten）和顏色（red～brown）不用畫，程式畫的顏料和點點才會準。
+- 單字圖不在啟動時預先讀，出到那一題才讀；讀不到就留著 emoji。
 
 ## 我的書房（12 張，2026-12-15 已換上）
 
