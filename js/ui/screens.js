@@ -80,7 +80,17 @@
     box.querySelector('.add').addEventListener('click', () => openNew());
     box.querySelectorAll('[data-hero-for]').forEach((b) => b.addEventListener('click', () => { DK.Sound.tap(); openHeroPick(b.dataset.heroFor); }));
     closeHeroPick();
-    if (!kids.length) openNew(); else $('#screen-profiles .new-child').classList.add('hidden');
+    // 沒登入、這台裝置又沒有角色（登出或無痕視窗）：先提示登入找回進度，不自動跳出新增表單，免得多建一個同名角色
+    const cloud = DK.Store.cloud, askLogin = !kids.length && !DK.SINGLE_FILE && cloud.configured() && !cloud.user;
+    if (askLogin) {
+      const tip = document.createElement('div'); tip.className = 'login-first';
+      tip.innerHTML = `<b>以前用 Google 登入存過進度嗎？先登入，進度就會回來。</b>
+        <p>第一次玩才需要按「新增小魔法師」。在這裡新建的空角色如果和雲端的角色同名，登入後會換成雲端那個。</p>
+        <button class="btn primary" id="btnProfilesLogin" type="button">用 Google 登入</button>`;
+      box.prepend(tip);
+      tip.querySelector('#btnProfilesLogin').onclick = () => { DK.Sound.tap(); cloudSignIn(); };
+      $('#screen-profiles .new-child').classList.add('hidden');
+    } else if (!kids.length) openNew(); else $('#screen-profiles .new-child').classList.add('hidden');
   };
   // 幫已經有的小孩換主角（選擇存在小孩的資料裡）
   const heroChoices = (name, cur) => DK.HEROES.map((h) => `<label class="hero-opt"><input type="radio" name="${name}" value="${h.key}" ${h.key === cur ? 'checked' : ''}><img src="${DK.Art.url(h.key)}" alt=""><b>${esc(h.name)}</b></label>`).join('');
@@ -523,6 +533,8 @@
     $('#btnBossQuit').onclick = async () => { if (await UI.confirm('要離開這場對戰嗎？這場的進度不會保留。')) { DK.Boss.stop(); DK.Ask.close(); UI.show('map'); } };
     document.addEventListener('keydown', (e) => { if (UI.cur === 'boss') DK.Boss.key(e); });
     bindProfiles();
+    // 存檔層留下的訊息（例如登入後找回雲端角色）顯示一次
+    DK.Store.on(() => { if (DK.Store.notice) { const m = DK.Store.notice; DK.Store.notice = ''; flash(m); } });
   };
   DK.UI = UI;
 })(window.DK);

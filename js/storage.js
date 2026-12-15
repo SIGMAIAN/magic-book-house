@@ -28,6 +28,14 @@
       room: { open: false, items: {}, trophies: {}, day: '', news: [] },
     };
   };
+  // 完全沒進度的角色：沒過關、沒答過題、沒錯題、沒開過卡包（新角色送的 1 個卡包還在）
+  const isBlankChild = (c) => {
+    const st = c.stats || {};
+    return !Object.keys((c.progress && c.progress.stages) || {}).length && !(st.correct || 0) && !(st.wrong || 0)
+      && !(c.review || []).length && (c.packs || 0) >= 1 && !(c.fragments || 0);
+  };
+  const starsOf = (c) => Object.values((c.progress && c.progress.stages) || {}).reduce((a, x) => a + (x.stars || 0), 0);
+  const byProgress = (a, b) => starsOf(b) - starsOf(a) || ((b.stats && b.stats.correct) || 0) - ((a.stats && a.stats.correct) || 0) || (b.updatedAt || 0) - (a.updatedAt || 0);
   const emptySave = () => ({ schema: SCHEMA, parent: { uid: 'local', displayName: '這台裝置', mode: 'local' }, activeChildId: null, children: {} });
 
   // 舊存檔升級用（之後改結構時在這裡轉換，已存的進度才不會壞掉）
@@ -154,6 +162,7 @@
   // 對外：DK.Store
   const Store = {
     data: null, cloud: FirebaseAdapter, dirty: new Set(), timer: null, listeners: [],
+    notice: '', // 給畫面顯示一次的訊息（例如登入後找回雲端角色）
     cloudBlocked: false, // 登入了但還沒讀到雲端：這段時間不把本機進度寫上雲端，以免蓋掉較新的雲端進度
     boot() {
       this.data = LocalAdapter.load() || emptySave();
@@ -186,13 +195,23 @@
       this.cloudBlocked = false; showCloudReadFail(false);
       // 合併：同一個小孩以較新的為準；本機新建的小孩一併上傳。
       // 已經存上過這個帳號、但雲端已經沒有的小孩，是在別處刪掉的，不再傳回去。
-      const local = this.data;
+      // 登出或無痕視窗後，在這台裝置新建、完全沒進度、雲端已經有同名的角色：不傳上去，改用雲端那個（避免多出重複角色）
+      const local = this.data, swapTo = {};
+      const cloudKids = Object.values(cloudData.children);
       Object.values(local.children).forEach((c) => {
         const cc = cloudData.children[c.id];
         if (!cc && c.cloudUid === u.uid) return;
+        if (!cc && !c.cloudUid && isBlankChild(c)) {
+          const same = cloudKids.filter((k) => (k.name || '').trim() === (c.name || '').trim());
+          if (same.length) { swapTo[c.id] = same.sort(byProgress)[0].id; return; }
+        }
         if (!cc || (c.updatedAt || 0) > (cc.updatedAt || 0)) cloudData.children[c.id] = c;
       });
-      if (!cloudData.activeChildId || !cloudData.children[cloudData.activeChildId]) {
+      const swapped = swapTo[local.activeChildId];
+      if (swapped) {
+        cloudData.activeChildId = swapped;
+        this.notice = `已找回雲端的 ${cloudData.children[swapped].name} 進度`;
+      } else if (!cloudData.activeChildId || !cloudData.children[cloudData.activeChildId]) {
         cloudData.activeChildId = cloudData.children[local.activeChildId] ? local.activeChildId : cloudData.activeChildId;
       }
       this.data = cloudData;
