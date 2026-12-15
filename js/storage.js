@@ -242,6 +242,31 @@
       LocalAdapter.save(this.data);
       if (FirebaseAdapter.user) { try { await FirebaseAdapter.removeChild(id); } catch (e) { console.warn(e); } }
     },
+    // 家長專區「刪除這個角色」：先刪雲端，雲端刪成功才刪這台裝置上的；雲端失敗就整個不刪，並丟出原因
+    canDeleteChild(id) {
+      const c = this.data.children[id];
+      if (!c) return { ok: false, why: '找不到這個角色' };
+      if (Object.keys(this.data.children).length < 2) return { ok: false, why: '只剩這一個角色，不能刪除' };
+      if (FirebaseAdapter.user) {
+        if (this.cloudBlocked) return { ok: false, why: '雲端進度現在讀不到，等讀到了再刪，不然這個角色之後會再出現' };
+      } else if (c.cloudUid && FirebaseAdapter.configured() && !DK.SINGLE_FILE) {
+        return { ok: false, why: '這個角色存在雲端，請先用 Google 登入再刪除，不然下次登入它會再出現' };
+      }
+      return { ok: true };
+    },
+    async deleteChild(id) {
+      const chk = this.canDeleteChild(id);
+      if (!chk.ok) throw new Error(chk.why);
+      clearTimeout(this.timer); this.dirty.delete(id);
+      if (FirebaseAdapter.user) {
+        let tm;
+        const late = new Promise((_, rej) => { tm = setTimeout(() => rej(new Error('雲端沒有回應，請確認網路再試一次')), 15000); });
+        try { await Promise.race([FirebaseAdapter.removeChild(id), late]); } finally { clearTimeout(tm); }
+      }
+      delete this.data.children[id];
+      if (this.data.activeChildId === id) this.data.activeChildId = null;
+      await this.flush();
+    },
     touch(child) { child.updatedAt = DK.now(); this.dirty.add(child.id); this.saveSoon(); },
     saveSoon() {
       clearTimeout(this.timer);

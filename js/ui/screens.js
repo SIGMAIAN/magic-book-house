@@ -413,7 +413,7 @@
           <p class="note">錯題：${c.review.length} 題，其中 ${DK.Review.countDue(c)} 題已經可以複習。</p>
         </section>
         <section><h3>帳號與存檔</h3>${cloudHtml}
-          <div class="row"><button class="btn small" id="pExport" type="button">複製存檔文字</button><button class="btn small danger" id="pReset" type="button">清除 ${esc(c.name)} 的進度</button></div>
+          <div class="row"><button class="btn small" id="pExport" type="button">複製存檔文字</button><button class="btn small danger" id="pReset" type="button">清除 ${esc(c.name)} 的進度</button><button class="btn small danger" id="pDelete" type="button">刪除這個角色</button></div>
           <textarea id="pExportBox" class="hidden" readonly></textarea>
         </section>
       </div>
@@ -446,6 +446,11 @@
       const fresh = DK.Store.addChild(c.name, c.avatar); if (c.hero) fresh.hero = c.hero; DK.Store.flush();
       flash(`已重新開始 ${fresh.name} 的進度`); UI.show('map');
     };
+    $('#pDelete').onclick = () => {
+      const chk = DK.Store.canDeleteChild(c.id);
+      if (!chk.ok) { flash(chk.why); return; }
+      openDeleteBox(c);
+    };
     if ($('#pSignIn')) $('#pSignIn').onclick = () => cloudSignIn();
     if ($('#pSignOut')) $('#pSignOut').onclick = async () => {
       const b = $('#pSignOut'); b.disabled = true; b.textContent = '存檔中…';
@@ -453,6 +458,45 @@
         .catch((e) => { flash('登出沒有完成：' + (e.code || e.message)); return false; });
       if (done) { flash('已登出，這台裝置的存檔已經清掉'); UI.show('title'); }
       else if ($('#pSignOut')) { const nb = $('#pSignOut'); nb.disabled = false; nb.textContent = '登出'; }
+    };
+  };
+
+  // 「刪除這個角色」的確認視窗：把能分辨是哪一個角色的資料都列出來，要打「刪除」兩個字才能按
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const fmtTime = (t) => { if (!t) return '不知道'; const d = new Date(t); return `${d.getFullYear()}/${pad2(d.getMonth() + 1)}/${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
+  const openDeleteBox = (c) => {
+    let box = $('#delBox');
+    if (!box) { box = document.createElement('div'); box.id = 'delBox'; box.className = 'overlay hidden'; $('#confirmBox').after(box); }
+    const stages = Object.values(c.progress.stages || {});
+    const stars = stages.reduce((a, s) => a + (s.stars || 0), 0), cleared = stages.filter((s) => (s.stars || 0) > 0).length;
+    const correct = (c.stats && c.stats.correct) || 0, cloudOn = !!DK.Store.cloud.user;
+    box.innerHTML = `<div class="panel del-panel"><h3>要刪除這個角色嗎？</h3>
+      <div class="del-who"><img src="${heroUrl(c)}" alt=""><div><b>${esc(c.name)}</b>
+        <p>${stars} 顆星．答對 ${correct} 題．過了 ${cleared} 關．${Object.keys(c.cards || {}).length} 張卡</p>
+        <p>建立時間：${fmtTime(c.createdAt)}</p><p>角色代號最後 4 碼：${esc(String(c.id).slice(-4))}</p></div></div>
+      ${correct > 0 ? '<p class="note warn">這個角色有學習進度，刪掉就無法復原。</p>' : ''}
+      <p class="note">刪除後，這個角色的進度、卡牌和錯題都會不見${cloudOn ? '，雲端上的也會一起刪掉' : ''}。</p>
+      <label class="del-type">要刪除的話，請在下面打「刪除」兩個字<input type="text" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <p class="note warn del-err hidden"></p>
+      <div class="row center"><button class="btn danger" data-yes type="button" disabled>刪除</button><button class="btn ghost" data-no type="button">取消</button></div></div>`;
+    box.classList.remove('hidden');
+    const inp = box.querySelector('input'), yes = box.querySelector('[data-yes]'), no = box.querySelector('[data-no]'), err = box.querySelector('.del-err');
+    const typed = () => inp.value.trim() === '刪除';
+    inp.addEventListener('input', () => { yes.disabled = !typed(); });
+    setTimeout(() => inp.focus(), 50);
+    no.onclick = () => box.classList.add('hidden');
+    yes.onclick = async () => {
+      if (!typed()) return;
+      yes.disabled = true; no.disabled = true; inp.disabled = true; yes.textContent = '刪除中…'; err.classList.add('hidden');
+      try {
+        await DK.Store.deleteChild(c.id);
+        box.classList.add('hidden');
+        flash(`已刪除 ${c.name}（代號 …${String(c.id).slice(-4)}）`);
+        UI.show('profiles');
+      } catch (e) {
+        err.textContent = '沒有刪除：' + (e.message || e.code || e); err.classList.remove('hidden');
+        yes.textContent = '刪除'; no.disabled = false; inp.disabled = false; yes.disabled = !typed();
+      }
     };
   };
 

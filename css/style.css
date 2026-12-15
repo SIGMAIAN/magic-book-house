@@ -531,3 +531,15 @@ code { background: #fff; padding: 1px 5px; border-radius: 5px; font-size: 13px; 
 .room-gift { padding: 4px 10px; gap: 4px 10px; margin: 2px 0 6px; }
 .room-gift span { font-size: 13px; }
 .room-gift img { width: 26px; height: 26px; }
+
+/* 家長專區「刪除這個角色」確認視窗 */
+#delBox { z-index: 45; }
+.del-panel { max-width: 460px; text-align: left; }
+.del-panel h3 { margin: 0 0 10px; }
+.del-who { display: flex; gap: 12px; align-items: center; background: rgba(255, 255, 255, .6); border-radius: 14px; padding: 8px 12px; }
+.del-who img { width: 72px; height: 72px; object-fit: contain; }
+.del-who b { font-size: 20px; }
+.del-who p { margin: 2px 0; font-size: 14px; }
+.del-type { display: block; margin: 10px 0 4px; font-size: 15px; }
+.del-type input { display: block; width: 100%; box-sizing: border-box; margin-top: 6px; font-size: 18px; padding: 6px 10px; border-radius: 10px; border: 2px solid #d9c6f2; }
+.del-panel .btn[disabled] { opacity: .45; cursor: not-allowed; }
