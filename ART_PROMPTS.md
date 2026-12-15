@@ -26,7 +26,7 @@
 - 文字之書地圖背景 `map_bg_zh.jpg`（1600×900 JPG）。圖上畫了紅地毯小路，所以文字之書的關卡按鈕位置另外寫在 `js/data/map-g2-chinese.js` 的 `nodePos`，排在地毯上；換這張圖時要一起看按鈕位置。
 - 國語幻想生物 4 張：`c_crane`、`c_koi`、`c_panda`、`c_qilin`（512×512、256 色透明 PNG）。c_qilin 身邊的白色漩渦是原圖就有的。
 - 我的書房 12 張：`room_bg.jpg`（1600×900）、家具 `f_desk`、`f_shelf`、`f_rug`、`f_curtain`、`f_lamp`、`f_cushion`、`f_stove`、`f_inkwell`、`f_nest`（512×512）、戰利品 `t_abacus`、`t_crown`（256×256），都是 256 色透明 PNG。
-- 第二、三型態（`c_crane_2.png` 這類）之後再做。
+- 國語第二、三型態 8 張（2026-12-15）：`c_crane_2`、`c_crane_3`、`c_koi_2`、`c_koi_3`、`c_panda_2`、`c_panda_3`、`c_qilin_2`、`c_qilin_3`（512×512、256 色透明 PNG）。
 
 原圖是 1600×1600（背景 1920×1080），放進遊戲前縮小、壓成 256 色 PNG（背景壓成 JPG），讓手機載得快。
 程式畫的平面圖現在只剩私人試玩網頁（單一檔案版）在用。
