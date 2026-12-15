@@ -6,6 +6,7 @@
   const MAP = () => DK.MAPS[mapIdOf(DK.Store.child())];
   const lockOf = (c, m) => (c.settings.lock && c.settings.lock[m.id]) || 0; // 家長鎖關卡：每本書分開
   const AVATARS = { pink: '#ffd6e6', mint: '#bdf0e4', lemon: '#fff1a8', lavender: '#e0d4ff', sky: '#cdeaff' };
+  // 關卡按鈕位置（地圖區 960×484）；某本書的背景圖有畫好路線時，可以在地圖資料寫自己的 nodePos
   const NODE_POS = [[90, 410], [210, 340], [340, 400], [450, 305], [560, 220], [690, 290], [800, 200], [890, 100]];
 
   // ---------- 畫面切換 ----------
@@ -133,7 +134,7 @@
     setBg('#screen-map', bgKey);
     $('#screen-map').dataset.book = m.id;
     if (DK.Art.custom[bgKey]) { svg.innerHTML = ''; return; }
-    const pts = NODE_POS.map(([x, y]) => [x, y - 56]);
+    const pts = (m.nodePos || NODE_POS).map(([x, y]) => [x, y - 56]);
     let d = `M${pts[0][0]} ${pts[0][1]}`;
     for (let i = 1; i < pts.length; i++) { const [px, py] = pts[i - 1], [x, y] = pts[i]; d += ` Q${(px + x) / 2} ${Math.min(py, y) - 40} ${x} ${y}`; }
     const shelves = [[20, 30], [250, 20], [520, 26], [700, 120], [40, 250], [600, 380]];
@@ -169,7 +170,7 @@
     const nodes = $('#screen-map .nodes');
     nodes.innerHTML = m.stages.map((st, i) => {
       const u = isUnlocked(c, i), s = stageState(c, st.id);
-      const [x, y] = NODE_POS[i];
+      const [x, y] = (m.nodePos || NODE_POS)[i];
       const kind = st.kind === 'boss' ? 'boss' : st.kind === 'elite' ? 'elite' : '';
       return `<button class="node ${kind} ${u.ok ? '' : 'locked'} ${s.stars ? 'done' : ''}" data-i="${i}" type="button" style="left:${(x / 960) * 100}%;top:${(y / 484) * 100}%">
         <span class="disc">${u.ok ? (st.kind === 'boss' ? `<img src="${DK.Art.url('boss')}" alt="">` : st.kind === 'elite' ? `<img src="${DK.Art.url('elite')}" alt="">` : i + 1) : `<img src="${DK.Art.url('lock')}" alt="鎖住">`}</span>
@@ -189,7 +190,7 @@
     const open = m.stages.map((st, i) => i).filter((i) => isUnlocked(c, i).ok);
     const cur = open.find((i) => !stageState(c, m.stages[i].id).stars) ?? (open.length ? open[open.length - 1] : -1); // 第一個還沒過的關；全部過了就站在最後一關
     if (cur < 0) return '';
-    const [x, y] = NODE_POS[cur], hx = Math.min(925, x + 46), hy = y + 6;
+    const [x, y] = (m.nodePos || NODE_POS)[cur], hx = Math.min(925, x + 46), hy = y + 6;
     return `<img class="map-hero" src="${heroUrl(c)}" alt="" style="left:${(hx / 960) * 100}%;top:${(hy / 484) * 100}%">`;
   };
   const flash = (msg) => {

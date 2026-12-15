@@ -7,6 +7,8 @@
   const W = (i) => JSON.parse(JSON.stringify(math.stages[i].waves));
   DK.MAPS['g2-zh-1'] = {
     id: 'g2-zh-1', grade: 2, subject: 'chinese', element: 'chinese', book: '文字之書', short: '國語', name: '文字之書房間', sub: '二年級國語・上學期', bg: 'map_bg_zh', glyphs: ['ㄅㄆㄇ', '字 詞'],
+    // 關卡按鈕排在 map_bg_zh 畫好的紅地毯上：1～6 關沿地毯，第 7 關在門旁，錯字墨水王在發光的門裡
+    nodePos: [[185, 369], [300, 336], [410, 296], [525, 316], [610, 256], [690, 192], [860, 184], [770, 72]],
     stages: [
       { id: 'zh-s1', name: '注音小徑', kind: 'td', topics: { zhZhuyin: 1 }, waves: W(0) },
       { id: 'zh-s2', name: '生字書架', kind: 'td', topics: { zhHanzi: 3, zhZhuyin: 1 }, waves: W(1) },
