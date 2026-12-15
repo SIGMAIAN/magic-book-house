@@ -367,11 +367,73 @@
   S.egg_4 = egg('#ffd84d', '#e0a800', `<g font-family="Arial, sans-serif" font-weight="700" fill="#fff6d0" stroke="${O}" stroke-width="1" text-anchor="middle"><text x="40" y="56" font-size="16">9</text><text x="62" y="44" font-size="12">×</text><text x="62" y="74" font-size="16">9</text></g>` + crown(50, 18, 0.55));
   DK.EGG_KEYS = ['egg_1', 'egg_2', 'egg_3', 'egg_4'];
 
+  // 我的書房：家具（圖的底部中間就是家具站的位置）、蛋籃、戰利品。毛毛的 3D 圖放進 art/ 就會換掉。
+  const fl = (rx = 36) => shadow(50, 95, rx);
+  S.f_desk = svg(`${fl(40)}
+    <path d="M14 52 H86 V60 H14 Z" fill="#c98a55" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M18 60 V94 M82 60 V94" stroke="${O}" stroke-width="7" stroke-linecap="round"/><path d="M18 60 V94 M82 60 V94" stroke="#b5763f" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="M58 60 H80 V80 H58 Z" fill="#d9a06a" stroke="${O}" stroke-width="2.2"/><circle cx="69" cy="70" r="2.4" fill="#ffd166" stroke="${O}" stroke-width="1"/>
+    <path d="M24 52 L30 36 L48 36 L44 52 Z" fill="#7b5cff" stroke="${O}" stroke-width="2" stroke-linejoin="round"/><path d="M30 36 L48 36 L52 40 L34 40 Z" fill="#fff6dd" stroke="${O}" stroke-width="1.4"/>
+    <path d="M52 52 V40 Q58 34 66 40 V52" fill="#fff" stroke="${O}" stroke-width="2"/><path d="M66 42 L76 30" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/><circle cx="77" cy="29" r="2.6" fill="#ef476f"/>`);
+  S.f_shelf = svg(`${fl(34)}
+    <path d="M20 10 H80 V94 H20 Z" fill="#c98a55" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M25 15 H75 V89 H25 Z" fill="#8f5a33"/>
+    <path d="M25 37 H75 M25 63 H75" stroke="${O}" stroke-width="3"/>
+    ${[[28, '#ef476f'], [35, '#ffd166'], [42, '#7b5cff'], [49, '#06d6a0'], [58, '#7cc6ff']].map(([x, c], i) => `<rect x="${x}" y="${18 + (i % 2) * 2}" width="6" height="${17 - (i % 2) * 2}" rx="1" fill="${c}" stroke="${O}" stroke-width="1.2"/>`).join('')}
+    ${[[30, '#ffd166'], [37, '#ef476f'], [44, '#7cc6ff'], [62, '#7b5cff'], [69, '#06d6a0']].map(([x, c], i) => `<rect x="${x}" y="${44 + (i % 2) * 2}" width="6" height="${17 - (i % 2) * 2}" rx="1" fill="${c}" stroke="${O}" stroke-width="1.2"/>`).join('')}
+    ${[[28, '#06d6a0'], [35, '#7b5cff'], [55, '#ffd166'], [62, '#ef476f']].map(([x, c]) => `<rect x="${x}" y="70" width="6" height="17" rx="1" fill="${c}" stroke="${O}" stroke-width="1.2"/>`).join('')}
+    ${sparkle(46, 78, 0.8)}`);
+  S.f_rug = svg(`<ellipse cx="50" cy="80" rx="47" ry="16" fill="#ff9fb8" stroke="${O}" stroke-width="2.6"/>
+    <ellipse cx="50" cy="80" rx="37" ry="11" fill="none" stroke="#fff6dd" stroke-width="3" stroke-dasharray="5 4"/>
+    <ellipse cx="50" cy="80" rx="22" ry="6" fill="#ffc9d6"/>${starPath(50, 80, 0.5, '#ffd166')}`);
+  S.f_curtain = svg(`<path d="M6 10 H94" stroke="#b5763f" stroke-width="5" stroke-linecap="round"/><circle cx="6" cy="10" r="4" fill="#ffd166" stroke="${O}" stroke-width="1.6"/><circle cx="94" cy="10" r="4" fill="#ffd166" stroke="${O}" stroke-width="1.6"/>
+    <path d="M28 14 H72 V78 H28 Z" fill="#cfeaff" stroke="${O}" stroke-width="2.4"/><path d="M50 14 V78 M28 46 H72" stroke="#fff" stroke-width="3"/>
+    <circle cx="60" cy="30" r="6" fill="#fff6c2"/>${sparkle(38, 26, 0.6, '#fff')}${sparkle(64, 60, 0.5, '#fff')}
+    <path d="M10 12 Q22 14 34 12 Q30 50 36 94 Q22 98 8 94 Q14 50 10 12 Z" fill="#b39bff" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M90 12 Q78 14 66 12 Q70 50 64 94 Q78 98 92 94 Q86 50 90 12 Z" fill="#b39bff" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M18 18 Q16 56 18 90 M82 18 Q84 56 82 90" stroke="#d8cbff" stroke-width="2.4" fill="none"/>`);
+  S.f_lamp = svg(`${fl(18)}
+    <path d="M38 92 Q50 84 62 92 Z" fill="#c98a55" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M50 88 V44" stroke="${O}" stroke-width="5" stroke-linecap="round"/><path d="M50 88 V44" stroke="#ffd166" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="50" cy="32" r="22" fill="#fff6c2" opacity=".45"/>
+    <path d="M32 44 L40 16 H60 L68 44 Z" fill="#ffd166" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>
+    ${starPath(50, 30, 0.45, '#fff6dd')}`);
+  S.f_cushion = svg(`${fl(40)}
+    <path d="M10 82 Q10 64 50 62 Q90 64 90 82 Q90 94 50 94 Q10 94 10 82 Z" fill="#8fd3ff" stroke="${O}" stroke-width="2.6"/>
+    <path d="M20 80 Q50 70 80 80" fill="none" stroke="#d8f0ff" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="14" cy="76" r="4" fill="#ffd166" stroke="${O}" stroke-width="1.4"/><circle cx="86" cy="76" r="4" fill="#ffd166" stroke="${O}" stroke-width="1.4"/>`);
+  S.f_stove = svg(`${fl(30)}
+    <path d="M22 94 V46 Q22 30 50 28 Q78 30 78 46 V94 Z" fill="#e07a5f" stroke="${O}" stroke-width="2.8" stroke-linejoin="round"/>
+    <path d="M44 28 V12 H56 V28" fill="#c9634a" stroke="${O}" stroke-width="2.4"/>
+    <path d="M32 92 V66 Q32 54 50 54 Q68 54 68 66 V92 Z" fill="#3d2c5e"/>
+    <path d="M50 88 Q38 80 44 68 Q46 76 50 72 Q50 62 56 58 Q64 72 58 84 Q56 88 50 88 Z" fill="#ffb703"/><path d="M50 88 Q44 82 48 74 Q52 80 54 76 Q58 84 50 88 Z" fill="#fff3b0"/>
+    ${sparkle(30, 40, 0.6)}${sparkle(72, 44, 0.5)}`);
+  S.f_inkwell = svg(`${fl(26)}
+    <path d="M26 94 Q20 68 34 58 H66 Q80 68 74 94 Z" fill="#4b4fc9" stroke="${O}" stroke-width="2.8" stroke-linejoin="round"/>
+    <path d="M38 58 V48 H62 V58" fill="#6f74e8" stroke="${O}" stroke-width="2.4"/>
+    <ellipse cx="50" cy="48" rx="12" ry="3.4" fill="#2a1f40"/>
+    <path d="M30 78 Q50 70 70 78" stroke="#9fa6ff" stroke-width="3" fill="none"/>
+    <path d="M56 46 L80 8" stroke="${O}" stroke-width="3" stroke-linecap="round"/><path d="M80 8 Q92 14 84 28 Q74 22 66 30 Q68 16 80 8 Z" fill="#fff6dd" stroke="${O}" stroke-width="1.8"/>
+    ${sparkle(30, 46, 0.7, '#9fa6ff')}${sparkle(48, 34, 0.5, '#fff')}`);
+  S.f_nest = svg(`${fl(40)}
+    <path d="M10 66 Q50 58 90 66 Q90 94 50 94 Q10 94 10 66 Z" fill="#d9a06a" stroke="${O}" stroke-width="2.8"/>
+    <path d="M14 72 Q50 80 86 72 M16 82 Q50 90 84 82" stroke="#b5763f" stroke-width="2.4" fill="none"/>
+    <path d="M10 66 Q50 74 90 66" stroke="${O}" stroke-width="2" fill="none"/><ellipse cx="50" cy="66" rx="38" ry="5" fill="#fff6dd"/>`);
+  S.t_abacus = svg(`${fl(24)}
+    <path d="M22 18 H78 V82 H22 Z" fill="none" stroke="#e0a800" stroke-width="7" stroke-linejoin="round"/><path d="M22 18 H78 V82 H22 Z" fill="#fff6dd" stroke="${O}" stroke-width="2" opacity=".5"/>
+    ${[32, 46, 60, 72].map((y, i) => `<path d="M24 ${y} H76" stroke="${O}" stroke-width="1.6"/>` + [0, 1, 2].map((j) => `<ellipse cx="${32 + j * 9 + (i % 2) * 12}" cy="${y}" rx="4.4" ry="5" fill="#ffd166" stroke="${O}" stroke-width="1.4"/>`).join('')).join('')}
+    <path d="M30 82 L26 94 H74 L70 82 Z" fill="#ffb703" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/>${sparkle(84, 20, 0.8)}`);
+  S.t_crown = svg(`${fl(26)}
+    <path d="M24 94 L28 84 H72 L76 94 Z" fill="#7b5cff" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M22 80 L20 34 L36 52 L50 24 L64 52 L80 34 L78 80 Z" fill="#ffd166" stroke="${O}" stroke-width="2.8" stroke-linejoin="round"/>
+    <circle cx="50" cy="62" r="7" fill="#4b4fc9" stroke="${O}" stroke-width="1.8"/><circle cx="32" cy="66" r="4" fill="#ef476f" stroke="${O}" stroke-width="1.4"/><circle cx="68" cy="66" r="4" fill="#06d6a0" stroke="${O}" stroke-width="1.4"/>
+    <path d="M47 59 Q50 55 53 59" stroke="#9fa6ff" stroke-width="1.6" fill="none"/>${sparkle(82, 22, 0.7)}${sparkle(16, 28, 0.5)}`);
+
   // 可以選的主角（存在小孩資料的 hero 欄位；沒有選過的舊存檔用小狐狸）
   DK.HEROES = [{ key: 'fox', name: '小狐狸' }, { key: 'cat', name: '小貓咪' }, { key: 'owl', name: '貓頭鷹' }, { key: 'bear', name: '小熊' }];
 
   // 背景（守塔戰場與地圖）由程式現場畫；若放了 art/field_bg.png 或 art/map_bg.png 會改用圖片。
-  const BG_KEYS = ['field_bg', 'map_bg', 'map_bg_zh', 'title_bg', 'boss_bg', 'win_bg', 'carpet']; // 背景圖和地毯長條圖是 art/<key>.jpg，其他是 art/<key>.png
+  const BG_KEYS = ['field_bg', 'map_bg', 'map_bg_zh', 'title_bg', 'boss_bg', 'win_bg', 'carpet', 'room_bg']; // 背景圖和地毯長條圖是 art/<key>.jpg，其他是 art/<key>.png
   // 卡牌生物的第二、第三型態（art/c_dragon_2.png 這類）：沒有內建圖，沒放檔案時程式會用第一型態的圖
   const STAGE_KEYS = [];
   Object.keys(S).filter((k) => k.startsWith('c_')).forEach((k) => STAGE_KEYS.push(k + '_2', k + '_3'));

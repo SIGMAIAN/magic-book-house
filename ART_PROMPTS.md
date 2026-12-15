@@ -129,6 +129,25 @@ no text, no watermark, centered subject, transparent background, PNG.
 從左邊 (0,140) 進來 → (220,140) → 往下到 (220,390) → (480,390) → 往上到 (480,150) → (735,150) → 往下到 (735,410) → 終點停在魔法書上 (850,420)。
 現在的 3D 戰場圖，魔法書的書頁中央大約在 (845,420)。地毯鋪到書的左邊緣 (x=775) 就收尾，怪物最後一小段直接走上書頁，走到終點就扣書頁。
 
+## 我的書房（12 張，還沒放圖前用程式畫的圖）
+
+家具和戰利品是透明 PNG，物件放在畫面正中間、底部貼近圖的下緣（遊戲把圖的底部中間當成家具站的位置），顏色用淺一點的色調（遊戲的「換顏色」是把整張圖的色相轉 4 種角度，淺色轉起來比較好看）。地毯和窗簾要正面、稍微俯視的角度。
+
+| 檔名 | 內容 | 尺寸 | 提示詞 |
+|---|---|---|---|
+| `art/room_bg.jpg` | 書房背景（不透明） | 1920×1080 | A cozy empty magic study room seen from the front, soft lavender wallpaper with tiny stars on the upper 40 percent, a thin wooden baseboard, warm light wooden floor on the lower 60 percent, soft window light, no furniture, no characters, no text |
+| `art/f_desk.png` | 書桌 | 512×512 | A small cute wooden writing desk with a drawer, an open magic book and an inkpot on top, front view |
+| `art/f_shelf.png` | 書架 | 512×512 | A cute tall wooden bookshelf with three shelves full of colorful books, a small sparkle, front view |
+| `art/f_rug.png` | 地毯 | 512×512 | A round fluffy pastel pink rug with a cream dotted border and a little gold star in the middle, seen slightly from above, placed in the lower half of the image |
+| `art/f_curtain.png` | 窗戶和窗簾 | 512×512 | A cute window with a light blue sky and a soft moon, pastel lavender curtains tied on both sides, a wooden curtain rod, front view |
+| `art/f_lamp.png` | 檯燈 | 512×512 | A cute standing reading lamp with a yellow star-shaped shade, warm soft glow, front view |
+| `art/f_cushion.png` | 生物軟墊 | 512×512 | A big soft round pastel blue pet cushion with small yellow tassels, front view |
+| `art/f_stove.png` | 魔法暖爐 | 512×512 | A cute round little magic stove with a warm orange flame inside and tiny sparkles, front view |
+| `art/f_inkwell.png` | 墨水井 | 512×512 | A cute blue magic inkwell bottle with a feather quill, glowing ink and tiny sparkles, front view |
+| `art/f_nest.png` | 蛋籃 | 512×512 | A soft woven straw nest basket with a cream cloth inside, empty, front view, placed in the lower half of the image |
+| `art/t_abacus.png` | 戰利品：金算盤 | 256×256 | A shiny golden abacus trophy on a small stand, simple icon |
+| `art/t_crown.png` | 戰利品：墨水王冠 | 256×256 | A shiny golden crown with a blue ink-drop gem, on a small purple cushion, simple icon |
+
 ## 放進遊戲
 
 1. 把圖存成上表的檔名（全部小寫；背景 `.jpg`，其他 `.png`）。

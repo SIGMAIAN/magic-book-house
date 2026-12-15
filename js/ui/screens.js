@@ -264,22 +264,33 @@
     let newHow = null;
     if (first && st.firstReward) { newCard = st.firstReward; newHow = addCard(c, newCard); }
     if (first && st.kind === 'boss') { c.packs++; packs++; }
+    const room = DK.Room ? DK.Room.refresh(c) : null; // 我的書房：第一次打倒 Boss 開放、新家具、戰利品
     DK.Store.touch(c); DK.Store.flush();
     const book = MAP().book;
     const title = r.win ? (st.kind === 'boss' ? `打倒${st.boss.name}了！` : `守住${book}了！`) : (st.kind === 'boss' ? `${st.boss.name}好強，再試一次！` : r.why === 'glutton' ? `大胃書蟲把${book}吃掉了，再試一次！` : '書頁被偷光了，再試一次！');
     setBg('#screen-result', r.win ? 'win_bg' : null); // 輸的時候不用勝利背景
     const box = $('#screen-result .result');
+    box.classList.toggle('with-room', !!roomHtml(room)); // 有書房禮物時把結算畫面排緊一點，按鈕才不會被擠出畫面
     box.innerHTML = `<img class="res-hero ${r.win ? 'win' : 'lose'}" src="${r.win ? heroUrl(c) : DK.Art.url(r.why === 'glutton' ? 'glutton' : 'ink')}" alt=""><h2>${title}</h2>
       <div class="stars-big">${starsHtml(r.stars, 44)}</div>
       <ul class="res-stats"><li>答對 <b>${r.correct}</b> 題</li><li>答錯 <b>${r.wrong}</b> 題</li>${r.bestCombo ? `<li>最高連擊 <b>${r.bestCombo}</b></li>` : ''}${r.reviewed ? `<li>錯題複習完成 <b>${r.reviewed}</b></li>` : ''}</ul>
       <div class="rewards">${frag ? `<span><img src="${DK.Art.url('fragment')}" alt="">書頁碎片 +${frag}</span>` : ''}${packs ? `<span><img src="${DK.Art.url('pack')}" alt="">神秘書頁 +${packs}</span>` : ''}${newCard ? (newHow === 'egg' ? `<span class="new"><img src="${DK.Art.url(DK.eggArt(newCard))}" alt="">得到一顆${DK.RARITY[DK.CARDS[newCard].rarity]}的蛋！</span>` : `<span class="new"><img src="${DK.Art.url(DK.cardArt(c, newCard))}" alt="">${esc(DK.cardName(c, newCard))} 升級了！</span>`) : ''}</div>
       ${growthHtml(c)}
+      ${roomHtml(room)}
       ${r.wrong ? '<p class="note">答錯的題目過幾天會變成發光的錯題菁英怪回來，打倒它就複習完成了。</p>' : ''}
-      <div class="row center"><button class="btn" id="resAgain" type="button">再玩一次</button>${c.packs ? '<button class="btn primary" id="resPack" type="button">打開神秘書頁</button>' : ''}<button class="btn primary" id="resMap" type="button">回地圖</button></div>`;
+      <div class="row center"><button class="btn" id="resAgain" type="button">再玩一次</button>${c.packs ? '<button class="btn primary" id="resPack" type="button">打開神秘書頁</button>' : ''}${roomHtml(room) ? '<button class="btn" id="resRoom" type="button">去看看書房</button>' : ''}<button class="btn primary" id="resMap" type="button">回地圖</button></div>`;
     UI.show('result');
     $('#resAgain').onclick = () => startStage();
     $('#resMap').onclick = () => UI.show('map');
     if ($('#resPack')) $('#resPack').onclick = () => UI.show('pack');
+    if ($('#resRoom')) $('#resRoom').onclick = () => { DK.Sound.tap(); UI.show('room'); };
+  };
+  // 結算畫面：拿到書房、新家具、戰利品
+  const roomHtml = (got) => {
+    if (!got || (!got.opened && !got.items.length && !got.trophies.length)) return '';
+    const things = got.items.map((k) => `<span><img src="${DK.Art.url(DK.FURNITURE[k].art)}" alt="">${esc(DK.FURNITURE[k].name)}</span>`)
+      .concat(got.trophies.map((k) => `<span class="trophy"><img src="${DK.Art.url(DK.TROPHIES[k].art)}" alt="">戰利品：${esc(DK.TROPHIES[k].name)}</span>`)).join('');
+    return `<div class="room-gift"><b>${got.opened ? '得到「我的書房」了！' : '書房多了新東西！'}</b>${things}</div>`;
   };
   const addCard = (c, k) => DK.Growth.addCard(c, k);
   // 結算畫面：這一關孵化的蛋、可以進化的生物

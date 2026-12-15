@@ -1,10 +1,10 @@
 // 離線快取：先用快取，背景再更新。改版時把 VERSION 加 1。
-const VERSION = 'mbh-v16';
+const VERSION = 'mbh-v17';
 const SHELL = [
   './', 'index.html', 'css/style.css', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
-  'js/util.js', 'js/firebase-config.js', 'js/art.js', 'js/sound.js', 'js/data/cards.js', 'js/data/map-g2-math.js', 'js/data/map-g2-chinese.js',
+  'js/util.js', 'js/firebase-config.js', 'js/art.js', 'js/sound.js', 'js/data/cards.js', 'js/data/map-g2-math.js', 'js/data/map-g2-chinese.js', 'js/data/room.js',
   'js/questions/grade2-math.js', 'js/questions/grade2-chinese-data.js', 'js/questions/grade2-chinese.js', 'js/questions/registry.js', 'js/storage.js', 'js/learning.js', 'js/ui/ask.js', 'js/modes/td.js', 'js/modes/boss.js',
-  'js/ui/screens.js', 'js/main.js',
+  'js/ui/screens.js', 'js/ui/room.js', 'js/main.js',
 ];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

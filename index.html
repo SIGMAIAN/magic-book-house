@@ -55,6 +55,7 @@
         <div class="row">
           <button class="btn small" id="btnPacks" type="button"></button>
           <button class="btn small" id="btnCards" type="button">卡牌</button>
+          <button class="btn small room-btn" id="btnRoom" type="button">書房</button>
           <button class="btn small mus-btn" type="button" aria-label="背景音樂開關">♪ 開</button>
           <button class="btn small ghost" id="btnParent" type="button">家長</button>
         </div>
@@ -120,6 +121,19 @@
       <div class="row center pack-actions hidden"><button class="btn primary" id="btnPackMore" type="button"></button><button class="btn ghost" data-go="cards" type="button">去看卡牌</button><button class="btn ghost" data-go="map" type="button">回地圖</button></div>
     </section>
 
+    <!-- 我的書房（打倒第一個 Boss 才開放） -->
+    <section id="screen-room" class="screen hidden">
+      <header class="bar"><button class="btn ghost" id="roomBack" type="button">返回地圖</button><h2>我的書房</h2><div class="row"><button class="btn small mus-btn" type="button" aria-label="背景音樂開關">♪ 開</button><button class="btn small" id="btnArrange" type="button">擺設</button></div></header>
+      <div class="room-area">
+        <div class="trophy-wall"></div>
+        <div class="room-items"></div>
+        <div class="room-nest"></div>
+        <div class="room-pets"></div>
+        <div class="room-bubble hidden"></div>
+        <div class="room-tools hidden"></div>
+      </div>
+    </section>
+
     <!-- 家長設定 -->
     <section id="screen-parent" class="screen hidden">
       <header class="bar"><button class="btn ghost" data-go="map" type="button">返回地圖</button><h2>家長設定</h2><span></span></header>
@@ -138,6 +152,7 @@
 <script src="js/data/cards.js"></script>
 <script src="js/data/map-g2-math.js"></script>
 <script src="js/data/map-g2-chinese.js"></script>
+<script src="js/data/room.js"></script>
 <script src="js/questions/grade2-math.js"></script>
 <script src="js/questions/grade2-chinese-data.js"></script>
 <script src="js/questions/grade2-chinese.js"></script>
@@ -148,6 +163,7 @@
 <script src="js/modes/td.js"></script>
 <script src="js/modes/boss.js"></script>
 <script src="js/ui/screens.js"></script>
+<script src="js/ui/room.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

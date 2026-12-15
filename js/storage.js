@@ -24,6 +24,8 @@
       // lock：家長鎖關卡，每本書分開 { 地圖代號: 開放到第幾關 }，0 或沒有 = 不鎖；lockUpTo 是舊版只有數學時的欄位，留著給舊版程式看
       // book：地圖上方現在選的書；music / musicVol：背景音樂開關和音量（0～100，預設小聲 20）
       settings: { lockUpTo: 0, lock: {}, book: 'g2-math-1', reviewDelayDays: 1, sound: true, music: true, musicVol: 20 },
+      // 我的書房：打倒第一個房間 Boss 才開放（欄位說明在 js/data/room.js）
+      room: { open: false, items: {}, trophies: {}, day: '', news: [] },
     };
   };
   const emptySave = () => ({ schema: SCHEMA, parent: { uid: 'local', displayName: '這台裝置', mode: 'local' }, activeChildId: null, children: {} });
@@ -37,6 +39,8 @@
       for (const k of Object.keys(base.settings)) if (c.settings[k] === undefined) c.settings[k] = base.settings[k];
       for (const k of Object.keys(base.stats)) if (c.stats[k] === undefined) c.stats[k] = base.stats[k];
       if (DK.Growth) DK.Growth.migrate(c); // 第三階段：舊卡補上型態和進化題數
+      // 我的書房：已經打倒過 Boss 的舊存檔，直接拿到書房和已經贏到的家具（戰利品日期不知道，記 0 =「更早以前」）
+      if (DK.Room) DK.Room.refresh(c, 0);
       // 國語上線：舊版的數學鎖關卡設定搬到 lock 裡
       if (!c.settings.lock || typeof c.settings.lock !== 'object') c.settings.lock = {};
       if (c.settings.lockUpTo && !c.settings.lock['g2-math-1']) c.settings.lock['g2-math-1'] = c.settings.lockUpTo;
