@@ -1,25 +1,61 @@
 rules_version = '2';
-// 甜點王國的資料庫規則：每個家長帳號只能讀寫自己的資料。
-// 結構：parents/{家長的 uid}            家長資料（目前在玩的小孩）
+// 魔法書屋的資料庫規則。
+// 結構：parents/{家長的 uid}                      家長資料（目前在玩的小孩）
 //       parents/{家長的 uid}/children/{小孩 id}   每個小孩的進度、卡牌、錯題
+//       admins/{uid}     管理者（只在 Firebase 主控台新增，網頁不能改）
+//       approved/{uid}   已核准、可以雲端存檔的帳號（管理者在家長專區核准，或在主控台新增）
+//       requests/{uid}   還沒核准的帳號送出的開通申請（Google 名字、Email、時間）
+// 規則檔裡不放任何帳號代號或 Email：誰是管理者、誰已核准，都只記在資料庫裡。
 service cloud.firestore {
   match /databases/{database}/documents {
-    function isOwner(uid) {
-      return request.auth != null && request.auth.uid == uid;
+    function signedIn() { return request.auth != null; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+    function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    function isApproved() { return signedIn() && exists(/databases/$(database)/documents/approved/$(request.auth.uid)); }
+    // 自己的進度：要是自己的帳號，而且已核准（或是管理者）
+    function canSave(uid) { return isOwner(uid) && (isApproved() || isAdmin()); }
+    // 申請和核准名單只能有這三個欄位，而且有長度限制
+    function accessInfo(d) {
+      return d.keys().hasOnly(['name', 'email', 'at']) && d.keys().hasAll(['name', 'email', 'at'])
+        && d.name is string && d.name.size() <= 60
+        && d.email is string && d.email.size() <= 120
+        && d.at is int;
     }
+
     match /parents/{uid} {
-      allow read, delete: if isOwner(uid);
-      allow create, update: if isOwner(uid)
+      allow read, delete: if canSave(uid);
+      allow create, update: if canSave(uid)
         && request.resource.data.keys().hasOnly(['activeChildId', 'updatedAt', 'schema']);
 
       match /children/{childId} {
-        allow read, delete: if isOwner(uid);
-        allow create, update: if isOwner(uid)
+        allow read, delete: if canSave(uid);
+        allow create, update: if canSave(uid)
           && request.resource.data.id == childId
           && request.resource.data.name is string
           && request.resource.data.name.size() <= 20;
       }
     }
+
+    match /admins/{uid} {
+      allow get: if isOwner(uid); // 只能看自己是不是管理者
+      allow list, write: if false;
+    }
+
+    match /approved/{uid} {
+      allow get: if isOwner(uid) || isAdmin();
+      allow list, delete: if isAdmin();
+      allow create, update: if isAdmin() && accessInfo(request.resource.data);
+    }
+
+    match /requests/{uid} {
+      allow get: if isOwner(uid) || isAdmin();
+      allow list: if isAdmin();
+      allow delete: if isOwner(uid) || isAdmin();
+      // 只能替自己申請，Email 必須是登入的那個 Google 帳號
+      allow create, update: if isOwner(uid) && accessInfo(request.resource.data)
+        && request.resource.data.email == request.auth.token.email;
+    }
+
     // 其他路徑一律拒絕
     match /{document=**} {
       allow read, write: if false;

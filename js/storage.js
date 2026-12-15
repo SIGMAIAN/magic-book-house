@@ -57,20 +57,34 @@
     return data;
   };
 
+  // 存在哪裡（target）：
+  //   'local'   這台裝置（localStorage）：已核准的帳號登入後的雲端副本；單檔試玩版和沒設定雲端時也是
+  //   'session' 只存在這個分頁（sessionStorage）：沒登入或帳號還沒核准的試玩，重新整理還在，關掉分頁就沒了
+  //   null      還不知道有沒有登入（剛開網頁）：先只放在記憶體，知道之後再存
+  // 讀的時候先看這個分頁有沒有試玩進度，沒有才讀這台裝置的存檔（舊的裝置存檔不刪，試玩時只讀不寫）
   const LocalAdapter = {
-    mem: null,
+    mem: null, target: null,
     load() {
-      try { const raw = localStorage.getItem(KEY); return raw ? migrate(JSON.parse(raw)) : null; }
-      catch (e) { return this.mem ? JSON.parse(this.mem) : null; }
+      try {
+        const raw = sessionStorage.getItem(KEY) || localStorage.getItem(KEY);
+        return raw ? migrate(JSON.parse(raw)) : null;
+      } catch (e) { return this.mem ? JSON.parse(this.mem) : null; }
     },
     save(data) {
       const s = JSON.stringify(data);
-      try { localStorage.setItem(KEY, s); } catch (e) { this.mem = s; }
+      this.mem = s;
+      try {
+        if (this.target === 'local') localStorage.setItem(KEY, s);
+        else if (this.target === 'session') sessionStorage.setItem(KEY, s);
+      } catch (e) { /* 不能用時只有記憶體 */ }
     },
-    // 登出時清掉這台裝置的存檔
+    // 這個分頁的試玩進度不要了（帳號核准、登出時）
+    clearSession() { try { sessionStorage.removeItem(KEY); } catch (e) { /* 不能用 sessionStorage */ } },
+    // 登出時清掉這台裝置的存檔（已核准帳號的雲端副本）和這個分頁的試玩進度
     clear() {
       this.mem = null;
       try { localStorage.removeItem(KEY); } catch (e) { /* 不能用 localStorage 時只有記憶體 */ }
+      this.clearSession();
     },
   };
 
@@ -157,16 +171,59 @@
       const { fsM, db } = this.fb;
       await fsM.deleteDoc(fsM.doc(db, 'parents', this.user.uid, 'children', id));
     },
+    // ---- 登入核准 ----
+    // 誰是管理者、誰已核准，都只記在 Firestore（admins/{uid}、approved/{uid}），程式和規則檔裡不放任何帳號
+    async isAdmin() {
+      const { fsM, db } = this.fb;
+      try { return (await fsM.getDoc(fsM.doc(db, 'admins', this.user.uid))).exists(); } catch (e) { return false; }
+    },
+    async hasRequested() {
+      const { fsM, db } = this.fb;
+      try { return (await fsM.getDoc(fsM.doc(db, 'requests', this.user.uid))).exists(); } catch (e) { return false; }
+    },
+    // 申請開通：只送 Google 名字、Email、時間給管理者看
+    async requestAccess() {
+      const { fsM, db } = this.fb, u = this.user;
+      const batch = fsM.writeBatch(db);
+      batch.set(fsM.doc(db, 'requests', u.uid), { name: String(u.displayName || '').slice(0, 60), email: u.email || '', at: DK.now() });
+      await batch.commit();
+    },
+    async listAccess() {
+      const { fsM, db } = this.fb, read = async (col) => {
+        const out = []; (await fsM.getDocs(fsM.collection(db, col))).forEach((d) => out.push(Object.assign({ uid: d.id }, d.data()))); return out.sort((a, b) => (b.at || 0) - (a.at || 0));
+      };
+      return { requests: await read('requests'), approved: await read('approved') };
+    },
+    async approve(r) {
+      const { fsM, db } = this.fb, batch = fsM.writeBatch(db);
+      batch.set(fsM.doc(db, 'approved', r.uid), { name: String(r.name || '').slice(0, 60), email: String(r.email || '').slice(0, 120), at: DK.now() });
+      batch.delete(fsM.doc(db, 'requests', r.uid));
+      await batch.commit();
+    },
+    async deny(uid) { const { fsM, db } = this.fb; await fsM.deleteDoc(fsM.doc(db, 'requests', uid)); },
+    async revoke(uid) { const { fsM, db } = this.fb; await fsM.deleteDoc(fsM.doc(db, 'approved', uid)); },
   };
+  const denied = (e) => /permission|insufficient/i.test(String((e && (e.code || e.message)) || ''));
 
   // 對外：DK.Store
   const Store = {
     data: null, cloud: FirebaseAdapter, dirty: new Set(), timer: null, listeners: [],
     notice: '', // 給畫面顯示一次的訊息（例如登入後找回雲端角色）
+    // 雲端存檔的資格：'local' 沒有雲端（單檔試玩版、沒設定）、'unknown' 還不知道有沒有登入、'guest' 沒登入試玩、
+    // 'pending' 登入了但帳號還沒核准、'ok' 已核准可以存雲端
+    access: 'unknown', isAdmin: false, requested: false,
     cloudBlocked: false, // 登入了但還沒讀到雲端：這段時間不把本機進度寫上雲端，以免蓋掉較新的雲端進度
     boot() {
+      const noCloud = !FirebaseAdapter.configured() || DK.SINGLE_FILE;
+      this.access = noCloud ? 'local' : 'unknown';
+      LocalAdapter.target = noCloud ? 'local' : null;
       this.data = LocalAdapter.load() || emptySave();
       return this.data;
+    },
+    setAccess(a) {
+      this.access = a;
+      LocalAdapter.target = a === 'ok' || a === 'local' ? 'local' : 'session';
+      if (a === 'ok') LocalAdapter.clearSession(); // 核准了：試玩進度已經合併進雲端，之後讀這台裝置的雲端副本
     },
     async bootCloud() {
       if (!FirebaseAdapter.configured() || DK.SINGLE_FILE) return false;
@@ -175,24 +232,52 @@
           if (u) await this.syncFromCloud(u);
           else {
             this.cloudBlocked = false; showCloudReadFail(false);
+            this.isAdmin = false; this.requested = false;
             this.data.parent = { uid: 'local', displayName: '這台裝置', mode: 'local' };
+            this.setAccess('guest'); LocalAdapter.save(this.data);
           }
           this.emit();
         });
         return true;
-      } catch (e) { console.warn('Firebase 無法啟動', e); return false; }
+      } catch (e) {
+        console.warn('Firebase 無法啟動', e);
+        this.setAccess('guest'); LocalAdapter.save(this.data); this.emit(); // 連不上雲端：照試玩方式，只存在這個分頁
+        return false;
+      }
+    },
+    // 帳號還沒核准：按「申請開通」
+    async requestAccess() {
+      await FirebaseAdapter.requestAccess();
+      this.requested = true; this.emit();
+    },
+    // 再檢查一次有沒有被核准（不用重新整理）
+    async recheckAccess() {
+      if (!FirebaseAdapter.user) return false;
+      await this.syncFromCloud(FirebaseAdapter.user); this.emit();
+      return this.access === 'ok';
     },
     // 登入後讀雲端並和本機合併；讀不到時顯示提示，先用本機進度，不寫上雲端
     async syncFromCloud(u) {
       let cloudData;
+      this.isAdmin = await FirebaseAdapter.isAdmin();
       try { cloudData = await FirebaseAdapter.load(); }
       catch (e) {
+        if (denied(e)) {
+          // 規則不讓讀：這個帳號還沒核准。進度照試玩方式只存在這個分頁，不寫雲端也不寫這台裝置
+          this.cloudBlocked = false; showCloudReadFail(false);
+          this.requested = await FirebaseAdapter.hasRequested();
+          this.setAccess('pending'); LocalAdapter.save(this.data);
+          return false;
+        }
         console.warn('雲端進度讀不到', e);
         this.cloudBlocked = true;
+        // 這台裝置上本來就是這個帳號的雲端副本，才繼續存在裝置上；不然先只存在這個分頁
+        this.setAccess(this.data.parent && this.data.parent.uid === u.uid ? 'ok' : 'pending-offline');
         showCloudReadFail(true, () => { if (FirebaseAdapter.user) this.syncFromCloud(FirebaseAdapter.user).then(() => this.emit()); });
         return false;
       }
-      this.cloudBlocked = false; showCloudReadFail(false);
+      this.cloudBlocked = false; showCloudReadFail(false); this.requested = false;
+      this.setAccess('ok');
       // 合併：同一個小孩以較新的為準；本機新建的小孩一併上傳。
       // 已經存上過這個帳號、但雲端已經沒有的小孩，是在別處刪掉的，不再傳回去。
       // 登出或無痕視窗後，在這台裝置新建、完全沒進度、雲端已經有同名的角色：不傳上去，改用雲端那個（避免多出重複角色）
@@ -225,6 +310,13 @@
     async signOutAndClear(askAnyway) {
       clearTimeout(this.timer);
       let synced = true;
+      if (FirebaseAdapter.user && this.access !== 'ok') {
+        // 還沒核准的帳號：雲端本來就沒有它的進度，直接登出，留在這個分頁繼續試玩
+        await FirebaseAdapter.signOut();
+        this.isAdmin = false; this.requested = false; this.cloudBlocked = false; showCloudReadFail(false);
+        this.setAccess('guest'); LocalAdapter.save(this.data); this.emit();
+        return true;
+      }
       if (FirebaseAdapter.user) {
         LocalAdapter.save(this.data);
         if (this.cloudBlocked) synced = false;
@@ -242,6 +334,7 @@
       LocalAdapter.clear();
       this.data = emptySave(); this.dirty.clear();
       this.cloudBlocked = false; showCloudReadFail(false);
+      this.isAdmin = false; this.requested = false; this.setAccess('guest');
       this.emit();
       return true;
     },
@@ -259,17 +352,18 @@
       delete this.data.children[id];
       if (this.data.activeChildId === id) this.data.activeChildId = null;
       LocalAdapter.save(this.data);
-      if (FirebaseAdapter.user) { try { await FirebaseAdapter.removeChild(id); } catch (e) { console.warn(e); } }
+      if (FirebaseAdapter.user && this.access === 'ok') { try { await FirebaseAdapter.removeChild(id); } catch (e) { console.warn(e); } }
     },
     // 家長專區「刪除這個角色」：先刪雲端，雲端刪成功才刪這台裝置上的；雲端失敗就整個不刪，並丟出原因
     canDeleteChild(id) {
       const c = this.data.children[id];
       if (!c) return { ok: false, why: '找不到這個角色' };
       if (Object.keys(this.data.children).length < 2) return { ok: false, why: '只剩這一個角色，不能刪除' };
-      if (FirebaseAdapter.user) {
+      if (FirebaseAdapter.user && this.access === 'ok') {
         if (this.cloudBlocked) return { ok: false, why: '雲端進度現在讀不到，等讀到了再刪，不然這個角色之後會再出現' };
       } else if (c.cloudUid && FirebaseAdapter.configured() && !DK.SINGLE_FILE) {
-        return { ok: false, why: '這個角色存在雲端，請先用 Google 登入再刪除，不然下次登入它會再出現' };
+        return { ok: false, why: FirebaseAdapter.user ? '這個角色存在雲端，等帳號開通雲端存檔後再刪除，不然它之後會再出現'
+          : '這個角色存在雲端，請先用 Google 登入再刪除，不然下次登入它會再出現' };
       }
       return { ok: true };
     },
@@ -277,7 +371,7 @@
       const chk = this.canDeleteChild(id);
       if (!chk.ok) throw new Error(chk.why);
       clearTimeout(this.timer); this.dirty.delete(id);
-      if (FirebaseAdapter.user) {
+      if (FirebaseAdapter.user && this.access === 'ok') {
         let tm;
         const late = new Promise((_, rej) => { tm = setTimeout(() => rej(new Error('雲端沒有回應，請確認網路再試一次')), 15000); });
         try { await Promise.race([FirebaseAdapter.removeChild(id), late]); } finally { clearTimeout(tm); }
@@ -293,7 +387,7 @@
     },
     async flush() {
       LocalAdapter.save(this.data);
-      if (FirebaseAdapter.user && !this.cloudBlocked) {
+      if (FirebaseAdapter.user && this.access === 'ok' && !this.cloudBlocked) {
         const ids = [...this.dirty]; this.dirty.clear();
         try { await FirebaseAdapter.save(this.data, ids); } catch (e) { ids.forEach((i) => this.dirty.add(i)); warnCloudFail(e); }
       }

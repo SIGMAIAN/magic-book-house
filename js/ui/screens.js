@@ -44,6 +44,65 @@
     if (!cloud.ready) { flash('雲端還在連線中，請等幾秒再按一次'); return; }
     cloud.signIn().catch((e) => flash('登入沒有完成：' + (e.code || e.message)));
   };
+  // ---- 帳號開通（試玩、申請、核准） ----
+  // 存檔說明：依登入和核准的狀態
+  const saveNoteText = () => {
+    const st = DK.Store, p = st.data.parent;
+    if (st.access === 'local') return '進度存在這台裝置上（家長設定可以改成 Google 登入雲端存檔）。';
+    if (st.access === 'pending') return '已登入，但這個帳號還沒開通雲端存檔，進度只留到關掉這個分頁。';
+    if (st.access === 'pending-offline') return '已登入，但雲端暫時連不上，進度先留在這個分頁。';
+    if (st.access === 'ok') return st.cloudBlocked ? '已登入，但雲端進度暫時讀不到，先用這台裝置的進度。' : `已用 ${p.displayName} 的 Google 帳號登入，進度會存到雲端。`;
+    return '不登入也可以直接玩，但進度只留到關掉這個分頁。要存進度，請用 Google 登入（帳號要先經過管理者核准）。';
+  };
+  // 帳號還沒核准時的說明和按鈕（開頭畫面和家長專區都用這一塊）
+  const accessBoxHtml = () => {
+    const st = DK.Store, u = st.cloud.user;
+    if (!u || st.access !== 'pending') return '';
+    return `<div class="access-box"><b>這個 Google 帳號（${esc(u.displayName || u.email || '')}）還沒開通雲端存檔</b>
+      <p>可以繼續試玩，但進度只留到關掉這個分頁。${st.requested ? '已經送出申請，等管理者核准後按「重新檢查」。' : '按「申請開通」，等管理者核准。'}</p>
+      <p class="note">申請時會把你的 Google 名字和 Email 給管理者看，只用來核准，不會給別人。</p>
+      <div class="row center">${st.requested ? '<button class="btn" type="button" disabled>已送出申請</button>' : '<button class="btn primary" type="button" data-acc="req">申請開通</button>'}
+      <button class="btn" type="button" data-acc="check">重新檢查</button><button class="btn ghost" type="button" data-acc="out">登出</button></div></div>`;
+  };
+  const bindAccessBox = (root) => {
+    root.querySelectorAll('[data-acc]').forEach((b) => (b.onclick = async () => {
+      DK.Sound.tap(); const a = b.dataset.acc; b.disabled = true;
+      try {
+        if (a === 'req') { await DK.Store.requestAccess(); flash('已送出申請，等管理者核准'); }
+        if (a === 'check') flash((await DK.Store.recheckAccess()) ? '已開通雲端存檔！進度會存到雲端了' : '還沒核准，晚一點再試');
+        if (a === 'out') { await DK.Store.signOutAndClear(); flash('已登出，可以繼續試玩（進度只留到關掉這個分頁）'); }
+      } catch (e) { flash('沒有完成：' + (e.code || e.message)); }
+      if (UI.cur) UI.show(UI.cur);
+    }));
+  };
+  // 管理者：家長專區裡的核准名單（只有 admins 名單裡的帳號看得到）
+  const fmtAt = (t) => { if (!t) return ''; const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+  const who = (r) => `<div class="adm-who"><b>${esc(r.name || '（沒有名字）')}</b><span>${esc(r.email || ('代號 …' + String(r.uid).slice(-6)))}</span></div>`;
+  const renderAdmin = async () => {
+    const box = $('#pAdmin .adm-list'); if (!box) return;
+    let lists;
+    try { lists = await DK.Store.cloud.listAccess(); }
+    catch (e) { box.innerHTML = `<p class="note warn">名單讀不到：${esc(e.code || e.message)}</p>`; return; }
+    if (!$('#pAdmin .adm-list')) return;
+    const { requests, approved } = lists;
+    box.innerHTML = `<h4>申請中（${requests.length}）</h4>${requests.length ? requests.map((r, i) => `<div class="adm-row">${who(r)}<small>${fmtAt(r.at)}</small>
+        <button class="btn small primary" type="button" data-adm="ok" data-i="${i}">核准</button><button class="btn small" type="button" data-adm="no" data-i="${i}">拒絕</button></div>`).join('') : '<p class="note">目前沒有人申請。</p>'}
+      <h4>已核准（${approved.length}）</h4>${approved.map((r, i) => `<div class="adm-row">${who(r)}<small>${fmtAt(r.at)}</small>
+        <button class="btn small danger" type="button" data-adm="rm" data-i="${i}">取消核准</button></div>`).join('') || '<p class="note">還沒有核准任何帳號。</p>'}
+      <div class="row"><button class="btn small" type="button" data-adm="reload">重新整理名單</button></div>`;
+    box.querySelectorAll('[data-adm]').forEach((b) => (b.onclick = async () => {
+      const a = b.dataset.adm, i = Number(b.dataset.i);
+      try {
+        if (a === 'ok') { await DK.Store.cloud.approve(requests[i]); flash(`已核准 ${requests[i].name || requests[i].email}`); }
+        if (a === 'no') { if (!(await UI.confirm(`要拒絕 ${requests[i].name || requests[i].email} 的申請嗎？`))) return; await DK.Store.cloud.deny(requests[i].uid); flash('已拒絕這個申請'); }
+        if (a === 'rm') {
+          if (!(await UI.confirm(`要取消 ${approved[i].name || approved[i].email || '這個帳號'} 的核准嗎？取消後這個帳號就不能再存雲端（已經存的進度不會刪掉）。`))) return;
+          await DK.Store.cloud.revoke(approved[i].uid); flash('已取消核准');
+        }
+      } catch (e) { flash('沒有完成：' + (e.code || e.message)); }
+      renderAdmin();
+    }));
+  };
   const starsHtml = (n, size = 18) => [0, 1, 2].map((i) => `<img src="${DK.Art.url(i < n ? 'star' : 'star_empty')}" width="${size}" height="${size}" alt="">`).join('');
 
   // ---------- 開始 ----------
@@ -57,9 +116,10 @@
     setBg('#screen-title', 'title_bg');
     $('.title-bunny').src = DK.Art.url('fox');
     $('.title-bug.b1').src = DK.Art.url('ink'); $('.title-bug.b2').src = DK.Art.url('inkblob');
-    const p = DK.Store.data.parent;
-    $('#saveNote').textContent = DK.Store.cloudBlocked ? '已登入，但雲端進度暫時讀不到，先用這台裝置的進度。'
-      : p.mode === 'cloud' ? `已用 ${p.displayName} 的 Google 帳號登入，進度會存到雲端。` : '進度存在這台裝置上（家長設定可以改成 Google 登入雲端存檔）。';
+    $('#saveNote').textContent = saveNoteText();
+    let ab = $('#titleAccess');
+    if (!ab) { ab = document.createElement('div'); ab.id = 'titleAccess'; $('#saveNote').after(ab); }
+    ab.innerHTML = accessBoxHtml(); bindAccessBox(ab);
     // 「全螢幕」旁的 Google 登入按鈕（試玩網頁版和還沒設定雲端時不顯示）
     const cloud = DK.Store.cloud;
     let b = $('#btnTitleLogin');
@@ -85,7 +145,7 @@
     if (askLogin) {
       const tip = document.createElement('div'); tip.className = 'login-first';
       tip.innerHTML = `<b>以前用 Google 登入存過進度嗎？先登入，進度就會回來。</b>
-        <p>第一次玩才需要按「新增小魔法師」。在這裡新建的空角色如果和雲端的角色同名，登入後會換成雲端那個。</p>
+        <p>不登入也可以按「新增小魔法師」直接玩，但關掉這個分頁後進度不會留下。新的 Google 帳號要先申請，等管理者核准才能存。</p>
         <button class="btn primary" id="btnProfilesLogin" type="button">用 Google 登入</button>`;
       box.prepend(tip);
       tip.querySelector('#btnProfilesLogin').onclick = () => { DK.Sound.tap(); cloudSignIn(); };
@@ -415,8 +475,9 @@
     const box = $('#screen-parent .parent');
     const cloudHtml = DK.SINGLE_FILE ? '<p>這是試玩網頁版，進度只存在這個瀏覽器。正式版放到 GitHub Pages 並設定 Firebase 後，可以用家長的 Google 帳號登入雲端存檔。</p>'
       : !cloud.configured() ? '<p>雲端存檔尚未設定：建好 Firebase 專案、把設定貼進 <code>js/firebase-config.js</code> 後，這裡會出現 Google 登入按鈕。</p>'
+      : cloud.user && DK.Store.access === 'pending' ? accessBoxHtml()
       : cloud.user ? `<p>已登入：${esc(cloud.user.displayName || '')}（${esc(cloud.user.email || '')}）</p>${DK.Store.cloudBlocked ? '<p class="note warn">雲端進度暫時讀不到，現在用的是這台裝置的進度，讀到之前不會寫上雲端。</p>' : ''}<button class="btn" id="pSignOut" type="button">登出</button><p class="note">登出時會先把進度存到雲端，再清掉這台裝置上的存檔。</p>`
-      : '<p>用家長的 Gmail 登入後，進度會存到雲端，換裝置也能接著玩。</p><button class="btn primary" id="pSignIn" type="button">用 Google 登入</button>';
+      : '<p>現在沒登入：進度只留到關掉這個分頁。用家長的 Google 帳號登入、經過管理者核准後，進度會存到雲端，換裝置也能接著玩。</p><button class="btn primary" id="pSignIn" type="button">用 Google 登入</button>';
     box.innerHTML = `
       <div class="pcol">
         <section><h3>${esc(c.name)} 的設定</h3>
@@ -434,6 +495,7 @@
         </section>
       </div>
       <div class="pcol">
+        ${DK.Store.isAdmin && cloud.user ? '<section id="pAdmin"><h3>試玩帳號核准（只有管理者看得到）</h3><div class="adm-list"><p class="note">讀取中…</p></div></section>' : ''}
         <section><h3>學習紀錄</h3>
           <table class="ptable"><thead><tr><th>主題</th><th>難度</th><th>答對</th><th>答錯</th></tr></thead><tbody>
           ${Object.keys(DK.ELEMENTS).filter((el) => topics.some((t) => DK.Q.subjectOf(t) === el)).map((el) => `<tr class="subj"><th colspan="4">${esc(DK.ELEMENTS[el].name)}</th></tr>` + topics.filter((t) => DK.Q.subjectOf(t) === el).map((t) => { const s = c.stats.byTopic[t] || { correct: 0, wrong: 0 }; return `<tr><td>${esc(DK.Q.topics[t].name)}<small>${esc(DK.Q.topics[t].code)}</small></td><td>${DK.TIER_NAME[DK.Adaptive.tier(c, t)]}</td><td>${s.correct}</td><td>${s.wrong}</td></tr>`; }).join('')).join('')}
@@ -469,6 +531,8 @@
       openDeleteBox(c);
     };
     if ($('#pSignIn')) $('#pSignIn').onclick = () => cloudSignIn();
+    bindAccessBox(box);
+    if ($('#pAdmin')) renderAdmin();
     if ($('#pSignOut')) $('#pSignOut').onclick = async () => {
       const b = $('#pSignOut'); b.disabled = true; b.textContent = '存檔中…';
       const done = await DK.Store.signOutAndClear(() => UI.confirm('還有進度沒有存到雲端。現在登出，這台裝置上這些還沒存上去的進度會被清掉。確定要登出嗎？'))

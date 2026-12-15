@@ -1,5 +1,5 @@
 // 離線快取：先用快取，背景再更新。改版時把 VERSION 加 1。
-const VERSION = 'mbh-v22';
+const VERSION = 'mbh-v23';
 const SHELL = [
   './', 'index.html', 'css/style.css', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
   'js/util.js', 'js/firebase-config.js', 'js/art.js', 'js/sound.js', 'js/data/cards.js', 'js/data/map-g2-math.js', 'js/data/map-g2-chinese.js', 'js/data/map-g2-english.js', 'js/data/room.js',
