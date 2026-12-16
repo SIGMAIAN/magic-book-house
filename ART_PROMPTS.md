@@ -169,6 +169,16 @@ no text, no watermark, centered subject, transparent background, PNG.
 
 圖放好後要在 `js/data/map-g2-life.js` 加上關卡按鈕位置（`nodePos`），跟英語地圖一樣，等看到圖再調。
 
+## 三本書的墨水王（2026-12-16 加入，圖還沒畫）
+
+3 張：國語、英語、生活各自的 Boss。圖還沒放進 `art/` 前，這三關的魔王先用胖墨水團 `inkblob.png` 暫代（地圖上的魔王鈕和頭目戰都一樣）；數學照舊用算盤蟲王 `boss.png`。檔名照下表放進 `art/` 就會自動換上，不用改程式。畫風跟現在的 3D 絨毛風和算盤蟲王一樣：可愛的小反派、戴小金冠、透明背景、512×512（可以先畫 1600 再縮）、面向左邊（跟算盤蟲王一樣，頭目戰站在右邊面對主角）。
+
+| 檔名 | Boss | 提示詞 |
+|---|---|---|
+| `art/boss_zh.png` | 錯字墨水王（文字之書） | A cute 3D plush ink king boss: a big round dark-blue ink blob body covered with wobbly, wrongly-written Chinese characters, a small gold crown, holding a dripping calligraphy brush like a scepter, ink splashes and torn paper scraps around it, playful villain smile, facing left |
+| `art/boss_en.png` | 亂碼墨水王（星語之書） | A cute 3D plush ink king boss: a big round purple ink blob body with jumbled glowing alphabet letters (A, b, C, q, Z) floating and swirling around it like a messy cloud, a small gold crown, mischievous grin, little scrambled-letter sparks, playful villain, facing left |
+| `art/boss_life.png` | 邋遢墨水王（生活之書） | A cute 3D plush ink king boss: a big round muddy-green ink blob body with messy smudges, a crumpled paper ball and a banana peel stuck on it, a slightly crooked small gold crown, a little cloud of dust around its feet, sloppy but playful villain smile, facing left |
+
 ## 我的書房（12 張，2026-12-15 已換上）
 
 家具和戰利品是透明 PNG，物件放在畫面正中間、底部貼近圖的下緣（遊戲把圖的底部中間當成家具站的位置），顏色用淺一點的色調（遊戲的「換顏色」是把整張圖的色相轉 4 種角度，淺色轉起來比較好看）。地毯和窗簾要正面、稍微俯視的角度。

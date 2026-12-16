@@ -243,7 +243,7 @@
       const [x, y] = (m.nodePos || NODE_POS)[i];
       const kind = st.kind === 'boss' ? 'boss' : st.kind === 'elite' ? 'elite' : '';
       return `<button class="node ${kind} ${u.ok ? '' : 'locked'} ${s.stars ? 'done' : ''}" data-i="${i}" type="button" style="left:${(x / 960) * 100}%;top:${(y / 484) * 100}%">
-        <span class="disc">${u.ok ? (st.kind === 'boss' ? `<img src="${DK.Art.url('boss')}" alt="">` : st.kind === 'elite' ? `<img src="${DK.Art.url('elite')}" alt="">` : i + 1) : `<img src="${DK.Art.url('lock')}" alt="鎖住">`}</span>
+        <span class="disc">${u.ok ? (st.kind === 'boss' ? `<img src="${DK.Art.url((st.boss && st.boss.art) || 'boss')}" alt="">` : st.kind === 'elite' ? `<img src="${DK.Art.url('elite')}" alt="">` : i + 1) : `<img src="${DK.Art.url('lock')}" alt="鎖住">`}</span>
         <span class="lbl">${esc(st.name)}</span><span class="stars">${starsHtml(s.stars, 15)}</span></button>`;
     }).join('') + mapHeroHtml(c, m);
     nodes.querySelectorAll('.node').forEach((b) => b.addEventListener('click', () => {

@@ -9,11 +9,10 @@
   const ALL = { enLetter: 1, enCase: 1, enSound: 1, enWord: 1 };
   DK.MAPS['g2-en-1'] = {
     id: 'g2-en-1', grade: 2, subject: 'english', element: 'english', book: '星語之書', short: '英語', name: '星語之書房間', sub: '二年級英語・上學期', bg: 'map_bg_en', glyphs: ['A b C', 'Hi!'],
-    // 關卡按鈕排在 map_bg_en 畫好的踏石路上：1～4 關和菁英怪在踏石上，第 6 關在路的盡頭，第 7 關在星星右邊，亂碼墨水王在星星門正中間
-    // 第 1 關往上一點（2026-12-16），名字下面的星星才不會被底部說明列蓋住
-    nodePos: [[407, 421], [481, 400], [581, 396], [669, 370], [742, 277], [838, 241], [885, 137], [783, 123]],
-    // 狐狸在每一關各站一個空位，不擋按鈕、名字和星星：第 1、5 關和墨水王站左邊，第 6 關站右邊，其他關站在按鈕上方
-    heroPos: [[326, 427], [463, 336], [563, 333], [645, 307], [661, 268], [883, 262], [867, 74], [693, 120]],
+    // 關卡按鈕排滿整張 map_bg_en（2026-12-16 QQ 說關卡全擠在一起，改成這樣）：從左下熱氣球旁一路排到右上，亂碼墨水王在星星門正中間；每關至少隔約 120 點
+    nodePos: [[130, 410], [255, 372], [395, 410], [535, 383], [680, 343], [860, 318], [895, 173], [790, 117]],
+    // 狐狸站在每一關按鈕的左邊（第 7 關站左上，墨水王那關站在星星門左邊），不擋按鈕、名字和星星
+    heroPos: [[59, 416], [184, 378], [324, 416], [464, 389], [609, 349], [789, 324], [865, 110], [694, 122]],
     stages: [
       { id: 'en-s1', name: '字母小徑', kind: 'td', topics: { enLetter: 1 }, waves: W(0) },
       { id: 'en-s2', name: '大小寫魔鏡', kind: 'td', topics: { enCase: 3, enLetter: 1 }, waves: W(1) },
@@ -23,7 +22,7 @@
       { id: 'en-s6', name: '招呼廣場', kind: 'td', topics: { enTalk: 3, enWord: 1 }, waves: W(5) },
       { id: 'en-s7', name: '字母拼拼樂', kind: 'td', topics: { enSpell: 3, enSound: 1 }, waves: W(6) },
       { id: 'en-s8', name: '亂碼墨水王', kind: 'boss', firstReward: 'en_unicorn', topics: { enLetter: 1, enCase: 1, enSound: 2, enWord: 2, enTalk: 2, enSpell: 2 },
-        boss: { name: '亂碼墨水王', hp: 70, weak: 'english', pattern: [{ atk: 7, say: '把字母弄亂' }, { atk: 8, say: '亂唱字母歌' }, { atk: 4, shield: 10, say: '躲進亂碼雲' }, { atk: 12, say: '亂碼大噴射', big: true }] } },
+        boss: { name: '亂碼墨水王', art: 'boss_en', hp: 70, weak: 'english', pattern: [{ atk: 7, say: '把字母弄亂' }, { atk: 8, say: '亂唱字母歌' }, { atk: 4, shield: 10, say: '躲進亂碼雲' }, { atk: 12, say: '亂碼大噴射', big: true }] } },
     ],
   };
   // 地圖上方分頁的順序（生活之書載入後會在 map-g2-life.js 再加上 g2-life-1）

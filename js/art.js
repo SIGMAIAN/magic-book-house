@@ -526,7 +526,9 @@
   // 卡牌生物的第二、第三型態（art/c_dragon_2.png 這類）：沒有內建圖，沒放檔案時程式會用第一型態的圖
   const STAGE_KEYS = [];
   Object.keys(S).filter((k) => k.startsWith('c_')).forEach((k) => STAGE_KEYS.push(k + '_2', k + '_3'));
-  const KEYS = Object.keys(S).concat(BG_KEYS, STAGE_KEYS);
+  // 國語、英語、生活各自的墨水王圖（art/boss_zh.png 這類，毛毛畫好放進 art/ 就會換上）；還沒有圖時先用胖墨水團（inkblob）暫代（2026-12-16 選 1A）
+  const BOSS_KEYS = { boss_zh: 'inkblob', boss_en: 'inkblob', boss_life: 'inkblob' };
+  const KEYS = Object.keys(S).concat(BG_KEYS, STAGE_KEYS, Object.keys(BOSS_KEYS));
   const urls = {}, imgs = {};
   Object.keys(S).forEach((k) => (urls[k] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(S[k])));
 
@@ -547,7 +549,7 @@
   };
   const Art = {
     svg: (k) => S[k] || '',
-    url: (k) => urls[k],
+    url: (k) => urls[k] || urls[BOSS_KEYS[k]],
     has: (k) => !!urls[k],
     custom: {},
     img(k) {

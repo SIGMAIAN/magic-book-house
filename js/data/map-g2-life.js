@@ -17,7 +17,7 @@
       { id: 'lf-s6', name: '光影音樂室', kind: 'td', topics: { lfLight: 3, lfGarden: 1 }, waves: W(5) },
       { id: 'lf-s7', name: '社區小鎮', kind: 'td', topics: { lfTown: 3, lfLight: 1 }, waves: W(6) },
       { id: 'lf-s8', name: '邋遢墨水王', kind: 'boss', firstReward: 'lf_deer', topics: { lfHealth: 1, lfSafe: 1, lfSeason: 2, lfGarden: 2, lfLight: 2, lfTown: 2 },
-        boss: { name: '邋遢墨水王', hp: 70, weak: 'life', pattern: [{ atk: 7, say: '亂丟垃圾' }, { atk: 8, say: '用髒手抓書頁' }, { atk: 4, shield: 10, say: '躲進泥巴坑' }, { atk: 12, say: '泥巴墨水大噴射', big: true }] } },
+        boss: { name: '邋遢墨水王', art: 'boss_life', hp: 70, weak: 'life', pattern: [{ atk: 7, say: '亂丟垃圾' }, { atk: 8, say: '用髒手抓書頁' }, { atk: 4, shield: 10, say: '躲進泥巴坑' }, { atk: 12, say: '泥巴墨水大噴射', big: true }] } },
     ],
   };
   // 地圖上方分頁的順序（2026-12-16 加上生活之書）
