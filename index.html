@@ -61,7 +61,8 @@
         </div>
       </header>
       <div class="map-area"><svg class="map-bg" viewBox="0 0 960 484" preserveAspectRatio="none"></svg><div class="nodes"></div></div>
-      <div class="map-foot"><span id="reviewNote"></span><span id="fragNote"></span></div>
+      <div class="map-foot"><span id="reviewNote"></span><button class="btn small daily-btn" id="btnDaily" type="button">今日任務</button><span id="fragNote"></span></div>
+      <div class="overlay hidden" id="dailyBox"><div class="panel daily-panel"><h2>今日任務</h2><ul class="daily-list"></ul><p class="daily-msg" aria-live="polite"></p><p class="daily-sum"></p><div class="row center"><button class="btn primary" data-close type="button">關閉</button></div></div></div>
     </section>
 
     <!-- 關卡準備 -->
@@ -153,15 +154,19 @@
 <script src="js/data/map-g2-math.js"></script>
 <script src="js/data/map-g2-chinese.js"></script>
 <script src="js/data/map-g2-english.js"></script>
+<script src="js/data/map-g2-life.js"></script>
 <script src="js/data/room.js"></script>
 <script src="js/questions/grade2-math.js"></script>
 <script src="js/questions/grade2-chinese-data.js"></script>
 <script src="js/questions/grade2-chinese.js"></script>
 <script src="js/questions/grade2-english-data.js"></script>
 <script src="js/questions/grade2-english.js"></script>
+<script src="js/questions/grade2-life-data.js"></script>
+<script src="js/questions/grade2-life.js"></script>
 <script src="js/questions/registry.js"></script>
 <script src="js/storage.js"></script>
 <script src="js/learning.js"></script>
+<script src="js/data/daily.js"></script>
 <script src="js/ui/ask.js"></script>
 <script src="js/modes/td.js"></script>
 <script src="js/modes/boss.js"></script>

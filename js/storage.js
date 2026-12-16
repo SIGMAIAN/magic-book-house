@@ -26,6 +26,8 @@
       settings: { lockUpTo: 0, lock: {}, book: 'g2-math-1', reviewDelayDays: 1, sound: true, music: true, musicVol: 20 },
       // 我的書房：打倒第一個房間 Boss 才開放（欄位說明在 js/data/room.js）
       room: { open: false, items: {}, trophies: {}, day: '', news: [] },
+      // 每日任務板（欄位說明在 js/data/daily.js）；舊存檔沒有這兩個欄位時，migrate 會自動補上
+      daily: { day: '', tasks: [], bonus: false }, taskStars: 0,
     };
   };
   // 完全沒進度的角色：沒過關、沒答過題、沒錯題、沒開過卡包（新角色送的 1 個卡包還在）

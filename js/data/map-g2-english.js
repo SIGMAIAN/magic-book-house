@@ -26,6 +26,6 @@
         boss: { name: '亂碼墨水王', hp: 70, weak: 'english', pattern: [{ atk: 7, say: '把字母弄亂' }, { atk: 8, say: '亂唱字母歌' }, { atk: 4, shield: 10, say: '躲進亂碼雲' }, { atk: 12, say: '亂碼大噴射', big: true }] } },
     ],
   };
-  // 地圖上方分頁的順序
+  // 地圖上方分頁的順序（生活之書載入後會在 map-g2-life.js 再加上 g2-life-1）
   DK.MAP_ORDER = ['g2-math-1', 'g2-zh-1', 'g2-en-1'];
 })(window.DK);

@@ -228,8 +228,8 @@
     const c = child(); if (!c) return UI.show('profiles');
     const m = MAP();
     $('#mapWho').innerHTML = `<span class="av-dot" style="--av:${AVATARS[c.avatar]}"><img src="${heroUrl(c)}" alt=""></span>${esc(c.name)}`;
-    // 標題列：書本分頁（數字之書／文字之書），點了就換地圖
-    $('#mapTitle').innerHTML = `<span class="book-tabs">${(DK.MAP_ORDER || [m.id]).map((id) => { const b = DK.MAPS[id]; return `<button class="book-tab ${id === m.id ? 'on' : ''}" data-book="${id}" type="button" style="--el:${DK.ELEMENTS[b.element].color}">${esc(b.book)}</button>`; }).join('')}</span><small class="book-sub">${esc(m.sub)}</small>`;
+    // 標題列：書本分頁（數學、國語、英語、生活，分頁只寫科目），點了就換地圖；下面小字寫完整書名（2026-12-16 改）
+    $('#mapTitle').innerHTML = `<span class="book-tabs">${(DK.MAP_ORDER || [m.id]).map((id) => { const b = DK.MAPS[id]; return `<button class="book-tab ${id === m.id ? 'on' : ''}" data-book="${id}" type="button" title="${esc(b.book)}" style="--el:${DK.ELEMENTS[b.element].color}">${esc(b.short || b.book)}</button>`; }).join('')}</span><small class="book-sub">${esc(m.book)}・${esc(m.sub)}</small>`;
     $('#mapTitle').querySelectorAll('.book-tab').forEach((b) => b.addEventListener('click', () => {
       if (b.dataset.book === m.id) return;
       c.settings.book = b.dataset.book; DK.Store.touch(c); DK.Sound.tap(); UI.render.map();
@@ -254,6 +254,7 @@
     const due = DK.Review.countDue(c), pending = c.review.length;
     $('#reviewNote').innerHTML = due ? `<b>${due} 隻錯題菁英怪</b>帶著上次答錯的題目回來了，下一關會出現！` : pending ? `有 ${pending} 題答錯的題目，過幾天會變成發光的錯題菁英怪回來。` : '目前沒有要複習的錯題，太棒了！';
     $('#fragNote').innerHTML = `<img src="${DK.Art.url('fragment')}" alt="">書頁碎片 ${c.fragments} / ${DK.FRAGMENTS_PER_PACK}`;
+    if (DK.Daily) DK.Daily.renderButton(c, () => { if (UI.cur === 'map') UI.render.map(); }); // 今日任務按鈕
   };
   // 地圖上：主角站在「現在要打的那一關」旁邊，慢慢呼吸（只是裝飾，點不到）
   const mapHeroHtml = (c, m) => {
@@ -336,6 +337,7 @@
     if (first && st.firstReward) { newCard = st.firstReward; newHow = addCard(c, newCard); }
     if (first && st.kind === 'boss') { c.packs++; packs++; }
     const room = DK.Room ? DK.Room.refresh(c) : null; // 我的書房：第一次打倒 Boss 開放、新家具、戰利品
+    if (DK.Daily) DK.Daily.onStage(c, { win: r.win, stars: r.stars, kind: st.kind, reviewed: r.reviewed || 0 }); // 每日任務：過關、三顆星、菁英怪
     DK.Store.touch(c); DK.Store.flush();
     const book = MAP().book;
     const title = r.win ? (st.kind === 'boss' ? `打倒${st.boss.name}了！` : `守住${book}了！`) : (st.kind === 'boss' ? `${st.boss.name}好強，再試一次！` : r.why === 'glutton' ? `大胃書蟲把${book}吃掉了，再試一次！` : '書頁被偷光了，再試一次！');
@@ -442,6 +444,7 @@
     const c = child(); if (!c.packs) return;
     c.packs--; DK.Sound.win();
     const got = [rollCard(), rollCard()].map((k) => ({ k, how: addCard(c, k) }));
+    if (DK.Daily) DK.Daily.onPack(c); // 每日任務：打開神秘書頁
     DK.Store.touch(c); DK.Store.flush();
     $('#screen-pack .pack-btn').classList.add('hidden');
     $('#screen-pack .pack-tip').textContent = got.some((g) => g.how === 'egg') ? '得到新的蛋了！答對題目就會孵化。' : '打開了！';

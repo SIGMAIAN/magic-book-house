@@ -578,3 +578,30 @@ code { background: #fff; padding: 1px 5px; border-radius: 5px; font-size: 13px; 
 #pAdmin .adm-row b { display: block; font-size: 14px; }
 #pAdmin .adm-row span { display: block; font-size: 12px; color: #6a5a8a; word-break: break-all; }
 #pAdmin .adm-row small { font-size: 12px; color: #8a7aa8; }
+
+/* ---------- 生活之書（2026-12-16）：題目的大圖示 ---------- */
+.ask-visual .life-big { font-size: 72px; line-height: 1.1; text-align: center; padding: 4px 0; }
+/* 卡牌圖鑑的屬性列：數學、國語、英語、生活、社會、自然 六格 */
+.elements { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+
+/* ---------- 每日任務板（2026-12-16） ---------- */
+.map-foot .daily-btn { position: relative; flex: none; white-space: nowrap; }
+.daily-dot { position: absolute; top: -4px; right: -4px; width: 12px; height: 12px; border-radius: 50%; background: #ef476f; border: 2px solid #fff; }
+.daily-panel { width: min(560px, 92vw); max-height: 92%; overflow: auto; padding: 16px 22px; }
+.daily-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; text-align: left; }
+.daily-list li { display: grid; grid-template-columns: 1fr 150px 84px; align-items: center; gap: 10px; padding: 8px 12px; border: 3px solid var(--line); border-radius: 16px; background: #fbf8ff; }
+.daily-list li.done { border-color: #7ac74f; background: #f1fbe9; }
+.daily-list li.claimed { opacity: .7; }
+.daily-list b { font-size: 18px; }
+.daily-prog { display: grid; gap: 2px; }
+.daily-prog .gbar { width: 100%; }
+.daily-prog small { font-size: 12px; text-align: center; }
+.daily-got { font-weight: 700; color: #4a8f2a; text-align: center; }
+.daily-msg { min-height: 1.4em; margin: 8px 0 2px; font-weight: 700; color: #4a8f2a; }
+.daily-sum { font-size: 13px; margin: 4px 0 10px; }
+@media (max-height: 430px) {
+  .daily-panel { padding: 10px 16px; }
+  .daily-panel h2 { margin-bottom: 6px; }
+  .daily-list li { padding: 5px 10px; grid-template-columns: 1fr 120px 76px; }
+  .daily-list b { font-size: 16px; }
+}

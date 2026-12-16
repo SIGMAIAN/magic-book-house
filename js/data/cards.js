@@ -1,11 +1,13 @@
 // 卡牌資料：數字之書的幻想生物。每張卡同時是守塔關站在魔法陣上的一座塔，也是 Boss 卡牌戰的一張牌。
 // 卡牌代號（strawberry 等）沿用樣品第一版，已存的進度才不會壞掉；名字和圖（art）換成魔法書屋。
-// element：五科＝五種屬性（math 數學、chinese 國語、english 英語、social 社會、science 自然）。目前開放數學、國語和英語。
+// element：每一科一種屬性（math 數學、chinese 國語、english 英語、life 生活、social 社會、science 自然）。目前開放數學、國語、英語和生活。
+// 一、二年級的生活課是一本生活之書；三年級以後才分成社會和自然。
 (function (DK) {
   DK.ELEMENTS = {
     math: { name: '數學', book: '數字之書', color: '#8b6cff', active: true },
     chinese: { name: '國語', book: '文字之書', color: '#ffb703', active: true },
     english: { name: '英語', book: '星語之書', color: '#4ab2f0', active: true },
+    life: { name: '生活', book: '生活之書', color: '#7ac74f', active: true },
     social: { name: '社會', book: '世界之書', color: '#f4a261', active: false },
     science: { name: '自然', book: '森林之書', color: '#06d6a0', active: false },
   };
@@ -32,6 +34,11 @@
     en_dolphin: { name: '唱歌小海豚', names: ['唱歌小海豚', '音符海豚', '星海歌王海豚'], art: 'c_dolphin', element: 'english', rarity: 1, desc: '唱英文歌噴出音符泡泡，答對時補回 1 張書頁，也讓墨水怪走慢一點。', td: { range: 140, rate: 0.9, dmg: 2, slow: 0.7, heal: 1, charge: 6 }, battle: { kind: 'heal', power: 12, text: '補血 12' } },
     en_blockbear: { name: '積木小熊', names: ['積木小熊', '城堡積木熊', '星光守衛熊'], art: 'c_blockbear', element: 'english', rarity: 2, desc: '用字母積木蓋城牆擋住墨水怪，一下打掉 2 格書皮盾。', td: { range: 120, rate: 0.6, dmg: 2, slow: 0.4, charge: 9, guardBreak: 2 }, battle: { kind: 'shield', power: 16, text: '護盾 16' } },
     en_unicorn: { name: '星空小獨角獸', names: ['星空小獨角獸', '星河獨角獸', '天星獨角獸'], art: 'c_unicorn', element: 'english', rarity: 4, bossOnly: true, bossFrom: '亂碼墨水王', desc: '打倒亂碼墨水王才拿得到的傳說獨角獸。', td: { range: 190, rate: 1.4, dmg: 18, splash: 80, charge: 7 }, battle: { kind: 'attack', power: 18, text: '攻擊 18' } },
+    // 生活之書（2026-12-16）：數值照英語的四張卡（小瓢蟲＝小蜜蜂、小蝸牛＝小海豚、小刺蝟＝積木小熊、四季小鹿＝星空小獨角獸）
+    lf_ladybug: { name: '彩虹小瓢蟲', names: ['彩虹小瓢蟲', '七彩瓢蟲', '虹光瓢蟲王'], art: 'c_ladybug', element: 'life', rarity: 2, desc: '背上有七彩圓點的小瓢蟲，飛得快、連續撞好幾下。追紙飛機怪特別厲害。', td: { range: 170, rate: 0.3, dmg: 3, charge: 7, vs: { plane: 1.6 } }, battle: { kind: 'attack', power: 6, hits: 2, text: '連打 6×2' } },
+    lf_snail: { name: '雨滴小蝸牛', names: ['雨滴小蝸牛', '露珠蝸牛', '彩虹雨蝸牛'], art: 'c_snail', element: 'life', rarity: 1, desc: '殼上掛著雨滴，灑出清涼的露水，答對時補回 1 張書頁，也讓墨水怪走慢一點。', td: { range: 140, rate: 0.9, dmg: 2, slow: 0.7, heal: 1, charge: 6 }, battle: { kind: 'heal', power: 12, text: '補血 12' } },
+    lf_hedgehog: { name: '栗子小刺蝟', names: ['栗子小刺蝟', '松果刺蝟', '森林守衛刺蝟'], art: 'c_hedgehog', element: 'life', rarity: 2, desc: '縮成一顆刺刺的栗子球擋住墨水怪，一下打掉 2 格書皮盾。', td: { range: 120, rate: 0.6, dmg: 2, slow: 0.4, charge: 9, guardBreak: 2 }, battle: { kind: 'shield', power: 16, text: '護盾 16' } },
+    lf_deer: { name: '四季小鹿', names: ['四季小鹿', '花冠小鹿', '四季神鹿'], art: 'c_deer', element: 'life', rarity: 4, bossOnly: true, bossFrom: '邋遢墨水王', desc: '打倒邋遢墨水王才拿得到的傳說小鹿，角上會隨四季開花、長葉。', td: { range: 190, rate: 1.4, dmg: 18, splash: 80, charge: 7 }, battle: { kind: 'attack', power: 18, text: '攻擊 18' } },
   };
   DK.RARITY = { 1: '普通', 2: '稀有', 3: '閃耀', 4: '傳說' };
   DK.STARTER_CARDS = Object.keys(DK.CARDS).filter((k) => DK.CARDS[k].starter);

@@ -477,11 +477,52 @@
     <circle cx="50" cy="62" r="7" fill="#4b4fc9" stroke="${O}" stroke-width="1.8"/><circle cx="32" cy="66" r="4" fill="#ef476f" stroke="${O}" stroke-width="1.4"/><circle cx="68" cy="66" r="4" fill="#06d6a0" stroke="${O}" stroke-width="1.4"/>
     <path d="M47 59 Q50 55 53 59" stroke="#9fa6ff" stroke-width="1.6" fill="none"/>${sparkle(82, 22, 0.7)}${sparkle(16, 28, 0.5)}`);
 
+  // 生活之書的生物（代替圖：毛毛的 3D 圖放進 art/ 後會自動換掉）
+  S.c_ladybug = svg(`${circle('#effbe6', '#7ac74f')}
+    <ellipse cx="34" cy="44" rx="13" ry="8" fill="#e6f6ff" stroke="${O}" stroke-width="2" opacity=".9" transform="rotate(-30 34 44)"/>
+    <ellipse cx="64" cy="44" rx="13" ry="8" fill="#e6f6ff" stroke="${O}" stroke-width="2" opacity=".9" transform="rotate(30 64 44)"/>
+    <ellipse cx="49" cy="62" rx="24" ry="19" fill="#ef476f" stroke="${O}" stroke-width="2.6"/>
+    <path d="M49 43 V81" stroke="${O}" stroke-width="2.2"/>
+    <circle cx="38" cy="56" r="4.5" fill="#ffd166"/><circle cx="60" cy="56" r="4.5" fill="#4ab2f0"/><circle cx="36" cy="70" r="4" fill="#7ac74f"/><circle cx="62" cy="70" r="4" fill="#c9a7ff"/><circle cx="49" cy="74" r="3.2" fill="#fff"/>
+    <circle cx="49" cy="38" r="12" fill="#3d2c5e" stroke="${O}" stroke-width="2.4"/>
+    <circle cx="44.5" cy="37" r="3.4" fill="#fff"/><circle cx="53.5" cy="37" r="3.4" fill="#fff"/><circle cx="45.3" cy="37.6" r="1.8" fill="#2a1f40"/><circle cx="54.3" cy="37.6" r="1.8" fill="#2a1f40"/>
+    <path d="M44 28 Q40 18 34 17 M54 28 Q58 18 64 17" fill="none" stroke="${O}" stroke-width="1.8"/><circle cx="34" cy="17" r="2.4" fill="#ffd166" stroke="${O}" stroke-width="1.2"/><circle cx="64" cy="17" r="2.4" fill="#ef476f" stroke="${O}" stroke-width="1.2"/>
+    ${sparkle(16, 62, 0.6)}${sparkle(86, 30, 0.5, '#bfe6ff')}`);
+  S.c_snail = svg(`${circle('#effbe6', '#7ac74f')}
+    <path d="M14 80 Q16 70 30 70 L74 70 Q84 70 84 78 Q84 82 78 82 L18 82 Q14 82 14 80 Z" fill="#cfeeb5" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M70 72 Q70 52 76 44 Q82 40 86 46 Q88 54 82 72 Z" fill="#cfeeb5" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>
+    ${eyes(77, 84, 50, 2.4)}
+    <path d="M77 44 Q74 32 70 28 M84 44 Q88 32 92 28" fill="none" stroke="${O}" stroke-width="1.8"/><circle cx="70" cy="28" r="2.4" fill="#cfeeb5" stroke="${O}" stroke-width="1.4"/><circle cx="92" cy="28" r="2.4" fill="#cfeeb5" stroke="${O}" stroke-width="1.4"/>
+    <ellipse cx="80" cy="58" rx="2.6" ry="1.6" fill="#ff9eb5"/>
+    <circle cx="44" cy="52" r="21" fill="#7cc6ff" stroke="${O}" stroke-width="2.6"/>
+    <path d="M44 52 m-3 0 a3 3 0 1 1 6 0 a8 8 0 1 1 -14 -2 a13 13 0 1 1 24 6" fill="none" stroke="#e8f7ff" stroke-width="3" stroke-linecap="round"/>
+    <path d="M40 18 Q34 26 40 30 Q46 26 40 18 Z" fill="#9fd6ff" stroke="${O}" stroke-width="1.6"/><path d="M58 22 Q54 28 58 31 Q62 28 58 22 Z" fill="#9fd6ff" stroke="${O}" stroke-width="1.4"/>
+    ${sparkle(18, 40, 0.6, '#bfe6ff')}`);
+  S.c_hedgehog = svg(`${circle('#effbe6', '#7ac74f')}
+    <path d="M18 74 L14 62 L22 62 L18 50 L28 54 L28 40 L38 46 L42 32 L50 42 L58 32 L62 46 L72 42 L70 56 L80 58 L74 74 Z" fill="#9c6b3e" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>
+    <ellipse cx="50" cy="66" rx="24" ry="15" fill="#e8c497" stroke="${O}" stroke-width="2.4"/>
+    <ellipse cx="74" cy="64" rx="9" ry="7" fill="#e8c497" stroke="${O}" stroke-width="2.2"/><circle cx="82" cy="63" r="2.6" fill="${O}"/>
+    ${eyes(62, 72, 59, 2.6)}
+    <ellipse cx="64" cy="67" rx="3" ry="1.8" fill="#ff9eb5"/>
+    <path d="M30 26 Q36 14 46 18 Q48 26 40 30 Q34 32 30 26 Z" fill="#b5713a" stroke="${O}" stroke-width="2" stroke-linejoin="round"/><path d="M38 17 L40 11" stroke="${O}" stroke-width="2" stroke-linecap="round"/>
+    <path d="M62 22 Q66 12 74 16 Q76 24 68 26 Q64 26 62 22 Z" fill="#7a9a3a" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/>
+    ${sparkle(88, 40, 0.5)}`);
+  S.c_deer = svg(`<ellipse cx="50" cy="88" rx="38" ry="9" fill="#effbe6" stroke="${O}" stroke-width="2.5"/><ellipse cx="50" cy="88" rx="28" ry="5.5" fill="none" stroke="#7ac74f" stroke-width="2" stroke-dasharray="4 3"/>
+    <ellipse cx="50" cy="70" rx="22" ry="14" fill="#d9a066" stroke="${O}" stroke-width="2.6"/>
+    <circle cx="42" cy="66" r="2.4" fill="#fff6e8"/><circle cx="56" cy="72" r="2.2" fill="#fff6e8"/><circle cx="60" cy="64" r="2" fill="#fff6e8"/>
+    <circle cx="50" cy="44" r="17" fill="#d9a066" stroke="${O}" stroke-width="2.6"/>
+    <ellipse cx="50" cy="52" rx="8" ry="6" fill="#fff6e8"/><ellipse cx="50" cy="49" rx="2.6" ry="1.8" fill="${O}"/>
+    <path d="M36 32 L26 26 L34 38 Z M64 32 L74 26 L66 38 Z" fill="#d9a066" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M42 28 Q38 16 30 12 M40 20 Q34 18 30 20 M58 28 Q62 16 70 12 M60 20 Q66 18 70 20" fill="none" stroke="#8a5a2b" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="30" cy="12" r="4" fill="#ff9eb5" stroke="${O}" stroke-width="1.4"/><path d="M70 12 q4 -6 8 0 q-4 4 -8 0 Z" fill="#7ac74f" stroke="${O}" stroke-width="1.2"/><circle cx="30" cy="20" r="3" fill="#ffd166" stroke="${O}" stroke-width="1.2"/><path d="M70 20 q3 -5 7 -1 q-3 4 -7 1 Z" fill="#f4a261" stroke="${O}" stroke-width="1.2"/>
+    ${eyes(43, 57, 42, 3)}
+    <ellipse cx="38" cy="50" rx="3.2" ry="2" fill="#ff9eb5"/><ellipse cx="62" cy="50" rx="3.2" ry="2" fill="#ff9eb5"/>
+    ${sparkle(12, 58, 0.8)}${sparkle(88, 50, 0.6, '#bfe6ff')}`);
   // 可以選的主角（存在小孩資料的 hero 欄位；沒有選過的舊存檔用小狐狸）
   DK.HEROES = [{ key: 'fox', name: '小狐狸' }, { key: 'cat', name: '小貓咪' }, { key: 'owl', name: '貓頭鷹' }, { key: 'bear', name: '小熊' }];
 
   // 背景（守塔戰場與地圖）由程式現場畫；若放了 art/field_bg.png 或 art/map_bg.png 會改用圖片。
-  const BG_KEYS = ['field_bg', 'map_bg', 'map_bg_zh', 'map_bg_en', 'title_bg', 'boss_bg', 'win_bg', 'carpet', 'room_bg']; // 背景圖和地毯長條圖是 art/<key>.jpg，其他是 art/<key>.png
+  const BG_KEYS = ['field_bg', 'map_bg', 'map_bg_zh', 'map_bg_en', 'map_bg_life', 'title_bg', 'boss_bg', 'win_bg', 'carpet', 'room_bg']; // 背景圖和地毯長條圖是 art/<key>.jpg，其他是 art/<key>.png
   // 卡牌生物的第二、第三型態（art/c_dragon_2.png 這類）：沒有內建圖，沒放檔案時程式會用第一型態的圖
   const STAGE_KEYS = [];
   Object.keys(S).filter((k) => k.startsWith('c_')).forEach((k) => STAGE_KEYS.push(k + '_2', k + '_3'));

@@ -102,6 +102,10 @@ no text, no watermark, centered subject, transparent background, PNG.
 | c_dolphin | 唱歌小海豚 | 音符海豚 | 星海歌王海豚 |
 | c_blockbear | 積木小熊 | 城堡積木熊 | 星光守衛熊 |
 | c_unicorn | 星空小獨角獸 | 星河獨角獸 | 天星獨角獸 |
+| c_ladybug | 彩虹小瓢蟲 | 七彩瓢蟲 | 虹光瓢蟲王 |
+| c_snail | 雨滴小蝸牛 | 露珠蝸牛 | 彩虹雨蝸牛 |
+| c_hedgehog | 栗子小刺蝟 | 松果刺蝟 | 森林守衛刺蝟 |
+| c_deer | 四季小鹿 | 花冠小鹿 | 四季神鹿 |
 
 ## 小圖示
 
@@ -142,6 +146,28 @@ no text, no watermark, centered subject, transparent background, PNG.
 - 英語單字圖，60 張（`毛毛_星語之書單字圖60張_提示詞.md`）：`w_<代號>.png`，透明背景，512×512，一張只畫一樣東西，圖上不能有字母（2026-12-16 已全部換上，遊戲裡縮成 256×256）。代號：ant bird cup dog egg fish goat hat ink jet kite lion monkey nose ox pig queen rabbit sun toy up vest watch fox yoyo zebra cat duck frog bear cow bee apple banana cake milk candy dad mom brother sister grandpa grandma baby eye ear mouth hand standup sitdown listen look bequiet comehere goodjob moonfest halloween christmas newyear teachersday。
 - 數字（one～ten）和顏色（red～brown）不用畫，程式畫的顏料和點點才會準。
 - 單字圖不在啟動時預先讀，出到那一題才讀；讀不到就留著 emoji。
+
+## 生活之書（2026-12-16 加入，圖還沒畫）
+
+13 張：地圖背景 1 張、4 隻生活生物 × 3 個型態。圖還沒放進 `art/` 前，地圖先用數學的 `map_bg`，生物用程式畫的代替圖。畫風跟現在的 3D 絨毛風一樣。生物圖透明背景、1600 原圖、面向右邊；第二、三型態更大、更華麗，但要看得出是同一隻。
+
+| 檔名 | 卡名 | 提示詞 |
+|---|---|---|
+| `art/map_bg_life.jpg` | 冒險地圖「生活之書房間」（1920×1080，不透明） | A cute 3D plush storybook map of a cozy little garden-and-town room inside a magic library: a small flower bed and vegetable garden, a tiny crosswalk with a traffic light, a window showing four seasons, a little music corner with a lamp and shadows, small community houses, a dotted green-and-gold trail with 8 small round spots winding from the bottom-left up to the top-right, ending at a glowing leafy door, no characters, no readable text |
+| `art/c_ladybug.png` | 彩虹小瓢蟲 | A cute 3D plush baby ladybug with rainbow-colored round spots on its red shell, tiny wings buzzing, flying fast pose, facing right |
+| `art/c_ladybug_2.png` | 七彩瓢蟲 | The same ladybug grown bigger, shell glowing with seven bright colors, sparkling trails behind it, facing right |
+| `art/c_ladybug_3.png` | 虹光瓢蟲王 | The same ladybug as a majestic king, a small rainbow crown, shell shining with rainbow light, a rainbow arc behind it, facing right |
+| `art/c_snail.png` | 雨滴小蝸牛 | A cute 3D plush baby snail with a light blue shell carrying little raindrops, sprinkling cool water drops, gentle smile, facing right |
+| `art/c_snail_2.png` | 露珠蝸牛 | The same snail grown bigger, shell covered in shiny dew pearls, a small leaf umbrella, facing right |
+| `art/c_snail_3.png` | 彩虹雨蝸牛 | The same snail as a grand rain guardian, a soft rainbow and gentle rain cloud above its glowing shell, facing right |
+| `art/c_hedgehog.png` | 栗子小刺蝟 | A cute 3D plush baby hedgehog whose spines look like a round chestnut shell, curled half into a ball as a shield, brave pose, facing right |
+| `art/c_hedgehog_2.png` | 松果刺蝟 | The same hedgehog grown bigger, spines like pine-cone scales, holding a small acorn shield, facing right |
+| `art/c_hedgehog_3.png` | 森林守衛刺蝟 | The same hedgehog as a forest guard captain, a leaf cape and a wooden shield with a tree mark, standing tall, facing right |
+| `art/c_deer.png` | 四季小鹿（傳說） | A legendary cute 3D plush baby deer whose little antlers carry a cherry blossom, a green leaf, a maple leaf and a snowflake, gentle glow, shiny rare look, facing right |
+| `art/c_deer_2.png` | 花冠小鹿 | The same deer grown bigger, antlers forming a flower crown with blossoms of all four seasons, petals floating around, facing right |
+| `art/c_deer_3.png` | 四季神鹿 | The same deer as a majestic four-season spirit, large glowing antlers with spring flowers, summer leaves, autumn maple and winter snow, a soft aurora behind it, facing right |
+
+圖放好後要在 `js/data/map-g2-life.js` 加上關卡按鈕位置（`nodePos`），跟英語地圖一樣，等看到圖再調。
 
 ## 我的書房（12 張，2026-12-15 已換上）
 
