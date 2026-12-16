@@ -260,7 +260,7 @@
     const open = m.stages.map((st, i) => i).filter((i) => isUnlocked(c, i).ok);
     const cur = open.find((i) => !stageState(c, m.stages[i].id).stars) ?? (open.length ? open[open.length - 1] : -1); // 第一個還沒過的關；全部過了就站在最後一關
     if (cur < 0) return '';
-    const [x, y] = (m.nodePos || NODE_POS)[cur], hx = Math.min(925, x + 46), hy = y + 6;
+    const [x, y] = (m.nodePos || NODE_POS)[cur], [hx, hy] = m.heroPos ? m.heroPos[cur] : [Math.min(925, x + 46), y + 6]; // 地圖有 heroPos 就站在指定的空位
     return `<img class="map-hero" src="${heroUrl(c)}" alt="" style="left:${(hx / 960) * 100}%;top:${(hy / 484) * 100}%">`;
   };
   const flash = (msg) => {
