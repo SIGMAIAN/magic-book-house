@@ -120,7 +120,7 @@
       B = { child: opts.child, mode, deck: opts.deck.slice(), pile: DK.shuffle(opts.deck), quiz: new DK.Quiz(opts.child, st.topics), weak: st.boss.weak,
         bossHp: bossMax, bossMax, bossShield: 0, hp: HERO_HP, shield: 0, turn: 1, pattern: st.boss.pattern || PATTERN, nextMove: (st.boss.pattern || PATTERN)[0], hand: [], res: { correct: 0, wrong: 0 }, onEnd: opts.onEnd, over: false, name: st.boss.name };
       el('.boss-name').textContent = st.boss.name;
-      el('.boss-fig img').src = DK.Art.url(st.boss.art || 'boss'); // 每本書自己的魔王圖（沒有圖時 art.js 會換成暫代圖） el('.boss-fig img').alt = st.boss.name;
+      el('.boss-fig img').src = DK.Art.url(st.boss.art || 'boss'); el('.boss-fig img').alt = st.boss.name; // 每本書自己的魔王圖（沒有圖時 art.js 會換成暫代圖）
       // 頭目戰主角跟著小孩選的角色（圖、名字、戰鬥訊息）
       const hk = DK.Art.hero(opts.child), hn = (DK.HEROES.find((h) => h.key === hk) || { name: '小狐狸' }).name;
       B.heroName = hn;
