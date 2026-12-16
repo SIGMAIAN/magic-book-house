@@ -138,8 +138,8 @@ no text, no watermark, centered subject, transparent background, PNG.
 
 完整提示詞放在專案資料夾的 `muse-prompts/`（給毛毛用），這裡只列檔名。圖還沒放進 `art/` 前，遊戲用程式畫的代替圖和 emoji。
 
-- 地圖背景和 4 隻英語生物，13 張（`毛毛_星語之書13張_提示詞.md`）：`map_bg_en.jpg`、`c_bee.png`、`c_dolphin.png`、`c_blockbear.png`、`c_unicorn.png`，以及這 4 隻的 `_2`、`_3`。換上 `map_bg_en.jpg` 後，要在 `js/data/map-g2-english.js` 加 `nodePos`，讓關卡按鈕排在畫好的路上。
-- 英語單字圖，60 張（`毛毛_星語之書單字圖60張_提示詞.md`）：`w_<代號>.png`，透明背景，512×512，一張只畫一樣東西，圖上不能有字母。代號：ant bird cup dog egg fish goat hat ink jet kite lion monkey nose ox pig queen rabbit sun toy up vest watch fox yoyo zebra cat duck frog bear cow bee apple banana cake milk candy dad mom brother sister grandpa grandma baby eye ear mouth hand standup sitdown listen look bequiet comehere goodjob moonfest halloween christmas newyear teachersday。
+- 地圖背景和 4 隻英語生物，13 張（`毛毛_星語之書13張_提示詞.md`）：`map_bg_en.jpg`、`c_bee.png`、`c_dolphin.png`、`c_blockbear.png`、`c_unicorn.png`，以及這 4 隻的 `_2`、`_3`。2026-12-16 已換上，關卡按鈕位置寫在 `js/data/map-g2-english.js` 的 `nodePos`。
+- 英語單字圖，60 張（`毛毛_星語之書單字圖60張_提示詞.md`）：`w_<代號>.png`，透明背景，512×512，一張只畫一樣東西，圖上不能有字母（2026-12-16 已全部換上，遊戲裡縮成 256×256）。代號：ant bird cup dog egg fish goat hat ink jet kite lion monkey nose ox pig queen rabbit sun toy up vest watch fox yoyo zebra cat duck frog bear cow bee apple banana cake milk candy dad mom brother sister grandpa grandma baby eye ear mouth hand standup sitdown listen look bequiet comehere goodjob moonfest halloween christmas newyear teachersday。
 - 數字（one～ten）和顏色（red～brown）不用畫，程式畫的顏料和點點才會準。
 - 單字圖不在啟動時預先讀，出到那一題才讀；讀不到就留著 emoji。
 

@@ -2,13 +2,15 @@
 // 108 課綱英語文從三年級才開始；二年級照「新北市國小英語領域課程綱要暨補充規定」第一學習階段（一、二年級），不照任何一家出版社的課本。
 // 墨水怪共用：每一關出的怪物（waves）直接沿用數字之書同一關，怪物難度和數學版完全一樣。
 // 關卡代號用 en-s1～en-s8，跟數學、國語分開存，原本的進度不會被動到。
-// 一開始就開放（跟國語一樣，不用先打完數學）。地圖背景 map_bg_en 還沒畫好前，先用數字之書的背景和按鈕位置。
+// 一開始就開放（跟國語一樣，不用先打完數學）。地圖背景是 map_bg_en（毛毛畫的星語書房，2026-12-16 換上）。
 (function (DK) {
   const math = DK.MAPS['g2-math-1'];
   const W = (i) => JSON.parse(JSON.stringify(math.stages[i].waves));
   const ALL = { enLetter: 1, enCase: 1, enSound: 1, enWord: 1 };
   DK.MAPS['g2-en-1'] = {
     id: 'g2-en-1', grade: 2, subject: 'english', element: 'english', book: '星語之書', short: '英語', name: '星語之書房間', sub: '二年級英語・上學期', bg: 'map_bg_en', glyphs: ['A b C', 'Hi!'],
+    // 關卡按鈕排在 map_bg_en 畫好的踏石路上：1～4 關和菁英怪在踏石上，第 6 關在路的盡頭，第 7 關在星星右邊，亂碼墨水王在星星門正中間
+    nodePos: [[407, 444], [481, 400], [581, 396], [669, 370], [742, 277], [838, 241], [885, 137], [783, 123]],
     stages: [
       { id: 'en-s1', name: '字母小徑', kind: 'td', topics: { enLetter: 1 }, waves: W(0) },
       { id: 'en-s2', name: '大小寫魔鏡', kind: 'td', topics: { enCase: 3, enLetter: 1 }, waves: W(1) },
