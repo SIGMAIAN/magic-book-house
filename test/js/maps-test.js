@@ -6,10 +6,11 @@
   const copy = (o) => JSON.parse(JSON.stringify(o));
 
   // base：借用的二上地圖；plan：8 關的名稱和題目主題（主題用單元名稱寫，[名稱, 權重]）
-  const makeMap = (id, base, short, sub, bank, stagePrefix, plan) => {
+  // more：要另外改的地圖欄位（社會、自然借生活之書的地圖時，改成自己的屬性和書名）
+  const makeMap = (id, base, short, sub, bank, stagePrefix, plan, more) => {
     const b = DK.MAPS[base];
-    const topicKey = (u) => (bank === 'math_2b' ? u : TB.topic(bank, u));
-    const m = Object.assign(copy({ ...b, stages: [] }), { id, short, sub, semester: sub });
+    const topicKey = (u) => (TB.banks[bank] ? TB.topic(bank, u) : u); // 數學是程式組題，直接寫主題代號
+    const m = Object.assign(copy({ ...b, stages: [] }), { id, short, sub, semester: sub }, more || {});
     m.stages = b.stages.map((s, i) => {
       const p = plan[i], st = copy(s);
       delete st.firstReward;
@@ -71,14 +72,119 @@
     ]),
   ];
 
+  // ===== 三年級（三上、三下）：國語、數學、英語、社會、自然 =====
+  // 社會、自然三年級才分開，測試版先打開這兩個屬性（只在測試版；正式版還是「之後開放」）
+  DK.ELEMENTS.social.active = true;
+  DK.ELEMENTS.science.active = true;
+  const SOCIAL = { element: 'social', subject: 'social', book: '世界之書', name: '世界之書房間' };
+  const SCIENCE = { element: 'science', subject: 'science', book: '森林之書', name: '森林之書房間' };
+  const unitsOf = (bank) => TB.banks[bank].units.map((u) => u[0]);
+  const w1 = (list) => list.map((u) => [u, 1]);
+
+  const zh3 = (l, semName) => makeMap(`g3${l}-zh`, 'g2-zh-1', '國語', `三年級國語・${semName}`, `chinese_3${l}`, `g3${l}-zh`, [
+    ['注音小徑', [['注音', 1]]],
+    ['部首魔法陣', [['部首', 3], ['注音', 1]]],
+    ['筆畫階梯', [['筆畫', 3], ['部首', 1]]],
+    ['語詞花園', [['語詞', 3], ['筆畫', 1]]],
+    ['菁英怪來襲', w1(['注音', '部首', '筆畫', '語詞'])],
+    ['詞語魔法屋', w1(['相反詞', '相似詞', '量詞', '成語', '語詞'])],
+    ['句子工坊', [['標點符號', 1], ['句型', 1], ['閱讀', 2], ['句子排序', 1], ['句子判斷', 1]]],
+    ['錯字墨水王', w1(unitsOf(`chinese_3${l}`))],
+  ]);
+  const ma3 = (l, semName, plan) => makeMap(`g3${l}-math`, 'g2-math-1', '數學', `三年級數學・${semName}`, `math_3${l}`, `g3${l}-ma`,
+    plan.map(([n, t]) => [n, t.map(([k, w]) => [`g3${l}-${k}`, w])]));
+  const maAll3a = w1(['num10000', 'addsub4', 'multiply', 'divide', 'length', 'time', 'shapes']);
+  const maAll3b = w1(['multiply', 'divide', 'fraction', 'decimal', 'circle', 'capweight', 'stats']);
+  const plan10 = (U, names, boss) => [
+    [names[0], [[U[0], 1]]],
+    [names[1], [[U[1], 3], [U[0], 1]]],
+    [names[2], [[U[2], 3], [U[1], 1]]],
+    [names[3], [[U[3], 2], [U[4], 2]]],
+    ['菁英怪來襲', w1(U.slice(0, 5))],
+    [names[4], [[U[5], 2], [U[6], 2]]],
+    [names[5], U.slice(7).map((u) => [u, U.length === 10 ? 1 : 2])],
+    [boss, w1(U)],
+  ];
+
+  const g3a = [
+    ma3('a', '上學期', [
+      ['一萬以內的數', [['num10000', 1]]],
+      ['四位數加減', [['addsub4', 3], ['num10000', 1]]],
+      ['乘法魔法桌', [['multiply', 3], ['addsub4', 1]]],
+      ['除法分糖果', [['divide', 3], ['multiply', 1]]],
+      ['菁英怪來襲', w1(['num10000', 'addsub4', 'multiply', 'divide'])],
+      ['公分毫米和時間', [['length', 2], ['time', 2]]],
+      ['角與四邊形', [['shapes', 3], ['length', 1]]],
+      ['算盤蟲王', maAll3a],
+    ]),
+    zh3('a', '上學期'),
+    makeMap('g3a-en', 'g2-en-1', '英語', '三年級英語・上學期', 'english_3a', 'g3a-en', [
+      ['單字小徑', [['單字', 1]]],
+      ['聽力泡泡池', [['聽力', 3], ['單字', 1]]],
+      ['拼字魔鏡', [['拼字', 3], ['單字', 1]]],
+      ['字母和發音', [['字母', 1], ['自然發音', 2], ['單字', 1]]],
+      ['菁英怪來襲', w1(['單字', '聽力', '拼字', '自然發音'])],
+      ['招呼廣場', [['句子', 3], ['句子判斷', 1]]],
+      ['教室小劇場', [['教室用語', 2], ['句子排序', 1], ['句子', 1]]],
+      ['亂碼墨水王', w1(unitsOf('english_3a'))],
+    ]),
+    makeMap('g3a-so', 'g2-life-1', '社會', '三年級社會・上學期', 'social_3a', 'g3a-so',
+      plan10(unitsOf('social_3a'), ['我的家庭', '家庭分工', '我們的學校', '班級和安全', '朋友和作息', '學校附近和規範'], '邋遢墨水王'), SOCIAL),
+    makeMap('g3a-sc', 'g2-life-1', '自然', '三年級自然・上學期', 'science_3a', 'g3a-sc', (() => { const U = unitsOf('science_3a'); return [
+      ['植物的身體', [[U[0], 1]]],
+      ['植物的生長', [[U[1], 3], [U[0], 1]]],
+      ['溫度計', [[U[2], 3], [U[1], 1]]],
+      ['水的三態', [[U[3], 3], [U[2], 1]]],
+      ['菁英怪來襲', w1(U.slice(0, 4))],
+      ['磁鐵和測量', [[U[4], 2], [U[5], 2]]],
+      ['物品與材料', [[U[6], 3], [U[4], 1]]],
+      ['邋遢墨水王', w1(U)],
+    ]; })(), SCIENCE),
+  ];
+  const g3b = [
+    ma3('b', '下學期', [
+      ['乘法練習場', [['multiply', 1]]],
+      ['除法魔法桌', [['divide', 3], ['multiply', 1]]],
+      ['分數披薩', [['fraction', 3], ['divide', 1]]],
+      ['一位小數', [['decimal', 3], ['fraction', 1]]],
+      ['菁英怪來襲', w1(['multiply', 'divide', 'fraction', 'decimal'])],
+      ['圓和容量重量', [['circle', 2], ['capweight', 2]]],
+      ['統計表', [['stats', 3], ['capweight', 1]]],
+      ['算盤蟲王', maAll3b],
+    ]),
+    zh3('b', '下學期'),
+    makeMap('g3b-en', 'g2-en-1', '英語', '三年級英語・下學期', 'english_3b', 'g3b-en', [
+      ['單字小徑', [['單字', 1]]],
+      ['聽力泡泡池', [['聽力', 3], ['單字', 1]]],
+      ['拼字魔鏡', [['拼字', 3], ['單字', 1]]],
+      ['星期和發音', [['星期', 2], ['自然發音', 1], ['單字', 1]]],
+      ['菁英怪來襲', w1(['單字', '聽力', '拼字', '星期', '自然發音'])],
+      ['城市廣場', [['句子', 2], ['地點與交通', 2]]],
+      ['教室小劇場', w1(['教室用語', '句子排序', '句子判斷', '句子'])],
+      ['亂碼墨水王', w1(unitsOf('english_3b'))],
+    ]),
+    makeMap('g3b-so', 'g2-life-1', '社會', '三年級社會・下學期', 'social_3b', 'g3b-so',
+      plan10(unitsOf('social_3b'), ['家鄉和地名', '地圖與方位', '生活與產業', '節慶和古蹟', '機構和自然環境', '交通和族群'], '邋遢墨水王'), SOCIAL),
+    makeMap('g3b-sc', 'g2-life-1', '自然', '三年級自然・下學期', 'science_3b', 'g3b-sc', (() => { const U = unitsOf('science_3b'); return [
+      ['動物的身體', [[U[0], 1]]],
+      ['動物的生活', [[U[1], 3], [U[0], 1]]],
+      ['天氣的變化', [[U[2], 3], [U[1], 1]]],
+      ['空氣', [[U[3], 2], [U[2], 1]]],
+      ['菁英怪來襲', w1(U.slice(0, 4))],
+      ['光與影子', [[U[4], 3], [U[3], 1]]],
+      ['聲音', [[U[5], 3], [U[4], 1]]],
+      ['邋遢墨水王', w1(U)],
+    ]; })(), SCIENCE),
+  ];
+
   // 年級學期清單：maps 是空的表示還在準備
   DK.TEST_SEMS = [
     { id: '1a', name: '一年級上學期', maps: [] },
     { id: '1b', name: '一年級下學期', maps: [] },
     { id: '2a', name: '二年級上學期', maps: ['g2-math-1', 'g2-zh-1', 'g2-en-1', 'g2-life-1'], note: '和正式版同一套題目' },
     { id: '2b', name: '二年級下學期', maps: g2b },
-    { id: '3a', name: '三年級上學期', maps: [] },
-    { id: '3b', name: '三年級下學期', maps: [] },
+    { id: '3a', name: '三年級上學期', maps: g3a },
+    { id: '3b', name: '三年級下學期', maps: g3b },
     { id: '4a', name: '四年級上學期', maps: [] },
     { id: '4b', name: '四年級下學期', maps: [] },
     { id: '5a', name: '五年級上學期', maps: [] },
