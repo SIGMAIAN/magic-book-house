@@ -63,7 +63,8 @@
 
   const act = (id, fast) => {
     const b = B, c = DK.CARDS[id], bt = c.battle, pw = DK.cardPower(b.child, id);
-    const weak = c.element === b.weak ? 1.5 : 1, bonus = fast ? 1.2 : 1;
+    const weak = c.element === b.weak ? 1.5 : 1, bonus = (fast ? 1.2 : 1) * (bt.kind === 'support' ? 1 : 1 + (b.boost || 0)); // 輔助卡（mbh-v30）讓下一張卡更強
+    if (bt.kind !== 'support') b.boost = 0;
     pose('.hero-fig', 'cast', 550); // 主角舉起魔法書施法
     if (bt.kind === 'attack') {
       const hits = bt.hits || 1; let total = 0;
@@ -81,6 +82,9 @@
     } else if (bt.kind === 'heal') {
       const h = Math.min(HERO_HP - b.hp, Math.round(bt.power * pw.mult * bonus)); b.hp += h; num('.hero-fig', `+${h}`, 'heal');
       log(`<b>${DK.cardName(b.child, id)}</b> 補回 ${h} 點體力！`);
+    } else if (bt.kind === 'support') {
+      b.boost = bt.boost || 0.5; num('.hero-fig', `下一張 +${Math.round(b.boost * 100)}%`, 'heal');
+      log(`<b>${DK.cardName(b.child, id)}</b> 撒下花瓣光環，下一張卡的效果變強了！`);
     }
     DK.Sound.pop(); render();
     if (b.bossHp <= 0) finish(true);

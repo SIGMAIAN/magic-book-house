@@ -605,3 +605,43 @@ code { background: #fff; padding: 1px 5px; border-radius: 5px; font-size: 13px; 
   .daily-list li { padding: 5px 10px; grid-template-columns: 1fr 120px 76px; }
   .daily-list b { font-size: 16px; }
 }
+
+/* ---------- 合成（mbh-v30） ---------- */
+.bar h2 .collect-count { font-size: 13px; font-weight: 700; color: var(--deep); margin-left: 6px; }
+.card-tags .role.support { background: #ffe6f6; }
+.bcard.support .eff { color: #c0399a; }
+.lock-btn { position: absolute; top: 20px; right: 4px; width: 30px; height: 30px; padding: 3px; border-radius: 50%; border: 2px solid var(--line); background: #fff; cursor: pointer; opacity: .45; z-index: 2; }
+.lock-btn img { width: 100%; height: 100%; }
+.lock-btn.on { opacity: 1; border-color: var(--choco); background: #fff3c4; }
+#screen-synth { display: flex; flex-direction: column; }
+.synth-wrap { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 12px; padding: 8px 14px 14px; }
+.synth-pick { overflow-y: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-content: start; padding: 8px 6px 6px 2px; }
+.mini-card.off { opacity: .45; cursor: not-allowed; }
+.synth-table { background: #fff; border: 4px solid var(--choco); border-radius: 22px; box-shadow: 0 6px 0 var(--choco); padding: 12px 14px; display: flex; flex-direction: column; align-items: center; gap: 8px; overflow-y: auto; }
+.synth-slots { display: flex; align-items: center; gap: 10px; }
+.synth-slot { width: 130px; height: 150px; border: 3px dashed var(--line); border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-size: 13px; }
+.synth-slot.filled { border-style: solid; border-color: var(--deep); background: #f6f1ff; cursor: pointer; }
+.synth-slot img { width: 84px; height: 84px; } .synth-slot b { font-size: 14px; }
+.synth-plus { font-size: 28px; font-weight: 700; color: var(--deep); }
+.synth-recipe { color: #b5338a; font-weight: 700; margin: 0; text-align: center; }
+.synth-ask { margin: 0; font-weight: 700; }
+.synth-up { gap: 8px; }
+.synth-shards { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; font-size: 14px; }
+.synth-shards img { width: 30px; height: 30px; }
+.synth-shards .stepper { display: inline-flex; align-items: center; gap: 6px; }
+.synth-shards small { width: 100%; text-align: center; opacity: .8; }
+.synth-msg { margin: 0; min-height: 20px; font-size: 13px; color: #9a4b00; text-align: center; }
+.synth-go { min-width: 160px; }
+#synthWarn .msg p { margin: 6px 0; max-width: 460px; line-height: 1.45; }
+.synth-res img { width: 120px; height: 120px; }
+.synth-res.ok img { animation: tapHop .7s ease-out; }
+.synth-res h3 { margin: 4px 0; }
+.synth-res p { margin: 4px 0; }
+.recipe-panel { width: 640px; max-height: 500px; display: flex; flex-direction: column; }
+.recipe-count { margin: 0 0 6px; font-weight: 700; color: var(--deep); }
+.recipe-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; text-align: left; }
+.recipe-list li { display: flex; align-items: center; gap: 8px; border: 2px solid var(--line); border-radius: 14px; padding: 4px 8px; font-size: 13px; }
+.recipe-list li img { width: 44px; height: 44px; flex: none; }
+.recipe-list li span { display: flex; flex-direction: column; }
+.recipe-list li.shadow img { filter: brightness(0) opacity(.3); }
+.recipe-list li.big { border-style: dashed; }

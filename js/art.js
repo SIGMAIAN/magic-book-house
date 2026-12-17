@@ -521,6 +521,38 @@
   // 可以選的主角（存在小孩資料的 hero 欄位；沒有選過的舊存檔用小狐狸）
   DK.HEROES = [{ key: 'fox', name: '小狐狸' }, { key: 'cat', name: '小貓咪' }, { key: 'owl', name: '貓頭鷹' }, { key: 'bear', name: '小熊' }];
 
+  // 合成那一批的 27 張新卡（mbh-v30）：毛毛的圖還沒放進 art/ 之前用的暫代圖。
+  // 圓圓的毛絨小生物，顏色照書本、耳朵／翅膀照家族，肚子上寫卡名的第一個字。放了 art/c_squirrel.png 這類檔案就會自動換掉。
+  const standIn = (ch, body, belly, family) => {
+    const ears = {
+      sky: `<path d="M24 52 Q4 40 10 26 Q22 34 30 46 Z M76 52 Q96 40 90 26 Q78 34 70 46 Z" fill="${belly}" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>`,
+      water: `<path d="M22 62 Q8 60 6 70 Q16 74 26 70 Z M78 62 Q92 60 94 70 Q84 74 74 70 Z" fill="${belly}" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/><circle cx="82" cy="24" r="4" fill="#bfe6ff" stroke="${O}" stroke-width="1.6"/><circle cx="90" cy="34" r="2.6" fill="#bfe6ff" stroke="${O}" stroke-width="1.4"/>`,
+      land: `<circle cx="30" cy="30" r="9" fill="${body}" stroke="${O}" stroke-width="2.4"/><circle cx="70" cy="30" r="9" fill="${body}" stroke="${O}" stroke-width="2.4"/><circle cx="30" cy="30" r="4.5" fill="${belly}"/><circle cx="70" cy="30" r="4.5" fill="${belly}"/>`,
+      myth: `<path d="M50 6 L56 28 L44 28 Z" fill="#ffd166" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/>${sparkle(24, 22, 0.6)}${sparkle(78, 18, 0.5, '#ffc6e0')}`,
+    }[family] || '';
+    return svg(`${circle()}${ears}
+      <ellipse cx="50" cy="56" rx="28" ry="26" fill="${body}" stroke="${O}" stroke-width="2.6"/>
+      <ellipse cx="50" cy="66" rx="16" ry="12" fill="${belly}"/>
+      ${eyes(40, 60, 50, 3.4)}
+      <ellipse cx="31" cy="57" rx="4" ry="2.4" fill="#ffb199"/><ellipse cx="69" cy="57" rx="4" ry="2.4" fill="#ffb199"/>
+      <path d="M46 57 Q50 60 54 57" fill="none" stroke="${O}" stroke-width="1.8" stroke-linecap="round"/>
+      <text x="50" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="${O}" font-family="sans-serif">${ch}</text>`);
+  };
+  const BOOK_TINT = { math: ['#c9b6ff', '#f1ebff'], chinese: ['#ffd77a', '#fff4d6'], english: ['#a9d8f7', '#e6f4ff'], life: ['#b6e39a', '#eefae4'] };
+  [
+    ['c_squirrel', '時', 'math', 'land'], ['c_rhino', '積', 'math', 'land'], ['c_piggy', '存', 'math', 'land'],
+    ['c_monkey', '毛', 'chinese', 'land'], ['c_magpie', '窗', 'chinese', 'sky'], ['c_goldfish', '書', 'chinese', 'water'], ['c_stonelion', '印', 'chinese', 'land'],
+    ['c_butterfly', '字', 'english', 'sky'], ['c_alpaca', '熱', 'english', 'sky'], ['c_otter', '貝', 'english', 'water'], ['c_parrot', '學', 'english', 'sky'],
+    ['c_hippo', '牙', 'life', 'water'], ['c_zebra', '斑', 'life', 'land'], ['c_lamb', '雲', 'life', 'sky'], ['c_mole', '種', 'life', 'land'],
+    ['c_paperdragon', '摺', 'math', 'sky'], ['c_narwhal', '冰', 'math', 'water'], ['c_seadragon', '珍', 'math', 'water'], ['c_honeybear', '蜂', 'math', 'land'],
+    ['c_castleturtle', '堡', 'math', 'water'], ['c_hawk', '星', 'math', 'sky'], ['c_cloudpony', '雲', 'math', 'sky'], ['c_thunderbee', '雷', 'math', 'sky'],
+    ['c_duckling', '荷', 'chinese', 'water'], ['c_redpanda', '功', 'chinese', 'land'], ['c_starwhale', '星', 'english', 'water'], ['c_flowerfairy', '花', 'english', 'myth'],
+  ].forEach(([k, ch, el, fam]) => { const t = BOOK_TINT[el]; S[k] = standIn(ch, t[0], t[1], fam); });
+  // 魔法碎片（合成失敗得到，放進合成讓下一次比較容易成功）
+  S.shard = svg(`<path d="M50 8 L74 34 L62 90 L38 90 L26 34 Z" fill="#c9b6ff" stroke="${O}" stroke-width="3.2" stroke-linejoin="round"/>
+    <path d="M50 8 L56 34 L50 90 M50 8 L44 34 L50 90 M26 34 L74 34" fill="none" stroke="${O}" stroke-width="1.6" opacity=".55"/>
+    <path d="M38 30 L46 16 L48 30 Z" fill="#fff" opacity=".7"/>${sparkle(80, 18, 0.7)}${sparkle(20, 70, 0.5, '#ffc6e0')}`);
+
   // 背景（守塔戰場與地圖）由程式現場畫；若放了 art/field_bg.png 或 art/map_bg.png 會改用圖片。
   const BG_KEYS = ['field_bg', 'map_bg', 'map_bg_zh', 'map_bg_en', 'map_bg_life', 'title_bg', 'boss_bg', 'win_bg', 'carpet', 'room_bg']; // 背景圖和地毯長條圖是 art/<key>.jpg，其他是 art/<key>.png
   // 卡牌生物的第二、第三型態（art/c_dragon_2.png 這類）：沒有內建圖，沒放檔案時程式會用第一型態的圖

@@ -271,7 +271,7 @@
         const comboMult = 1 + 0.15 * Math.min(this.combo, 4);
         tw.chargeMax = tw.charge = tw.card.td.charge * comboMult; tw.flash = 0.6;
         this.fx.push({ kind: 'ring', x: tw.x, y: tw.y - 6, r: 70, t: 0.45, c: '#ffd166' });
-        if (tw.card.td.heal) { const before = this.cakes; this.cakes = Math.min(MAX_CAKES, this.cakes + tw.card.td.heal); if (this.cakes > before) this.float(tw.x, tw.y - 50, '+1 書頁', '#ef476f'); }
+        if (tw.card.td.heal) { const before = this.cakes; this.cakes = Math.min(MAX_CAKES, this.cakes + tw.card.td.heal); if (this.cakes > before) this.float(tw.x, tw.y - 50, `+${this.cakes - before} 書頁`, '#ef476f'); }
       }) });
     }
     askElite(mon) {
@@ -320,6 +320,24 @@
       mon.hp -= d; mon.hit = 0.12;
       if (mon.hp <= 0) this.kill(mon);
     }
+    // 新能力（mbh-v30）：定身、擊退、閃電。打中之後才發動
+    hitExtra(m, td, dmg) {
+      if (!td) return;
+      const big = m.type === 'elite' || m.boss;
+      if (td.stun && !m.dead && !(m.stunCd > 0)) { // 定住：同一隻 3 秒內不會再被定住
+        m.stunT = td.stun; m.stunCd = 3; this.float(m.x, m.y - 46, '定住了！', '#c98a00');
+      }
+      if (td.knock && !m.dead) { // 擊退：往回推一小段，不會推出起點；精英怪和小頭目只推一半
+        const k = td.knock * (big ? 0.5 : 1);
+        if (m.fly) m.fd = Math.max(0, m.fd - k); else m.d = Math.max(0, m.d - k);
+        this.fx.push({ kind: 'ring', x: m.x, y: m.y, r: 30, t: 0.25, c: '#ffb703' });
+      }
+      if (td.chain) { // 閃電：從被打中的那隻跳到旁邊最近的墨水怪，傷害 6 成
+        const near = this.mons.filter((o) => o !== m && !o.dead && (!o.hidden || td.seeGhost) && Math.hypot(o.x - m.x, o.y - m.y) <= 120)
+          .sort((p, q) => Math.hypot(p.x - m.x, p.y - m.y) - Math.hypot(q.x - m.x, q.y - m.y)).slice(0, td.chain);
+        near.forEach((o) => { this.fx.push({ kind: 'bolt', x: m.x, y: m.y - 10, x2: o.x, y2: o.y - 10, t: 0.25 }); this.damage(o, dmg * 0.6, false, Object.assign({}, td, { chain: 0 })); });
+      }
+    }
     kill(mon) {
       if (mon.dead) return;
       mon.dead = true; this.res.killed++; DK.Sound.pop();
@@ -342,9 +360,10 @@
       for (const m of this.mons) {
         if (m.dead) continue;
         if (m.slowT > 0) m.slowT -= dt; else m.slowF = 1;
+        if (m.stunT > 0) m.stunT -= dt; if (m.stunCd > 0) m.stunCd -= dt; // 定身（mbh-v30）
         m.wob += dt * 8; if (m.hit > 0) m.hit -= dt; if (m.chomp > 0) m.chomp -= dt;
         if (m.stopGo) { m.sgT += dt; const cyc = m.sgT % 3.6; m.stopped = cyc > 2.2; } // 走 2.2 秒、停 1.4 秒
-        const v = m.stopped ? 0 : m.speed * m.slowF * dt;
+        const v = m.stopped || m.stunT > 0 ? 0 : m.speed * m.slowF * dt;
         if (m.fly) { // 紙飛機：直線飛，進度換算成地毯上的距離（給塔判斷誰跑最前面）
           m.fd += v; const f = Math.min(1, m.fd / FLY.len);
           m.x = FLY.x1 + (FLY.x2 - FLY.x1) * f; m.y = FLY.y1 + (FLY.y2 - FLY.y1) * f; m.dir = 1; m.d = f * totalLen;
@@ -361,6 +380,8 @@
           this.updateHud();
         }
       }
+      // 光環（mbh-v30）：有光環的生物充能時，旁邊的塔打得比較快
+      const auras = this.towers.filter((a) => a.card.td.aura && a.charge > 0);
       for (const tw of this.towers) {
         tw.bob += dt * 3; if (tw.flash > 0) tw.flash -= dt; if (tw.kick > 0) tw.kick -= dt;
         if (tw.charge <= 0) continue;
@@ -368,10 +389,11 @@
         if (tw.cd > 0) continue;
         const td = tw.card.td, inRange = this.mons.filter((m) => !m.dead && (!m.hidden || td.seeGhost) && Math.hypot(m.x - tw.x, m.y - tw.y) <= td.range);
         if (!inRange.length) continue;
-        tw.cd = td.rate; tw.kick = 0.25;
+        const aura = auras.reduce((best, a) => (a !== tw && Math.hypot(a.x - tw.x, a.y - tw.y) <= (a.card.td.auraR || 0) ? Math.max(best, a.card.td.aura) : best), 1);
+        tw.cd = td.rate / aura; tw.kick = 0.25;
         const dmg = td.dmg * tw.mult * (1 + 0.1 * Math.min(this.combo, 5));
         if (td.all) {
-          inRange.forEach((m) => { this.damage(m, dmg, false, td); if (td.slow) { m.slowF = td.slow; m.slowT = 1.5; } });
+          inRange.forEach((m) => { this.damage(m, dmg, false, td); if (td.slow) { m.slowF = td.slow; m.slowT = 1.5; } this.hitExtra(m, td, dmg); });
           this.fx.push({ kind: 'ring', x: tw.x, y: tw.y, r: td.range, t: 0.4 });
         } else {
           const target = inRange.sort((a, b) => b.d - a.d)[0];
@@ -388,6 +410,7 @@
           if (s.splash) { this.mons.forEach((m) => { if (!m.dead && (!m.hidden || s.td.seeGhost) && Math.hypot(m.x - tx, m.y - ty) <= s.splash) this.damage(m, s.dmg, false, s.td); }); this.fx.push({ kind: 'ring', x: tx, y: ty, r: s.splash, t: 0.3 }); }
           else this.damage(s.target, s.dmg, false, s.td);
           if (s.slow && !s.target.dead) { s.target.slowF = s.slow; s.target.slowT = 2; }
+          this.hitExtra(s.target, s.td, s.dmg);
         } else { s.x += (dx / dist) * step; s.y += (dy / dist) * step; }
       }
       this.shots = this.shots.filter((s) => !s.done);
@@ -491,6 +514,7 @@
         if (m.dir < 0) ctx.scale(-1, 1);
         if (m.hidden) ctx.globalAlpha = 0.14 + 0.06 * Math.sin(m.wob); // 隱形中：只看得到淡淡的影子
         if (m.slowF < 1) { ctx.fillStyle = 'rgba(160,231,216,.55)'; ctx.beginPath(); ctx.ellipse(0, s * 0.35, s * 0.55, s * 0.18, 0, 0, 7); ctx.fill(); }
+        if (m.stunT > 0) { ctx.fillStyle = '#ffd166'; ctx.strokeStyle = '#3d2c5e'; ctx.lineWidth = 1.5; for (let j = 0; j < 3; j++) { const ang = m.wob * 0.6 + j * 2.09; ctx.beginPath(); ctx.arc(Math.cos(ang) * s * 0.35, -s * 0.55 + Math.sin(ang) * 5, 4.5, 0, 7); ctx.fill(); ctx.stroke(); } } // 定身：頭上轉圈圈的小星星
         // 腳底當支點做壓扁、搖擺（算盤蟲縮成一團也在這裡）；被打到時再多壓一下
         let sx = pose.sx, sy = pose.sy; if (hitK && !calm) { sx *= 1 + 0.1 * hitK; sy *= 1 - 0.1 * hitK; }
         ctx.translate(0, s / 2 - 8); ctx.rotate(pose.rot); ctx.scale(sx, sy); ctx.translate(0, -(s / 2 - 8));
@@ -552,6 +576,11 @@
           ctx.save(); ctx.globalAlpha = 0.5 * (1 - q); ctx.fillStyle = '#6a4fb0';
           for (let j = 0; j < 5; j++) { const a = j * 1.257 + 0.4, r = f.size * (0.2 + 0.45 * q); ctx.beginPath(); ctx.arc(f.x + Math.cos(a) * r, f.y - 8 + Math.sin(a) * r * 0.7, f.size * 0.13 * (1 - 0.5 * q), 0, 7); ctx.fill(); }
           ctx.restore(); ctx.globalAlpha = 1; continue;
+        }
+        if (f.kind === 'bolt') { // 閃電：折線
+          ctx.strokeStyle = '#ffe27a'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(f.x, f.y);
+          for (let j = 1; j < 4; j++) { const q = j / 4; ctx.lineTo(f.x + (f.x2 - f.x) * q + (j % 2 ? 8 : -8), f.y + (f.y2 - f.y) * q + (j % 2 ? -8 : 8)); }
+          ctx.lineTo(f.x2, f.y2); ctx.stroke();
         }
         if (f.kind === 'ring') { ctx.strokeStyle = f.c || '#ffffff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(f.x, f.y, f.r * (1.1 - f.t), 0, 7); ctx.stroke(); }
         if (f.kind === 'text') { ctx.font = '700 18px Huninn, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = '#fff'; ctx.strokeText(f.text, f.x, f.y); ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y); }

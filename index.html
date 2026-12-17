@@ -111,9 +111,15 @@
 
     <!-- 卡牌圖鑑 -->
     <section id="screen-cards" class="screen hidden">
-      <header class="bar"><button class="btn ghost" data-go="map" type="button">返回地圖</button><h2>卡牌圖鑑</h2><button class="btn small primary" id="btnOpenPack" type="button"></button></header>
+      <header class="bar"><button class="btn ghost" data-go="map" type="button">返回地圖</button><h2>卡牌圖鑑 <small class="collect-count"></small></h2><button class="btn small" id="btnSynth" type="button">合成</button><button class="btn small primary" id="btnOpenPack" type="button"></button></header>
       <div class="elements"></div>
       <div class="collection"></div>
+    </section>
+
+    <!-- 合成（mbh-v30）：選兩張卡合成；機率只在背後運作，畫面上不顯示 -->
+    <section id="screen-synth" class="screen hidden">
+      <header class="bar"><button class="btn ghost" data-go="cards" type="button">返回圖鑑</button><h2>合成</h2><button class="btn small" id="btnRecipeBook" type="button">配方書</button></header>
+      <div class="synth-wrap"><div class="synth-pick"></div><div class="synth-table"></div></div>
     </section>
 
     <!-- 打開神秘書頁（卡包） -->
@@ -141,6 +147,9 @@
       <div class="parent"></div>
     </section>
 
+    <div class="overlay hidden" id="synthWarn"><div class="panel"><h3>合成前看一下</h3><div class="msg"></div><div class="row center"><button class="btn primary" data-yes type="button">確定合成</button><button class="btn ghost" data-no type="button">再想想</button></div></div></div>
+    <div class="overlay hidden" id="synthResult"><div class="panel"><div class="synth-res"></div><div class="row center"><button class="btn primary" data-again type="button">再合成一次</button><button class="btn ghost" data-cards type="button">去看圖鑑</button></div></div></div>
+    <div class="overlay hidden" id="recipeBook"><div class="panel recipe-panel"><h3>配方書</h3><p class="recipe-count"></p><ul class="recipe-list"></ul><div class="row center"><button class="btn" data-close type="button">關起來</button></div></div></div>
     <div class="overlay hidden" id="confirmBox"><div class="panel"><p class="msg"></p><div class="row center"><button class="btn danger" data-yes type="button">確定</button><button class="btn ghost" data-no type="button">取消</button></div></div></div>
   </div>
   <div id="rotate" class="hidden"><div><p>請把手機<b>橫過來</b>玩</p><button class="btn" id="btnRotateOk" type="button">直接玩</button></div></div>
@@ -171,6 +180,7 @@
 <script src="js/modes/td.js"></script>
 <script src="js/modes/boss.js"></script>
 <script src="js/ui/screens.js"></script>
+<script src="js/ui/synth.js"></script>
 <script src="js/ui/room.js"></script>
 <script src="js/main.js"></script>
 </body>

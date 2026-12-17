@@ -1,7 +1,7 @@
 // 存檔。從一開始就支援「一個家長帳號、多個小孩」。
 // 結構：
 //   SaveData = { schema, parent:{uid,displayName,mode:'local'|'cloud'}, activeChildId, children:{[id]:Child} }
-//   Child = { id, name, avatar, createdAt, updatedAt, progress, cards, fragments, packs, adaptive, review, stats, settings }
+//   Child = { id, name, avatar, createdAt, updatedAt, progress, cards, fragments, packs, adaptive, review, stats, settings, room, daily, taskStars, magicShards, recipesFound }
 // 兩種存法：
 //   LocalAdapter：存在這台裝置（localStorage；不能用時改存記憶體）。
 //   FirebaseAdapter：家長 Google 登入後，存到 Firestore parents/{uid} 與 parents/{uid}/children/{childId}。
@@ -28,6 +28,8 @@
       room: { open: false, items: {}, trophies: {}, day: '', news: [] },
       // 每日任務板（欄位說明在 js/data/daily.js）；舊存檔沒有這兩個欄位時，migrate 會自動補上
       daily: { day: '', tasks: [], bonus: false }, taskStars: 0,
+      // 合成（mbh-v30）：魔法碎片（合成失敗得到，放進合成讓下一次比較容易成功）、配方書裡發現過的配方；卡片上鎖記在 cards[k].locked
+      magicShards: 0, recipesFound: [],
     };
   };
   // 完全沒進度的角色：沒過關、沒答過題、沒錯題、沒開過卡包（新角色送的 1 個卡包還在）

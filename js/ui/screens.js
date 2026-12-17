@@ -380,6 +380,8 @@
     const c = child();
     $('#btnOpenPack').innerHTML = `打開神秘書頁（${c.packs}）`;
     $('#btnOpenPack').disabled = !c.packs;
+    const col = DK.Synth.collect(c);
+    $('#screen-cards .collect-count').textContent = `二上收集 ${col.have}/${col.total}`;
     $('#screen-cards .elements').innerHTML = Object.entries(DK.ELEMENTS).map(([k, e]) => {
       const n = c.stats.byElement[k] || 0, bonus = Math.min(30, Math.floor(n / 10));
       return `<div class="el ${e.active ? '' : 'off'}" style="--el:${e.color}"><b>${e.name}屬性</b><span>${e.active ? `答對 ${n} 題・卡牌 +${bonus}%` : '之後開放'}</span></div>`;
@@ -395,7 +397,7 @@
       }
       if (!own) {
         return `<div class="card unknown r${card.rarity}" style="--el:${el}"><div class="card-top"><span>${DK.RARITY[card.rarity]}</span><span></span></div>
-          <img src="${DK.Art.url(card.art)}" alt=""><b>？？？</b><p>${card.bossOnly ? `打倒${card.bossFrom || '頭目'}才拿得到` : '打開神秘書頁可能得到牠的蛋'}</p></div>`;
+          <img src="${DK.Art.url(card.art)}" alt=""><b>？？？</b><p>${card.synth ? '合成才拿得到' : card.bossOnly ? `打倒${card.bossFrom || '頭目'}才拿得到` : '打開神秘書頁可能得到牠的蛋'}</p></div>`;
       }
       const stg = DK.cardStage(c, k), e = DK.evoState(c, k), role = DK.ROLE[card.battle.kind];
       const evoHtml = !e ? '<p class="evo-done">已經是最終型態</p>'
@@ -404,12 +406,18 @@
         : `<p class="evo-wait">再答對 <b>${e.need - e.have}</b> 題可以進化</p>${bar(e.have, e.need)}`;
       return `<div class="card r${card.rarity} st${stg}" data-k="${k}" style="--el:${el}">
         <div class="card-top"><span>${DK.RARITY[card.rarity]}</span><span>Lv.${own.level}</span></div>
+        <button class="lock-btn ${own.locked ? 'on' : ''}" data-lock="${k}" type="button" aria-label="${own.locked ? '解開鎖（可以拿去合成）' : '上鎖（不會被拿去合成）'}" aria-pressed="${own.locked ? 'true' : 'false'}"><img src="${DK.Art.url('lock')}" alt=""></button>
         <div class="card-tags">${role ? `<span class="role ${card.battle.kind}">${role}</span>` : ''}<span class="stage">${DK.STAGE_NAME[stg]}</span></div>
         <img src="${DK.Art.url(DK.cardArt(c, k))}" alt=""><b>${esc(DK.cardName(c, k))}</b>
         <p>${esc(card.desc)}</p>
         <p class="bt">卡牌戰：${esc(card.battle.text)}${stg > 1 ? `（進化 +${Math.round(DK.STAGE_BOOST[stg] * 100)}%）` : ''}</p>${evoHtml}</div>`;
     }).join('');
     DK.$$('#screen-cards [data-evo]').forEach((b) => b.addEventListener('click', () => evolve(b.dataset.evo)));
+    DK.$$('#screen-cards [data-lock]').forEach((b) => b.addEventListener('click', () => {
+      const k = b.dataset.lock, on = DK.Synth.toggleLock(c, k);
+      DK.Store.touch(c); DK.Sound.tap(); UI.render.cards();
+      flash(on ? `${DK.cardName(c, k)} 上鎖了，不會被拿去合成` : `${DK.cardName(c, k)} 解開鎖了`);
+    }));
     // 點一下生物：跳一下；點一下蛋：搖一搖
     DK.$$('#screen-cards .card[data-k] > img').forEach((im) => im.addEventListener('click', () => {
       const cls = im.closest('.card').classList.contains('egg') ? 'tap-shake' : 'tap-hop';
@@ -596,6 +604,7 @@
     $('#btnParent').onclick = () => parentGate();
     $('#btnGo').onclick = () => { DK.Sound.tap(); startStage(); };
     $('#btnOpenPack').onclick = () => UI.show('pack');
+    $('#btnSynth').onclick = () => { DK.Sound.tap(); DK.SynthUI.open(); };
     $('#screen-pack .pack-btn').onclick = () => openPack();
     $('#btnPackMore').onclick = () => { UI.render.pack(); };
     $('#btnPause').onclick = () => pause(true);
