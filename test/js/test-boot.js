@@ -25,6 +25,12 @@
     document.title = `魔法書屋 測試版（${sem.name}）`;
     // 家長專區原本寫「雲端存檔尚未設定…」，測試版改成說明進度存在哪裡
     const R = DK.UI && DK.UI.render;
+    // 開頭畫面原本寫「家長設定可以改成 Google 登入雲端存檔」，測試版不能登入，改掉
+    const fixTitle = () => DK.$$('#screen-title p').forEach((p) => {
+      if (/家長設定可以改成 Google 登入/.test(p.textContent)) p.textContent = '測試版：進度只存在這台裝置，和正式版分開。';
+    });
+    if (R && R.title) { const title = R.title; R.title = function () { const out = title.apply(this, arguments); fixTitle(); return out; }; }
+    setTimeout(fixTitle, 0);
     if (R && R.parent) {
       const parent = R.parent;
       R.parent = function () {
