@@ -1,0 +1,9 @@
+/* 測試版專用樣式：角落標示、二下數學的圖示（一盤一盤、長條、統計表）。正式版不載入。 */
+#testBadge { position: fixed; left: 6px; bottom: 6px; z-index: 9999; font-size: 12px; line-height: 1.4; padding: 3px 10px; border-radius: 12px; background: rgba(255, 183, 3, .92); color: #3d2c5e; text-decoration: none; font-weight: 700; box-shadow: 0 2px 6px rgba(0, 0, 0, .25); }
+.ask-visual .qgroups { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 420px; }
+.ask-visual .qgrp { font-size: 22px; line-height: 1.2; padding: 4px 8px; border: 3px solid #e8d9b5; border-radius: 50%; background: #fffaf0; max-width: 120px; text-align: center; word-break: break-all; }
+.ask-visual .qv { width: 100%; height: auto; }
+.ask-visual .qtable { border-collapse: collapse; font-size: 18px; background: #fffaf0; }
+.ask-visual .qtable caption { font-weight: 700; padding-bottom: 4px; }
+.ask-visual .qtable th, .ask-visual .qtable td { border: 2px solid #c9b18a; padding: 3px 10px; text-align: center; }
+.ask-visual .qtable th { background: #fbefd6; }

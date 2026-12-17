@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>魔法書屋 測試版：選年級學期</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+<style>
+  body { margin: 0; font-family: "Huninn", ui-rounded, system-ui, sans-serif; background: linear-gradient(#f3ecff, #fff7e6); color: #3d2c5e; }
+  main { max-width: 760px; margin: 0 auto; padding: 18px 14px 40px; }
+  h1 { margin: 4px 0 6px; font-size: 26px; }
+  .warn { background: #fff3cd; border: 2px solid #ffb703; border-radius: 14px; padding: 8px 12px; font-size: 15px; line-height: 1.6; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-top: 14px; }
+  .sem { display: block; border-radius: 16px; padding: 12px 14px; text-decoration: none; color: inherit; background: #fff; border: 3px solid #c9b6ff; box-shadow: 0 4px 0 #c9b6ff; }
+  .sem b { font-size: 19px; display: block; }
+  .sem small { display: block; margin-top: 4px; font-size: 13px; line-height: 1.5; color: #6b5a8e; }
+  a.sem:active { transform: translateY(3px); box-shadow: 0 1px 0 #c9b6ff; }
+  .sem.off { opacity: .5; border-color: #ddd; box-shadow: none; }
+  .back { display: inline-block; margin-top: 18px; color: #7b5cff; }
+</style>
+</head>
+<body>
+<main>
+  <h1>魔法書屋 測試版</h1>
+  <p class="warn">這裡是測試版：題目還沒有逐題校對完，看到不對的題目請告訴我們。<br>進度只存在這台裝置的這個瀏覽器，和正式版的存檔分開，也不會上雲端。</p>
+  <div class="grid" id="sems"></div>
+  <a class="back" href="../">回正式版</a>
+</main>
+<script>
+  // 每完成一批就在這裡打開；題數是校對檔的列數（數學是程式組題，寫題型數）
+  var SEMS = [
+    ['1a', '一年級上學期', ''],
+    ['1b', '一年級下學期', ''],
+    ['2a', '二年級上學期', '數學、國語、英語、生活（和正式版同一套題目）'],
+    ['2b', '二年級下學期', '數學 10 單元（程式組題）、國語 496 題、英語 210 題、生活 530 題'],
+    ['3a', '三年級上學期', ''],
+    ['3b', '三年級下學期', ''],
+    ['4a', '四年級上學期', ''],
+    ['4b', '四年級下學期', ''],
+    ['5a', '五年級上學期', ''],
+    ['5b', '五年級下學期', ''],
+    ['6a', '六年級上學期', ''],
+    ['6b', '六年級下學期', '']
+  ];
+  var box = document.getElementById('sems');
+  SEMS.forEach(function (s) {
+    var el = document.createElement(s[2] ? 'a' : 'div');
+    el.className = 'sem' + (s[2] ? '' : ' off');
+    if (s[2]) el.href = 'play.html?s=' + s[0];
+    var b = document.createElement('b'); b.textContent = s[1];
+    var sm = document.createElement('small'); sm.textContent = s[2] || '準備中';
+    el.appendChild(b); el.appendChild(sm); box.appendChild(el);
+  });
+</script>
+</body>
+</html>
