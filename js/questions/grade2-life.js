@@ -28,10 +28,12 @@
     g.N.forEach((a) => out.push(() => choice({ skill: g.skill + 'N', prompt: g.no, speak: g.no, answer: a, wrong: others(g.Y, a, 3), sigKey: a, hint: hintOf(a) })));
     return out;
   };
+  // 看圖選天氣：意思重疊的不放在一起當選項（例如打雷下雨也是雨天）
+  const PIC_NEAR = { 打雷下雨: ['雨天'], 雨天: ['打雷下雨'], 多雲: ['陰天'], 陰天: ['多雲'], 雷雨: ['下雨'], 下雨: ['雷雨', '晴時有陣雨'], 晴時有陣雨: ['下雨'] };
   const fromPic = (g) => {
     const items = g.items.map((x) => x.split('|').map((y) => y.trim()));
     const names = items.map((x) => x[1]);
-    return items.map(([emo, name]) => () => choice({ skill: g.skill, prompt: g.prompt, speak: g.prompt, answer: name, wrong: others(names, name, 3), visual: pic(emo), sigKey: name, hint: `這是「${name}」。` }));
+    return items.map(([emo, name]) => () => choice({ skill: g.skill, prompt: g.prompt, speak: g.prompt, answer: name, wrong: others(names, name, 3, PIC_NEAR[name]), visual: pic(emo), sigKey: name, hint: `這是「${name}」。` }));
   };
 
   // ---- 小出題器 ----
@@ -88,7 +90,7 @@
       const G = { 吹: ['小喇叭', '薩克斯風', '直笛', '口琴'], 敲: ['鼓', '木魚', '三角鐵', '木琴'], 拉: ['小提琴', '大提琴', '二胡'], 彈: ['吉他', '烏克麗麗', '琵琶'] };
       const ways = Object.values(WAY), out = [];
       Object.entries(G).forEach(([k, list]) => list.forEach((ins) => {
-        const p = `${ins}要怎麼讓它發出聲音？`;
+        const p = `${ins}主要用什麼方式演奏？`;
         out.push(() => choice({ skill: 'playWay', prompt: p, speak: p, answer: WAY[k], wrong: others(ways, WAY[k], 3), sigKey: ins, hint: `${ins}是${WAY[k]}發出聲音的樂器。` }));
       }));
       return out;

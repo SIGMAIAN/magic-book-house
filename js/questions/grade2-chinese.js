@@ -63,6 +63,7 @@
   // 同部首：同一個部首寫法至少有兩個字的組
   const RAD_MULTI = RAD.filter((r) => RAD.some((o) => o.c !== r.c && o.shown === r.shown));
   // 句子裡某一個字畫線
+  const TONE_WORD = { 場: '操場' };
   const sentU = (s, w) => { const i = s.indexOf(w); return `<div class="word-big">${E(s.slice(0, i))}<u>${E(w)}</u>${E(s.slice(i + w.length))}</div>`; };
 
   // ---------- 主題 ----------
@@ -73,11 +74,13 @@
     gen(tier) {
       if (tier === 1) {
         const c = P(SINGLE), z = readings(c)[0];
+        // 字典只列一個讀音、可是生活裡還有別的唸法的字，題目帶著語詞問（麻糬校對）
+        const w = TONE_WORD[c], cw = w ? `「${w}」的「${c}」` : `「${c}」`;
         if (Math.random() < 0.45) {
           const t = toneOf(z);
-          return choice({ skill: 'tone', prompt: `「${c}」這個字是第幾聲？`, speak: '看大大的字，這個字是第幾聲？', answer: TONE_NAME[t], wrong: TONE_NAME.slice(1).filter((n) => n !== TONE_NAME[t]), visual: hz(c), hint: `「${c}」的注音是 ${z}。沒有標調號是一聲，ˊ是二聲，ˇ是三聲，ˋ是四聲。` });
+          return choice({ skill: 'tone', prompt: w ? `${cw}是第幾聲？` : `「${c}」這個字是第幾聲？`, speak: '看大大的字，這個字是第幾聲？', answer: TONE_NAME[t], wrong: TONE_NAME.slice(1).filter((n) => n !== TONE_NAME[t]), visual: hz(c), hint: `${cw}${w ? '' : '的'}注音是 ${z}。沒有標調號是一聲，ˊ是二聲，ˇ是三聲，ˋ是四聲。` });
         }
-        return choice({ skill: 'charZy', prompt: `「${c}」的注音是哪一個？`, speak: '看大大的字，選出它的注音。', answer: z, wrong: nearZy(z, 3), big: 'zy', visual: hz(c), hint: `「${c}」唸 ${z}。先唸聲母，再唸韻母，最後注意聲調。` });
+        return choice({ skill: 'charZy', prompt: `${cw}的注音是哪一個？`, speak: '看大大的字，選出它的注音。', answer: z, wrong: nearZy(z, 3), big: 'zy', visual: hz(c), hint: `${cw}唸 ${z}。先唸聲母，再唸韻母，最後注意聲調。` });
       }
       if (tier === 2) {
         if (Math.random() < 0.6) {
@@ -208,6 +211,7 @@
 
   const ANTI = Z.anti1.map((s) => { const [a, b] = sp(s); return [a, opts(b)]; });
   const antiOf = (ch) => { const set = new Set(); ANTI.forEach(([a, bs]) => { if (a === ch) bs.forEach((b) => set.add(b)); if (bs.includes(ch)) set.add(a); }); return set; };
+  const ANTI_NEAR = { 前: '尾', 尾: '前', 後: '頭', 頭: '後' }; // 不算相反、可是容易被當成相反的字，不當錯的選項（麻糬校對）
   const ANTI_POOL = [...new Set(ANTI.flatMap(([a, bs]) => [a].concat(bs)))];
 
   T.zhWords = {
@@ -219,7 +223,7 @@
           return choice({ skill: 'measure', prompt: `（　）裡要填哪一個量詞？　${s}`, speak: sentSpeak(s, '要填哪一個量詞？'), answer: a, wrong: opts(ds), big: 'hz', visual: big(s), hint: `是「${s.replace('（　）', a)}」。` });
         }
         const q = P(ANTI_POOL), ok = antiOf(q), a = P([...ok]);
-        const wrong = S(ANTI_POOL.filter((x) => x !== q && !ok.has(x))).slice(0, 3);
+        const wrong = S(ANTI_POOL.filter((x) => x !== q && !ok.has(x))).filter((x) => !(ANTI_NEAR[q] || '').includes(x)).slice(0, 3);
         return choice({ skill: 'anti1', prompt: `「${q}」的相反是哪一個字？`, speak: '這個字的相反，是哪一個字？', answer: a, wrong, big: 'hz', visual: hz(q), hint: `「${q}」和「${[...ok].join('」、「')}」意思相反。` });
       }
       if (tier === 2) {
@@ -254,11 +258,12 @@
       }
       if (tier === 2) {
         if (Math.random() < 0.7) {
-          const [tilesS, ansS, slot] = sp(P(Z.order));
+          const [tilesS, ansS, slot, first] = sp(P(Z.order)); // first：指定開頭的詞卡，讓排法只有一種
           const tiles = tilesS.split('/'), answers = ansS.split('/');
           let shown = S(tiles), guard = 0;
           while (answers.includes(shown.join('')) && guard++ < 20) shown = S(tiles);
-          return { type: 'order', skill: 'order', prompt: '把詞卡排成通順的句子。', speak: '把詞卡排成通順的句子。', answer: answers[0], answers, tiles: shown, slot, hint: `可以排成「${answers.join('」或「')}${slot}」。先找「誰」，再找「做什麼」。` };
+          const lead = first ? `先說「${first}」，` : '';
+          return { type: 'order', skill: 'order', prompt: `${lead}把詞卡排成通順的句子。`, speak: `${lead}把詞卡排成通順的句子。`, answer: answers[0], answers, tiles: shown, slot, hint: `${lead}可以排成「${answers.join('」或「')}${slot}」。先找「誰」，再找「做什麼」。` };
         }
         const [k, a, ...ws] = P(Z.kind);
         return choice({ skill: 'kind', prompt: k === '問' ? '哪一句是問句？' : '哪一句是感嘆句（有驚訝、高興這種很強的心情）？', speak: k === '問' ? '哪一句是問句？' : '哪一句是感嘆句？', answer: a, wrong: ws, hint: k === '問' ? '問句在問別人問題，最後用問號「？」。' : '感嘆句表示很強的心情，常有「哇、啊、好棒」，最後用驚嘆號「！」。' });

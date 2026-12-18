@@ -218,9 +218,11 @@
   const PH = N.PHRASES, say = PH.filter((p) => p.kind !== 'fest');
   const ACT = PH.filter((p) => p.kind === 'act'), FEST = PH.filter((p) => p.kind === 'fest');
   // 意思相近、在同一個情境也說得通的句子，不當成錯的選項
-  const ALSO = { hello: ['hi', 'goodmorning', 'goodafternoon'], hi: ['hello', 'goodmorning', 'goodafternoon'], goodmorning: ['hello', 'hi'], goodafternoon: ['hello', 'hi'],
-    goodbye: ['bye', 'seeyou'], bye: ['goodbye', 'seeyou'], seeyou: ['goodbye', 'bye'], nicetomeet: ['hello', 'hi', 'nicetoo'], nicetoo: ['nicetomeet'],
-    bequiet: ['listen'], listen: ['bequiet', 'look'], look: ['listen'], welcome: ['thatsok'], thatsok: ['welcome'], fine: ['ok'], ok: ['fine', 'goodjob'], goodjob: ['ok'] };
+  // 麻糬校對加上：hello／goodmorning／nicetomeet 不配 How are you?，merry 不配 Hi!／Hello!，OK. 和 That's OK. 互相不當錯的選項，thankyou 不配「老師稱讚你答對了」
+  const ALSO = { hello: ['hi', 'goodmorning', 'goodafternoon', 'howareyou'], hi: ['hello', 'goodmorning', 'goodafternoon'], goodmorning: ['hello', 'hi', 'howareyou'], goodafternoon: ['hello', 'hi'],
+    goodbye: ['bye', 'seeyou'], bye: ['goodbye', 'seeyou'], seeyou: ['goodbye', 'bye'], nicetomeet: ['hello', 'hi', 'nicetoo', 'howareyou'], nicetoo: ['nicetomeet'],
+    bequiet: ['listen'], listen: ['bequiet', 'look'], look: ['listen'], welcome: ['thatsok'], thatsok: ['welcome', 'ok'], fine: ['ok'], ok: ['fine', 'goodjob', 'thatsok'], goodjob: ['ok'],
+    merry: ['hi', 'hello'], thankyou: ['goodjob'] };
   const alsoP = (k) => (ALSO[k] || []).map((x) => N.P[x]);
   T.enTalk = {
     name: '招呼與教室用語', code: 'Ac-I-1、1-I-4、1-I-5、C-I-1、C-I-2',
@@ -259,8 +261,8 @@
           const p = P(say);
           return choice({ skill: 'phraseToZh', prompt: '讀一讀，這句話是什麼意思？', speak: [zh('讀一讀，這句話是什麼意思？'), en(p.en)], answer: p.zh, wrong: others(say, p, 3, alsoP(p.k)).map((x) => x.zh), visual: bigEn(p.en), sigKey: p.k, hint: `${p.en} 是「${p.zh}」。` });
         }
-        const [sit, k] = P(N.SITUATIONS), p = N.P[k];
-        return choice({ skill: 'situation', big: 'en', prompt: `${sit}，要說哪一句？`, speak: `${sit}，要說哪一句？`, answer: p.en, wrong: others(say, p, 3, alsoP(k)).map((x) => x.en), sigKey: sit, hint: `${sit}，可以說 ${p.en}（${p.zh}）` });
+        const [sit, k] = P(N.SITUATIONS), p = N.P[k], ask = p.kind === 'act' ? '老師會說哪一句' : '要說哪一句'; // 老師說的話要寫明是老師說（麻糬校對）
+        return choice({ skill: 'situation', big: 'en', prompt: `${sit}，${ask}？`, speak: `${sit}，${ask}？`, answer: p.en, wrong: others(say, p, 3, alsoP(k)).map((x) => x.en), sigKey: sit, hint: `${sit}，可以說 ${p.en}（${p.zh}）` });
       }
       // 挑戰
       const r = Math.random();
@@ -291,7 +293,7 @@
         if (t < 0.4) { const i = DK.rand(0, ws.length - 1), wd = ws[i], j = DK.rand(0, wd.length - 1), ch = wd[j].toLowerCase(), n = nearOf(ch); if (!n.length) continue; x = ws.map((y, k) => (k === i ? wd.slice(0, j) + P(n) + wd.slice(j + 1) : y)).join(' '); }
         else if (t < 0.7) x = S(ws).join(' ');
         else { const drop = DK.rand(0, ws.length - 1); x = ws.filter((_, k) => k !== drop).join(' '); }
-        if (x !== p.en) bad.add(x);
+        if (x !== p.en && !PH.some((q) => q.en === x)) bad.add(x); // 拿掉一個字後剛好是另一句對的話（例如 OK.），不能當錯的選項
       }
       if (bad.size < 3) return this.gen(3);
       return choice({ skill: 'rightSentence', big: 'en', prompt: `「${p.zh.replace(/（.*）/, '')}」哪一句寫對了？`, speak: `${p.zh.replace(/（.*）/, '')}，哪一句寫對了？`, answer: p.en, wrong: [...bad], sigKey: p.k, hint: `正確的是 ${p.en}` });

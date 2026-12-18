@@ -31,7 +31,7 @@ monkey|monkey|猴子|🐵|animal|ks m
 nose|nose|鼻子|👃|body|ksp m
 ox|ox|公牛|🐂|animal|ksp m
 pig|pig|豬|🐷|animal|ksp m
-queen|queen|女王|👸|person|ks m
+queen|queen|女王|👑|person|ks m
 rabbit|rabbit|兔子|🐰|animal|ks m
 sun|sun|太陽|☀️|nature|ksp m
 toy|toy|玩具|🧸|toy|ksp m
