@@ -560,9 +560,9 @@
   Object.keys(S).filter((k) => k.startsWith('c_')).forEach((k) => STAGE_KEYS.push(k + '_2', k + '_3'));
   // 國語、英語、生活各自的墨水王圖（art/boss_zh.png 這類，毛毛畫好放進 art/ 就會換上）；還沒有圖時先用胖墨水團（inkblob）暫代（2026-12-16 選 1A）
   const BOSS_KEYS = { boss_zh: 'inkblob', boss_en: 'inkblob', boss_life: 'inkblob' };
-  // 聖誕限定卡和大合成傳說卡（mbh-v31）：沒有內建暫代圖，只有 art/ 裡的圖，三個型態都要列進來
+  // 聖誕限定卡和大合成傳說卡（mbh-v31）、冬至和元旦限定卡（mbh-v32）：沒有內建暫代圖，只有 art/ 裡的圖，三個型態都要列進來
   const EXTRA_KEYS = [];
-  ['c_reindeer', 'c_phoenix', 'c_kun', 'c_griffin'].forEach((k) => EXTRA_KEYS.push(k, k + '_2', k + '_3'));
+  ['c_reindeer', 'c_phoenix', 'c_kun', 'c_griffin', 'c_tangyuanbear', 'c_sunrooster'].forEach((k) => EXTRA_KEYS.push(k, k + '_2', k + '_3'));
   const KEYS = Object.keys(S).concat(BG_KEYS, STAGE_KEYS, Object.keys(BOSS_KEYS), EXTRA_KEYS);
   const urls = {}, imgs = {};
   Object.keys(S).forEach((k) => (urls[k] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(S[k])));
