@@ -258,6 +258,66 @@
       plan5(unitsOf('science_4b'), ['時間的測量', '昆蟲', '水的移動', '生物與環境', '水中的溶解', '森林複習']), SCIENCE),
   ];
 
+  // ===== 五年級（五上、五下）：國語、數學、英語、社會、自然 =====
+  const zh5 = (l, semName) => makeMap(`g5${l}-zh`, 'g2-zh-1', '國語', `五年級國語・${semName}`, `chinese_5${l}`, `g5${l}-zh`, [
+    ['注音小徑', [['注音', 1]]],
+    ['部首魔法陣', [['部首', 3], ['注音', 1]]],
+    ['筆畫階梯', [['筆畫', 3], ['部首', 1]]],
+    ['語詞花園', [['語詞', 3], ['多音字', 1]]],
+    ['菁英怪來襲', w1(['注音', '部首', '筆畫', '語詞'])],
+    ['詞語魔法屋', w1(['相反詞', '相似詞', '量詞', '成語', '錯字'])],
+    ['句子工坊', w1(['標點', '句型', '修辭', '閱讀理解', '多音字'])],
+    ['錯字墨水王', w1(unitsOf(`chinese_5${l}`))],
+  ]);
+  const ma5 = (l, semName, plan) => makeMap(`g5${l}-math`, 'g2-math-1', '數學', `五年級數學・${semName}`, `math_5${l}`, `g5${l}-ma`,
+    plan.map(([n, t]) => [n, t.map(([k, w]) => [`g5${l}-${k}`, w])]));
+  const en5 = (l, semName, extra, extraName) => makeMap(`g5${l}-en`, 'g2-en-1', '英語', `五年級英語・${semName}`, `english_5${l}`, `g5${l}-en`, [
+    ['單字小徑', [['單字', 1]]],
+    ['聽力泡泡池', [['聽力', 3], ['單字', 1]]],
+    ['拼字魔鏡', [['拼字', 3], ['單字', 1]]],
+    [extraName, [[extra, 2], ['自然發音', 1], ['單字', 1]]],
+    ['菁英怪來襲', w1(['單字', '聽力', '拼字', extra, '自然發音'])],
+    ['招呼廣場', [['句子', 3], ['句子判斷', 1]]],
+    ['教室小劇場', [['教室用語', 2], ['句子排序', 1], ['句子', 1]]],
+    ['亂碼墨水王', w1(unitsOf(`english_5${l}`))],
+  ]);
+  const g5a = [
+    ma5('a', '上學期', [
+      ['因數與倍數', [['factor', 1]]],
+      ['多邊形與扇形', [['polygon', 3], ['factor', 1]]],
+      ['擴分和約分', [['fracEq', 3], ['polygon', 1]]],
+      ['異分母加減', [['fracAdd', 3], ['fracEq', 1]]],
+      ['菁英怪來襲', w1(['factor', 'polygon', 'fracEq', 'fracAdd'])],
+      ['分數乘除和面積', [['fracMul', 2], ['area', 2]]],
+      ['線對稱圖形', [['symmetry', 3], ['area', 1]]],
+      ['算盤蟲王', w1(['factor', 'polygon', 'fracEq', 'fracAdd', 'fracMul', 'area', 'symmetry'])],
+    ]),
+    zh5('a', '上學期'),
+    en5('a', '上學期', '序數', '序數和發音'),
+    makeMap('g5a-so', 'g2-life-1', '社會', '五年級社會・上學期', 'social_5a', 'g5a-so',
+      plan7(unitsOf('social_5a'), ['臺灣的位置', '地形與海岸', '氣候與水資源', '人口與聚落', '史前到大航海', '鄭氏與清朝']), SOCIAL),
+    makeMap('g5a-sc', 'g2-life-1', '自然', '五年級自然・上學期', 'science_5a', 'g5a-sc',
+      plan5(unitsOf('science_5a'), ['觀測太陽', '植物的構造', '光的性質', '水溶液', '聲音與樂器', '大自然複習']), SCIENCE),
+  ];
+  const g5b = [
+    ma5('b', '下學期', [
+      ['小數的乘法', [['decimalMul', 1]]],
+      ['小數的除法', [['decimalDiv', 3], ['decimalMul', 1]]],
+      ['體積與容積', [['volume', 3], ['decimalDiv', 1]]],
+      ['百分率', [['percent', 3], ['volume', 1]]],
+      ['菁英怪來襲', w1(['decimalMul', 'decimalDiv', 'volume', 'percent'])],
+      ['大單位和長方體', [['unitConv', 2], ['solid', 2]]],
+      ['四則運算', [['order', 3], ['solid', 1]]],
+      ['算盤蟲王', w1(['decimalMul', 'decimalDiv', 'volume', 'percent', 'unitConv', 'solid', 'order'])],
+    ]),
+    zh5('b', '下學期'),
+    en5('b', '下學期', '價錢', '價錢和發音'),
+    makeMap('g5b-so', 'g2-life-1', '社會', '五年級社會・下學期', 'social_5b', 'g5b-so',
+      plan7(unitsOf('social_5b'), ['清末開港', '日治的統治', '日治的生活', '戰後的政治', '經濟和社會變遷', '多元文化']), SOCIAL),
+    makeMap('g5b-sc', 'g2-life-1', '自然', '五年級自然・下學期', 'science_5b', 'g5b-sc',
+      plan5(unitsOf('science_5b'), ['空氣與燃燒', '動物的繁殖', '熱的影響', '力與運動', '微生物', '森林複習']), SCIENCE),
+  ];
+
   // 年級學期清單：maps 是空的表示還在準備
   DK.TEST_SEMS = [
     { id: '1a', name: '一年級上學期', maps: [] },
@@ -268,8 +328,8 @@
     { id: '3b', name: '三年級下學期', maps: g3b },
     { id: '4a', name: '四年級上學期', maps: g4a },
     { id: '4b', name: '四年級下學期', maps: g4b },
-    { id: '5a', name: '五年級上學期', maps: [] },
-    { id: '5b', name: '五年級下學期', maps: [] },
+    { id: '5a', name: '五年級上學期', maps: g5a },
+    { id: '5b', name: '五年級下學期', maps: g5b },
     { id: '6a', name: '六年級上學期', maps: [] },
     { id: '6b', name: '六年級下學期', maps: [] },
   ];
