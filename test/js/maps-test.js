@@ -318,6 +318,66 @@
       plan5(unitsOf('science_5b'), ['空氣與燃燒', '動物的繁殖', '熱的影響', '力與運動', '微生物', '森林複習']), SCIENCE),
   ];
 
+  // ===== 六年級（六上、六下）：國語、數學、英語、社會、自然 =====
+  const zh6 = (l, semName) => makeMap(`g6${l}-zh`, 'g2-zh-1', '國語', `六年級國語・${semName}`, `chinese_6${l}`, `g6${l}-zh`, [
+    ['注音小徑', [['注音', 1]]],
+    ['部首魔法陣', [['部首', 3], ['注音', 1]]],
+    ['筆畫階梯', [['筆畫', 3], ['部首', 1]]],
+    ['語詞花園', [['語詞', 3], ['多音字', 1]]],
+    ['菁英怪來襲', w1(['注音', '部首', '筆畫', '語詞'])],
+    ['詞語魔法屋', w1(['相反詞', '相似詞', '量詞', '成語', '錯字'])],
+    ['古詩和句子', w1(['古詩', '標點', '句型', '修辭', '閱讀理解', '多音字'])],
+    ['錯字墨水王', w1(unitsOf(`chinese_6${l}`))],
+  ]);
+  const ma6 = (l, semName, plan) => makeMap(`g6${l}-math`, 'g2-math-1', '數學', `六年級數學・${semName}`, `math_6${l}`, `g6${l}-ma`,
+    plan.map(([n, t]) => [n, t.map(([k, w]) => [`g6${l}-${k}`, w])]));
+  const en6 = (l, semName, extra, extraName) => makeMap(`g6${l}-en`, 'g2-en-1', '英語', `六年級英語・${semName}`, `english_6${l}`, `g6${l}-en`, [
+    ['單字小徑', [['單字', 1]]],
+    ['聽力泡泡池', [['聽力', 3], ['單字', 1]]],
+    ['拼字魔鏡', [['拼字', 3], ['單字', 1]]],
+    [extraName, [[extra, 2], ['自然發音', 1], ['單字', 1]]],
+    ['菁英怪來襲', w1(['單字', '聽力', '拼字', extra, '自然發音'])],
+    ['招呼廣場', [['句子', 3], ['句子判斷', 1]]],
+    ['教室小劇場', [['教室用語', 2], ['句子排序', 1], ['句子', 1]]],
+    ['亂碼墨水王', w1(unitsOf(`english_6${l}`))],
+  ]);
+  const g6a = [
+    ma6('a', '上學期', [
+      ['質數與質因數', [['primeFact', 1]]],
+      ['公因數和公倍數', [['gcdLcm', 3], ['primeFact', 1]]],
+      ['分數的除法', [['fracDiv', 3], ['gcdLcm', 1]]],
+      ['小數的除法', [['decDiv', 3], ['fracDiv', 1]]],
+      ['菁英怪來襲', w1(['primeFact', 'gcdLcm', 'fracDiv', 'decDiv'])],
+      ['比和圓周長', [['ratio', 2], ['circle', 2]]],
+      ['扇形的面積', [['sector', 3], ['circle', 1]]],
+      ['算盤蟲王', w1(['primeFact', 'gcdLcm', 'fracDiv', 'decDiv', 'ratio', 'circle', 'sector'])],
+    ]),
+    zh6('a', '上學期'),
+    en6('a', '上學期', '比較級', '比較級和發音'),
+    makeMap('g6a-so', 'g2-life-1', '社會', '六年級社會・上學期', 'social_6a', 'g6a-so',
+      plan7(unitsOf('social_6a'), ['人權與憲法', '政府的組織', '選舉與參與', '法律與生活', '經濟和科技', '人口與變遷']), SOCIAL),
+    makeMap('g6a-sc', 'g2-life-1', '自然', '六年級自然・上學期', 'science_6a', 'g6a-sc',
+      plan5(unitsOf('science_6a'), ['天氣的變化', '大地的奧祕', '地震與火山', '生物與環境', '電與磁', '大自然複習']), SCIENCE),
+  ];
+  const g6b = [
+    ma6('b', '下學期', [
+      ['速率', [['speed', 1]]],
+      ['基準量與比較量', [['baseQty', 3], ['speed', 1]]],
+      ['正比', [['proportion', 3], ['baseQty', 1]]],
+      ['比例尺', [['scale', 3], ['proportion', 1]]],
+      ['菁英怪來襲', w1(['speed', 'baseQty', 'proportion', 'scale'])],
+      ['柱體和圓形圖', [['prism', 2], ['pieChart', 2]]],
+      ['列式解題', [['algebra', 3], ['pieChart', 1]]],
+      ['算盤蟲王', w1(['speed', 'baseQty', 'proportion', 'scale', 'prism', 'pieChart', 'algebra'])],
+    ]),
+    zh6('b', '下學期'),
+    en6('b', '下學期', '過去式', '過去式和發音'),
+    makeMap('g6b-so', 'g2-life-1', '社會', '六年級社會・下學期', 'social_6b', 'g6b-so',
+      plan7(unitsOf('social_6b'), ['世界的地理', '世界的文化', '國際組織', '全球貿易', '環境和世界公民', '臺灣與世界']), SOCIAL),
+    makeMap('g6b-sc', 'g2-life-1', '自然', '六年級自然・下學期', 'science_6b', 'g6b-sc',
+      plan5(unitsOf('science_6b'), ['簡單機械', '能源與能量', '生態保育', '永續與減碳', '科學與科技', '森林複習']), SCIENCE),
+  ];
+
   // 年級學期清單：maps 是空的表示還在準備
   DK.TEST_SEMS = [
     { id: '1a', name: '一年級上學期', maps: [] },
@@ -330,8 +390,8 @@
     { id: '4b', name: '四年級下學期', maps: g4b },
     { id: '5a', name: '五年級上學期', maps: g5a },
     { id: '5b', name: '五年級下學期', maps: g5b },
-    { id: '6a', name: '六年級上學期', maps: [] },
-    { id: '6b', name: '六年級下學期', maps: [] },
+    { id: '6a', name: '六年級上學期', maps: g6a },
+    { id: '6b', name: '六年級下學期', maps: g6b },
   ];
 
   // 網址 play.html?s=2b 選學期；沒寫或還沒準備好就用二上
