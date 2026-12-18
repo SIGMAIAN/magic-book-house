@@ -7,6 +7,8 @@
   const choiceOf = (answer, gen) => DK.distractors(answer, gen, 3);
   const frac = (a, b) => `${b} 分之 ${a}`;
   const mixed = (w, a, b) => `${w} 又 ${b} 分之 ${a}`;
+  // 整數部分是 0 時只寫分數（不寫「0 又」）
+  const mixedOrFrac = (w, a, b) => (w ? mixed(w, a, b) : frac(a, b));
   const comma = (n) => n.toLocaleString('en-US');
   const T = {};
 
@@ -25,17 +27,17 @@
     name: '一億以內的數', code: 'N-4-1',
     gen(tier) {
       if (tier === 1) return pickType([
-        () => { const n = R(10, 9999) * 1e4 + R(0, 9999); return { skill: 'readWan', prompt: `「${zhBig(n)}」用數字寫是多少？`, type: 'choice', answer: comma(n), options: choiceOf(comma(n), () => comma(P([n + 1e4, n - 1e4, n * 10, Math.floor(n / 10), n + 1e5]))), hint: '萬的前面寫萬位以上的數，後面補足四位。' }; },
-        () => { const k = R(4, 8), d = R(1, 9), n = d * 10 ** k + R(0, 10 ** k - 1); const pos = PLACES[k]; return { skill: 'place', prompt: `${comma(n)} 的最高位是哪一位？`, type: 'choice', answer: pos + '位', options: choiceOf(pos + '位', () => P(PLACES.slice(2)) + '位'), hint: `從個位往左數，第 ${k + 1} 位是${pos}位。` }; },
+        () => { const n = R(10, 9999) * 1e4 + R(0, 9999); return { skill: 'readWan', prompt: `「${zhBig(n)}」用數字寫是多少？`, type: 'choice', answer: comma(n), options: choiceOf(comma(n), () => comma(P([n + 1e4, n - 1e4, n * 10, Math.floor(n / 10), n + 1e5].filter((x) => x > 0 && x < 1e8)))), hint: '萬的前面寫萬位以上的數，後面補足四位。' }; },
+        () => { const k = R(4, 7), d = R(1, 9), n = d * 10 ** k + R(0, 10 ** k - 1); const pos = PLACES[k]; return { skill: 'place', prompt: `${comma(n)} 的最高位是哪一位？`, type: 'choice', answer: pos + '位', options: choiceOf(pos + '位', () => P(PLACES.slice(2, 8)) + '位'), hint: `從個位往左數，第 ${k + 1} 位是${pos}位。` }; },
         () => { const n = R(1, 99) * 1e4; return { skill: 'howManyWan', prompt: `${comma(n)} 是幾個一萬？`, type: 'num', unit: '個', answer: n / 1e4, hint: `${comma(n)} 去掉後面四個 0。` }; },
       ]);
       if (tier === 2) return pickType([
-        () => { const k = R(5, 8), digits = String(R(10 ** (k), 10 ** (k + 1) - 1)), i = R(0, digits.length - 2), place = PLACES[digits.length - 1 - i], d = Number(digits[i]); if (!d) return T.bignum.gen(2); const n = Number(digits); return { skill: 'digitValue', prompt: `${comma(n)} 裡，${place}位的數字是多少？`, type: 'num', answer: d, hint: `從個位往左找到${place}位。` }; },
-        () => { const a = R(1000, 9999) * 1e4 + R(0, 9999); let b = a + P([-1, 1]) * R(1, 9) * 10 ** R(0, 6); if (b < 1e7) b = a + 12345; const ans = a > b ? '>' : '<'; return { skill: 'compare', prompt: `在□填入 > 或 <：　${comma(a)} □ ${comma(b)}`, type: 'choice', answer: ans, options: ['>', '<', '='], hint: '位數一樣，從最高位開始一位一位比。' }; },
-        () => { const n = R(2, 9) * 1e8; return { skill: 'yi', prompt: `${comma(n)} 讀作幾億？`, type: 'num', unit: '億', answer: n / 1e8, hint: '1 億是 1 後面 8 個 0。' }; },
+        () => { const k = R(4, 7), digits = String(R(10 ** (k), 10 ** (k + 1) - 1)), i = R(0, digits.length - 2), place = PLACES[digits.length - 1 - i], d = Number(digits[i]); if (!d) return T.bignum.gen(2); const n = Number(digits); return { skill: 'digitValue', prompt: `${comma(n)} 裡，${place}位的數字是多少？`, type: 'num', answer: d, hint: `從個位往左找到${place}位。` }; },
+        () => { const a = R(1000, 9999) * 1e4 + R(0, 9999); let b = a + P([-1, 1]) * R(1, 9) * 10 ** R(0, 6); if (b < 1e7 || b >= 1e8) b = a + (a > 5e7 ? -12345 : 12345); const ans = a > b ? '>' : '<'; return { skill: 'compare', prompt: `在□填入 >、< 或 =：　${comma(a)} □ ${comma(b)}`, type: 'choice', answer: ans, options: ['>', '<', '='], hint: '位數一樣，從最高位開始一位一位比。' }; },
+        () => { const n = R(1, 9) * 1e7; return { skill: 'wanRead', prompt: `${comma(n)} 讀作幾萬？`, type: 'num', unit: '萬', answer: n / 1e4, hint: '1 萬是 1 後面 4 個 0。' }; },
       ]);
       return pickType([
-        () => { const n = R(1, 9) * 1e7 + R(0, 9) * 1e6; const step = P([1e4, 1e5, 1e6]); const name = { 10000: '一萬', 100000: '十萬', 1000000: '一百萬' }[step]; return { skill: 'countBy', prompt: `${comma(n)} 再加${name}是多少？`, type: 'choice', answer: comma(n + step), options: choiceOf(comma(n + step), () => comma(n + P([1e3, 1e4, 1e5, 1e6, 1e7].filter((x) => x !== step)))), hint: `${name}要加在對的位置上。` }; },
+        () => { const n = R(1, 8) * 1e7 + R(0, 9) * 1e6; const step = P([1e4, 1e5, 1e6]); const name = { 10000: '一萬', 100000: '十萬', 1000000: '一百萬' }[step]; return { skill: 'countBy', prompt: `${comma(n)} 再加${name}是多少？`, type: 'choice', answer: comma(n + step), options: choiceOf(comma(n + step), () => comma(n + P([1e3, 1e4, 1e5, 1e6, 1e7].filter((x) => x !== step)))), hint: `${name}要加在對的位置上。` }; },
         () => { const w = R(100, 9999); return { skill: 'wanToNum', prompt: `${w} 萬是多少個一千？`, type: 'num', unit: '個', answer: w * 10, hint: '1 萬是 10 個一千。' }; },
         () => { const ds = DK.shuffle([R(1, 9), R(0, 9), R(0, 9), R(0, 9), R(0, 9)]); if (new Set(ds).size < 5 || !ds.some((x) => x)) return T.bignum.gen(3); const big = Number([...ds].sort((a, b) => b - a).join('')); return { skill: 'makeBiggest', prompt: `用 ${ds.join('、')} 五張數字卡各一次，排出最大的五位數是多少？`, type: 'num', answer: big, hint: '大的數字放在越高的位。' }; },
       ]);
@@ -65,7 +67,7 @@
 
   // ==================== 除法（除數是二位數） ====================
   T.divide = {
-    name: '多位數除法', code: 'N-4-3',
+    name: '多位數除法', code: 'N-4-2',
     gen(tier) {
       if (tier === 1) return pickType([
         () => { const b = R(2, 9) * 10, q = R(2, 9); return { skill: 'byTens', prompt: `${b * q}÷${b}=？`, type: 'num', answer: q, hint: `${b * q / 10}÷${b / 10}=${q}。` }; },
@@ -107,7 +109,9 @@
 
   // ==================== 三角形 ====================
   T.triangle = {
-    name: '三角形', code: 'S-4-4',
+    name: '三角形', code: 'S-4-7',
+    // 用到三角形內角和的題另加 S-5-1（挑戰）
+    codeBy: { thirdAngle: 'S-4-7、S-5-1', rightThird: 'S-4-7、S-5-1', isoBase: 'S-4-7、S-5-1', canForm: 'S-4-7、S-5-1' },
     gen(tier) {
       if (tier === 1) return pickType([
         () => { const s = R(3, 15); return { skill: 'equilateral', prompt: `一個三角形三條邊都是 ${s} 公分，它是什麼三角形？`, type: 'choice', answer: '正三角形', options: ['正三角形', '直角三角形', '鈍角三角形', '不是三角形'], hint: '三邊一樣長是正三角形。' }; },
@@ -129,7 +133,7 @@
   // ==================== 概數 ====================
   const roundTo = (n, u, how) => how === '四捨五入' ? Math.round(n / u) * u : how === '無條件進入' ? Math.ceil(n / u) * u : Math.floor(n / u) * u;
   T.approx = {
-    name: '概數', code: 'N-4-10',
+    name: '概數', code: 'N-4-4',
     gen(tier) {
       if (tier === 1) return pickType([
         () => { const n = R(101, 9999), u = P([10, 100]); const name = u === 10 ? '十位' : '百位'; return { skill: 'round', prompt: `${n} 用四捨五入法取概數到${name}，是多少？`, type: 'num', answer: roundTo(n, u, '四捨五入'), hint: `看${u === 10 ? '個位' : '十位'}，4 以下捨去，5 以上進位。` }; },
@@ -154,11 +158,11 @@
         () => { const b = R(2, 9); return { skill: 'whole', prompt: `${frac(b, b)} 等於多少？`, type: 'num', answer: 1, hint: '分子分母一樣，就是 1 個整體。' }; },
       ]);
       if (tier === 2) return pickType([
-        () => { const b = R(2, 9), w = R(1, 5), a = R(1, b - 1); const n = w * b + a; return { skill: 'toMixed', prompt: `${frac(n, b)} 化成帶分數是多少？`, type: 'choice', answer: mixed(w, a, b), options: choiceOf(mixed(w, a, b), () => mixed(w + P([-1, 1, 0]), R(1, b - 1), b)), hint: `${n}÷${b}=${w}…${a}，整數 ${w}，分子 ${a}。` }; },
+        () => { const b = R(2, 9), w = R(1, 5), a = R(1, b - 1); const n = w * b + a; return { skill: 'toMixed', prompt: `${frac(n, b)} 化成帶分數是多少？`, type: 'choice', answer: mixed(w, a, b), options: choiceOf(mixed(w, a, b), () => mixedOrFrac(w + P([-1, 1, 0]), R(1, b - 1), b)), hint: `${n}÷${b}=${w}…${a}，整數 ${w}，分子 ${a}。` }; },
         () => { const b = R(2, 9), w = R(1, 5), a = R(1, b - 1); return { skill: 'toImproper', prompt: `${mixed(w, a, b)} 化成假分數，分子是多少？（分母是 ${b}）`, type: 'num', answer: w * b + a, hint: `${w}×${b}+${a}=${w * b + a}。` }; },
       ]);
       return pickType([
-        () => { const b = R(3, 9), a = R(1, b - 1), c = R(1, b - 1); const w1 = R(1, 4), w2 = R(1, 4); const v1 = w1 * b + a, v2 = w2 * b + c; if (v1 === v2) return T.fraction.gen(3); return { skill: 'compare', prompt: `在□填入 > 或 <：　${mixed(w1, a, b)} □ ${frac(v2, b)}`, type: 'choice', answer: v1 > v2 ? '>' : '<', options: ['>', '<', '='], hint: `把 ${mixed(w1, a, b)} 化成 ${frac(v1, b)} 再比。` }; },
+        () => { const b = R(3, 9), a = R(1, b - 1), c = R(1, b - 1); const w1 = R(1, 4), w2 = R(1, 4); const v1 = w1 * b + a, v2 = w2 * b + c; if (v1 === v2) return T.fraction.gen(3); return { skill: 'compare', prompt: `在□填入 >、< 或 =：　${mixed(w1, a, b)} □ ${frac(v2, b)}`, type: 'choice', answer: v1 > v2 ? '>' : '<', options: ['>', '<', '='], hint: `把 ${mixed(w1, a, b)} 化成 ${frac(v1, b)} 再比。` }; },
         () => { const b = R(2, 8), n = R(2, 6); return { skill: 'numberLine', prompt: `數線上從 0 到 1 平分成 ${b} 格，往右數 ${b * n} 格，是整數幾？`, type: 'num', answer: n, hint: `每 ${b} 格是 1，${b * n} 格是 ${n}。` }; },
       ]);
     },

@@ -193,13 +193,13 @@
 
   // ==================== 公分與毫米 ====================
   T.length = {
-    name: '公分與毫米', code: 'N-3-11',
+    name: '公分與毫米', code: 'N-3-12',
     gen(tier) {
       if (tier === 1) return pickType([
         () => { const c = R(1, 15); return { skill: 'cmToMm', prompt: `${c} 公分是幾毫米？`, type: 'num', unit: '毫米', answer: c * 10, hint: '1 公分 = 10 毫米。' }; },
         () => { const c = R(1, 15); return { skill: 'mmToCm', prompt: `${c * 10} 毫米是幾公分？`, type: 'num', unit: '公分', answer: c, hint: '10 毫米 = 1 公分。' }; },
         () => {
-          const it = P([['鉛筆的長', '公分'], ['一隻螞蟻的長', '毫米'], ['教室的長', '公尺'], ['橡皮擦的厚度', '毫米'], ['課本的寬', '公分']]);
+          const it = P([['鉛筆的長', '公分'], ['一隻小螞蟻的長', '毫米'], ['教室的長', '公尺'], ['一張紙的厚度', '毫米'], ['課本的寬', '公分']]);
           return { skill: 'pickUnit', prompt: `量「${it[0]}」用哪一個單位最適合？`, type: 'choice', answer: it[1], options: ['毫米', '公分', '公尺'], hint: '很小的用毫米，一般小東西用公分，很長的用公尺。' };
         },
       ]);
@@ -223,7 +223,7 @@
   // ==================== 時間 ====================
   const hhmm = (h, m) => `${h} 時 ${m} 分`;
   T.time = {
-    name: '時間', code: 'N-3-13',
+    name: '時間', code: 'N-3-17',
     gen(tier) {
       if (tier === 1) return pickType([
         () => { const m = R(1, 5); return { skill: 'minToSec', prompt: `${m} 分鐘是幾秒？`, type: 'num', unit: '秒', answer: m * 60, hint: '1 分 = 60 秒。' }; },
@@ -231,7 +231,7 @@
         () => { const m = R(1, 59); return { skill: 'minPlus', prompt: `1 小時 ${m} 分鐘是幾分鐘？`, type: 'num', unit: '分鐘', answer: 60 + m, hint: `60+${m}。` }; },
       ]);
       if (tier === 2) return pickType([
-        () => { const h = R(7, 16), m = R(0, 11) * 5, d = R(2, 11) * 5; const e = h * 60 + m + d; return { skill: 'after', prompt: `現在是 ${hhmm(h, m)}，再過 ${d} 分鐘是幾時幾分？請寫「分」是多少。`, type: 'num', unit: '分', answer: e % 60, hint: `${m}+${d}=${m + d}，滿 60 分要進 1 時。` }; },
+        () => { const h = R(7, 16), m = R(0, 11) * 5, d = R(2, 11) * 5; const e = h * 60 + m + d; return { skill: 'after', prompt: `現在是 ${hhmm(h, m)}，再過 ${d} 分鐘是幾時幾分？請寫「分」是多少。`, type: 'num', unit: '分', answer: e % 60, hint: `${m}+${d}=${m + d}，${m + d >= 60 ? '滿 60 分要進 1 時。' : '還沒滿 60 分，時不變。'}` }; },
         () => { const h = R(7, 16), m1 = R(0, 5) * 5, d = R(3, 10) * 5; return { skill: 'elapsed', prompt: `從 ${hhmm(h, m1)} 到 ${hhmm(h + Math.floor((m1 + d) / 60), (m1 + d) % 60)}，經過幾分鐘？`, type: 'num', unit: '分鐘', answer: d, hint: '算兩個時刻差多少分鐘。' }; },
         () => { const s = R(61, 299); return { skill: 'secSplit', prompt: `${s} 秒 = □ 分 ${s % 60} 秒，□是多少？`, type: 'num', unit: '分', answer: Math.floor(s / 60), hint: '每 60 秒換成 1 分。' }; },
       ]);
@@ -246,6 +246,8 @@
   // ==================== 角、正方形和長方形 ====================
   T.shapes = {
     name: '角與四邊形', code: 'S-3-1、S-3-2',
+    // 周長題另加 S-4-3（挑戰）
+    codeBy: { squarePeri: 'S-3-1、S-3-2、S-4-3', rectPeri: 'S-3-1、S-3-2、S-4-3', squareSide: 'S-3-1、S-3-2、S-4-3', rectWidth: 'S-3-1、S-3-2、S-4-3', twoSquares: 'S-3-1、S-3-2、S-4-3' },
     gen(tier) {
       if (tier === 1) return pickType([
         () => { const s = P(['正方形', '長方形']); return { skill: 'corners', prompt: `${s}有幾個直角？`, type: 'num', unit: '個', answer: 4, hint: `${s}的四個角都是直角。` }; },

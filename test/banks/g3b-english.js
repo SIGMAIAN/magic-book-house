@@ -1,6 +1,6 @@
 // 測試版題庫：3年級下學期 英語（由校對檔 三下_英語.csv 自動產生，不要手改）
 // 題目還沒有逐題校對完成，畫面上會標示「未校對」。正式版不載入這個檔案。
-window.DK.TESTBANK.add({"key":"english_3b","subject":"english","grade":3,"sem":"下","prefix":"en3b","units":[["單字","Ac-I-2"],["聽力","Ac-I-2、1-I-3"],["拼字","Aa-I-2、Ac-I-2"],["星期","Ac-Ⅱ-2"],["句子","B-Ⅱ-1"],["地點與交通","Ac-Ⅱ-2"],["教室用語","Ac-Ⅱ-1"],["自然發音","Aa-Ⅱ-1"],["句子排序","B-Ⅱ-1"],["句子判斷","B-Ⅱ-1"]], "rows": [
+window.DK.TESTBANK.add({"key":"english_3b","subject":"english","grade":3,"sem":"下","prefix":"en3b","units":[["單字","Ac-Ⅱ-3"],["聽力","Ac-Ⅱ-3、1-Ⅱ-7"],["拼字","Aa-Ⅱ-2、Ac-Ⅱ-3"],["星期","Ac-Ⅱ-2"],["句子","B-Ⅱ-1"],["地點與交通","Ac-Ⅱ-2"],["教室用語","Ac-Ⅱ-1"],["自然發音","Ab-Ⅱ-4"],["句子排序","B-Ⅱ-1"],["句子判斷","B-Ⅱ-1"]], "rows": [
 [0,"選擇",2,"「Monday」是什麼意思？","",["星期六","星期一","星期五","星期二"],"星期一","Monday 是「星期一」。","G3B-EN-0001"],
 [1,"選擇",1,"聽聽看，是哪一個字？","（聽力：唸出 Monday）",["Sunday","Friday","Monday","Tuesday"],"Monday","Monday 是「星期一」。","G3B-EN-0002"],
 [0,"選擇",2,"「Tuesday」是什麼意思？","",["星期五","星期日","星期二","星期四"],"星期二","Tuesday 是「星期二」。","G3B-EN-0003"],
@@ -12,7 +12,7 @@ window.DK.TESTBANK.add({"key":"english_3b","subject":"english","grade":3,"sem":"
 [0,"選擇",2,"「Saturday」是什麼意思？","",["星期六","星期一","星期二","星期日"],"星期六","Saturday 是「星期六」。","G3B-EN-0009"],
 [0,"選擇",2,"「Sunday」是什麼意思？","",["星期日","星期三","星期六","星期四"],"星期日","Sunday 是「星期日」。","G3B-EN-0010"],
 [1,"選擇",1,"聽聽看，是哪一個字？","（聽力：唸出 Sunday）",["Wednesday","Friday","Sunday","Tuesday"],"Sunday","Sunday 是「星期日」。","G3B-EN-0011"],
-[0,"選擇",1,"看圖，這是哪一個英文字？","🧑‍⚕️",["doctor","singer","police officer","nurse"],"doctor","doctor 是「醫生」。","G3B-EN-0012"],
+[0,"選擇",1,"看圖，這是哪一個英文字？","🧑‍⚕️",["doctor","singer","police officer","driver"],"doctor","doctor 是「醫生」。","G3B-EN-0012"],
 [0,"選擇",2,"「doctor」是什麼意思？","",["司機","醫生","警察","消防員"],"醫生","doctor 是「醫生」。","G3B-EN-0013"],
 [2,"選擇",3,"看圖，「醫生」的英文怎麼拼？","🧑‍⚕️",["doctor","octor","doctoor","dooctor"],"doctor","doctor 是「醫生」。","G3B-EN-0014"],
 [0,"選擇",1,"看圖，這是哪一個英文字？","👩‍⚕️",["singer","farmer","nurse","police officer"],"nurse","nurse 是「護理師」。","G3B-EN-0015"],
@@ -33,7 +33,7 @@ window.DK.TESTBANK.add({"key":"english_3b","subject":"english","grade":3,"sem":"
 [0,"選擇",2,"「driver」是什麼意思？","",["警察","司機","消防員","醫生"],"司機","driver 是「司機」。","G3B-EN-0030"],
 [0,"選擇",2,"「taxi」是什麼意思？","",["火車","飛機","計程車","機車"],"計程車","taxi 是「計程車」。","G3B-EN-0031"],
 [1,"選擇",1,"聽聽看，是哪一個字？","（聽力：唸出 taxi）",["plane","train","taxi","scooter"],"taxi","taxi 是「計程車」。","G3B-EN-0032"],
-[0,"選擇",1,"看圖，這是哪一個英文字？","🚆",["taxi","train","MRT","plane"],"train","train 是「火車」。","G3B-EN-0033"],
+[0,"選擇",1,"看圖，這是哪一個英文字？","🚂",["taxi","train","MRT","plane"],"train","train 是「火車」。","G3B-EN-0033"],
 [0,"選擇",2,"「train」是什麼意思？","",["捷運","火車","機車","計程車"],"火車","train 是「火車」。","G3B-EN-0034"],
 [2,"選擇",3,"看圖，「火車」的英文怎麼拼？","🚆",["trainn","trian","train","tran"],"train","train 是「火車」。","G3B-EN-0035"],
 [0,"選擇",1,"看圖，這是哪一個英文字？","✈️",["MRT","scooter","plane","taxi"],"plane","plane 是「飛機」。","G3B-EN-0036"],
@@ -62,7 +62,7 @@ window.DK.TESTBANK.add({"key":"english_3b","subject":"english","grade":3,"sem":"
 [1,"選擇",1,"聽聽看，是哪一個字？","（聽力：唸出 bed）",["TV","table","bedroom","bed"],"bed","bed 是「床」。","G3B-EN-0059"],
 [0,"選擇",1,"看圖，這是哪一個英文字？","📺",["TV","sofa","living room","bathroom"],"TV","TV 是「電視」。","G3B-EN-0060"],
 [0,"選擇",2,"「TV」是什麼意思？","",["桌子","廚房","電視","客廳"],"電視","TV 是「電視」。","G3B-EN-0061"],
-[2,"選擇",3,"看圖，「電視」的英文怎麼拼？","📺",["TVV","TV","TTV"],"TV","TV 是「電視」。","G3B-EN-0062"],
+[2,"選擇",3,"看圖，「電視」的英文怎麼拼？","📺",["TVV","TV","TTV","VT"],"TV","TV 是「電視」。","G3B-EN-0062"],
 [0,"選擇",1,"看圖，這是哪一個英文字？","💡",["kitchen","lamp","bed","TV"],"lamp","lamp 是「檯燈」。","G3B-EN-0063"],
 [0,"選擇",2,"「lamp」是什麼意思？","",["檯燈","床","浴室","電視"],"檯燈","lamp 是「檯燈」。","G3B-EN-0064"],
 [1,"選擇",1,"聽聽看，是哪一個字？","（聽力：唸出 lamp）",["bedroom","living room","table","lamp"],"lamp","lamp 是「檯燈」。","G3B-EN-0065"],
@@ -113,7 +113,7 @@ window.DK.TESTBANK.add({"key":"english_3b","subject":"english","grade":3,"sem":"
 [2,"選擇",3,"看圖，「餅乾」的英文怎麼拼？","🍪",["cookie","ciokoe","ccookie","cookii"],"cookie","cookie 是「餅乾」。","G3B-EN-0110"],
 [0,"選擇",2,"「breakfast」是什麼意思？","",["冰淇淋","午餐","早餐","晚餐"],"早餐","breakfast 是「早餐」。","G3B-EN-0111"],
 [1,"選擇",1,"聽聽看，是哪一個字？","（聽力：唸出 breakfast）",["dinner","breakfast","table","lunch"],"breakfast","breakfast 是「早餐」。","G3B-EN-0112"],
-[0,"選擇",1,"看圖，這是哪一個英文字？","🍱",["home","dinner","lunch","breakfast"],"lunch","lunch 是「午餐」。","G3B-EN-0113"],
+[0,"選擇",1,"看圖，這是哪一個英文字？","☀️🍱",["home","dinner","lunch","breakfast"],"lunch","lunch 是「午餐」。","G3B-EN-0113"],
 [0,"選擇",2,"「lunch」是什麼意思？","",["午餐","浴室","早餐","晚餐"],"午餐","lunch 是「午餐」。","G3B-EN-0114"],
 [2,"選擇",3,"看圖，「午餐」的英文怎麼拼？","🍱",["lunnch","lnch","luhcn","lunch"],"lunch","lunch 是「午餐」。","G3B-EN-0115"],
 [0,"選擇",2,"「dinner」是什麼意思？","",["早餐","三明治","晚餐","午餐"],"晚餐","dinner 是「晚餐」。","G3B-EN-0116"],
@@ -127,7 +127,7 @@ window.DK.TESTBANK.add({"key":"english_3b","subject":"english","grade":3,"sem":"
 [0,"選擇",1,"看圖，這是哪一個英文字？","🏫",["beach","hospital","school","store"],"school","school 是「學校」。","G3B-EN-0124"],
 [0,"選擇",2,"「school」是什麼意思？","",["海灘","學校","圖書館","公園"],"學校","school 是「學校」。","G3B-EN-0125"],
 [2,"選擇",3,"看圖，「學校」的英文怎麼拼？","🏫",["school","scchool","shcool","scheol"],"school","school 是「學校」。","G3B-EN-0126"],
-[0,"選擇",1,"看圖，這是哪一個英文字？","📚",["school","library","store","beach"],"library","library 是「圖書館」。","G3B-EN-0127"],
+[0,"選擇",1,"看圖，這是哪一個英文字？","📚",["park","library","store","beach"],"library","library 是「圖書館」。","G3B-EN-0127"],
 [0,"選擇",2,"「library」是什麼意思？","",["學校","公園","動物園","圖書館"],"圖書館","library 是「圖書館」。","G3B-EN-0128"],
 [1,"選擇",1,"聽聽看，是哪一個字？","（聽力：唸出 library）",["school","store","library","home"],"library","library 是「圖書館」。","G3B-EN-0129"],
 [0,"選擇",1,"看圖，這是哪一個英文字？","🏪",["school","store","park","library"],"store","store 是「商店」。","G3B-EN-0130"],
@@ -180,7 +180,7 @@ window.DK.TESTBANK.add({"key":"english_3b","subject":"english","grade":3,"sem":"
 [6,"選擇",2,"想借別人的橡皮擦，可以說哪一句？","",["Good job!","May I use your eraser?","Here you are.","I'm sorry."],"May I use your eraser?","May I use …? 是「我可以用……嗎？」","G3B-EN-0177"],
 [6,"選擇",3,"別人說「Here you are.」，是什麼意思？","",["你在哪裡？","謝謝你。","你好嗎？","給你。"],"給你。","把東西拿給別人時說 Here you are.","G3B-EN-0178"],
 [7,"選擇",1,"下面哪一個字和 cake 押韻？","🎂",["look","lake","like","cook"],"lake","cake 和 lake 都是 -ake。","G3B-EN-0179"],
-[7,"選擇",2,"下面哪一個字和 bike 押韻？","🚲",["kite","bake","cake","cut"],"kite","bike 和 kite 都有 i-e 長母音 i。","G3B-EN-0180"],
+[7,"選擇",2,"下面哪一個字和 bike 有相同的母音？","🚲",["kite","bake","cake","cut"],"kite","bike 和 kite 都有 i-e 長母音 i。","G3B-EN-0180"],
 [7,"選擇",2,"下面哪一個字和 nose 押韻？","👃",["rose","nut","nest","nice"],"rose","nose 和 rose 都是 -ose。","G3B-EN-0181"],
 [7,"選擇",2,"cake、game、name 都有哪一個母音？","",["長母音 a（a-e）","短母音 a","長母音 i","長母音 o"],"長母音 a（a-e）","a 加上字尾 e，a 唸長母音。","G3B-EN-0182"],
 [7,"選擇",3,"下面哪一個字有長母音 o？","",["hot","hop","home","dog"],"home","home 是 o-e，o 唸長母音。","G3B-EN-0183"],
@@ -191,7 +191,7 @@ window.DK.TESTBANK.add({"key":"english_3b","subject":"english","grade":3,"sem":"
 [8,"排順序",2,"把單字排成正確的句子。","",["My mom","nurse","is","a"],"My mom → is → a → nurse","「My mom is a nurse.」我媽媽是護理師。","G3B-EN-0188"],
 [8,"排順序",3,"把單字排成正確的句子。","",["Let's","on Sunday","go to","the zoo"],"Let's → go to → the zoo → on Sunday","「Let's go to the zoo on Sunday.」我們星期日去動物園吧。","G3B-EN-0189"],
 [8,"排順序",3,"把單字排成正確的句子。","",["I","at home","eat","breakfast"],"I → eat → breakfast → at home","「I eat breakfast at home.」我在家吃早餐。","G3B-EN-0190"],
-[9,"是非",2,"看圖：🚆。「It's a plane.」說得對不對？","",["對","錯"],"錯","圖上是火車 train，不是飛機。","G3B-EN-0191"],
+[9,"是非",2,"看圖，「It's a plane.」說得對不對？","🚆",["對","錯"],"錯","圖上是火車 train，不是飛機。","G3B-EN-0191"],
 [9,"是非",2,"「A doctor works in a hospital.」對不對？","",["錯","對"],"對","醫生在醫院工作。","G3B-EN-0192"],
-[9,"是非",3,"「Saturday comes after Sunday.」對不對？","",["對","錯"],"錯","星期六在星期日的前面，Sunday 才在 Saturday 後面。","G3B-EN-0193"]
+[9,"是非",3,"「Tuesday comes after Wednesday.」對不對？","",["對","錯"],"錯","星期二在星期三的前面，不是後面。","G3B-EN-0193"]
 ] });

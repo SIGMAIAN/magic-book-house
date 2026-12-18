@@ -5,6 +5,8 @@
   const R = DK.rand, P = DK.pick;
   const pickType = (list) => P(list)();
   const choiceOf = (answer, gen) => DK.distractors(answer, gen, 3);
+  // 數值選項：同值（例如 1 和 1.0）和負數都不要
+  const choiceVal = (answer, gen) => { const seen = new Set([Number(answer)]); return DK.distractors(answer, () => { const v = gen(), x = Number(v); if (!(x >= 0) || seen.has(x)) return undefined; seen.add(x); return v; }, 3); };
   const names = ['小兔', '小熊', '小貓', '小狗', '小鹿'];
   const frac = (a, b) => `${b} 分之 ${a}`;
   const T = {};
@@ -26,7 +28,7 @@
       return pickType([
         () => { const a = R(12, 45), b = R(2, 9), c = R(2, 4); return { skill: 'threeFactors', prompt: `每盒 ${a} 顆，每箱 ${b} 盒，${c} 箱一共有幾顆？`, type: 'num', unit: '顆', answer: a * b * c, hint: `先算一箱：${a}×${b}，再乘 ${c}。` }; },
         () => { const a = R(15, 80), b = R(3, 9), pay = Math.ceil(a * b / 100) * 100 + P([0, 100, 500]) + (a * b % 100 === 0 ? 100 : 0); return { skill: 'mulChange', prompt: `一個便當 ${a} 元，買 ${b} 個，付 ${pay} 元，要找回多少元？`, type: 'num', unit: '元', answer: pay - a * b, hint: `先算 ${a}×${b}=${a * b}，再用 ${pay} 減。` }; },
-        () => { const b = R(3, 9), a = R(102, Math.floor(9999 / b)); return { skill: 'missing', prompt: `□÷${b}=${a}，□是多少？`, type: 'num', answer: a * b, hint: `用乘法找：${a}×${b}。` }; },
+        () => { const b = R(3, 9), a = R(102, 999); return { skill: 'missing', prompt: `□÷${b}=${a}，□是多少？`, type: 'num', answer: a * b, hint: `用乘法找：${a}×${b}。` }; },
       ]);
     },
   };
@@ -42,12 +44,12 @@
       if (tier === 2) return pickType([
         () => { const b = R(2, 9), q = R(12, 99), r = R(1, b - 1); if (b * q + r > 999) return T.divide.gen(2); return { skill: 'rem', prompt: `${b * q + r}÷${b}，商是多少？`, type: 'num', answer: q, hint: `${b}×${q}=${b * q}，餘 ${r}。` }; },
         () => { const b = R(2, 9), q = R(12, 99), r = R(1, b - 1); if (b * q + r > 999) return T.divide.gen(2); return { skill: 'remR', prompt: `${b * q + r}÷${b}，餘數是多少？`, type: 'num', answer: r, hint: `${b}×${q}=${b * q}，${b * q + r}−${b * q}=${r}。` }; },
-        () => { const b = R(2, 9), q = R(101, 999); if (b * q > 9999) return T.divide.gen(2); return { skill: 'threeDigit', prompt: `${b * q}÷${b}=？`, type: 'num', answer: q, hint: '用直式，從最高位開始除，不夠除的位商寫 0。' }; },
+        () => { const b = R(2, 9), q = R(101, Math.floor(999 / b)); return { skill: 'threeDigit', prompt: `${b * q}÷${b}=？`, type: 'num', answer: q, hint: '用直式，從最高位開始除，不夠除的位商寫 0。' }; },
       ]);
       return pickType([
         () => { const b = R(3, 9), q = R(12, 60), r = R(1, b - 1); return { skill: 'ceil', prompt: `${b * q + r} 本書要裝箱，每箱裝 ${b} 本，最少要幾個箱子？`, type: 'num', unit: '個', answer: q + 1, hint: `${b * q + r}÷${b}=${q}…${r}，剩下的書也要一個箱子。` }; },
         () => { const b = R(3, 9), q = R(12, 60), r = R(1, b - 1); return { skill: 'floor', prompt: `有 ${b * q + r} 元，一枝筆 ${b} 元，最多可以買幾枝？`, type: 'num', unit: '枝', answer: q, hint: `${b * q + r}÷${b}=${q}…${r}，剩下的錢不夠再買一枝。` }; },
-        () => { const n = R(2, 9), each = R(15, 120), tot = n * each; return { skill: 'unitPrice', prompt: `${n} 個一樣的玩具一共 ${tot} 元，一個多少元？`, type: 'num', unit: '元', answer: each, hint: `${tot}÷${n}。` }; },
+        () => { const n = R(2, 9), each = R(15, Math.min(120, Math.floor(999 / n))), tot = n * each; return { skill: 'unitPrice', prompt: `${n} 個一樣的玩具一共 ${tot} 元，一個多少元？`, type: 'num', unit: '元', answer: each, hint: `${tot}÷${n}。` }; },
       ]);
     },
   };
@@ -62,13 +64,13 @@
         () => { const b = R(3, 10), a = R(1, b - 1); return { skill: 'denom', prompt: `${frac(a, b)}，分母是多少？`, type: 'num', answer: b, hint: `「${b} 分之 ${a}」，${b} 是分母，${a} 是分子。` }; },
       ]);
       if (tier === 2) return pickType([
-        () => { const b = R(4, 12), a = R(1, b - 1); let c = R(1, b - 1); if (c === a) c = a === 1 ? 2 : a - 1; const ans = a > c ? '>' : '<'; return { skill: 'cmpSameDen', prompt: `在□填入 > 或 <：　${frac(a, b)} □ ${frac(c, b)}`, type: 'choice', answer: ans, options: ['>', '<', '='], hint: '分母一樣，分子大的比較大。' }; },
+        () => { const b = R(4, 12), a = R(1, b - 1); let c = R(1, b - 1); if (c === a) c = a === 1 ? 2 : a - 1; const ans = a > c ? '>' : '<'; return { skill: 'cmpSameDen', prompt: `在□填入 >、< 或 =：　${frac(a, b)} □ ${frac(c, b)}`, type: 'choice', answer: ans, options: ['>', '<', '='], hint: '分母一樣，分子大的比較大。' }; },
         () => { const b = R(4, 12), a = R(1, b - 2), c = R(1, b - 1 - a); return { skill: 'addSameDen', prompt: `${frac(a, b)} + ${frac(c, b)} = ${b} 分之□，□是多少？`, type: 'num', answer: a + c, hint: '分母一樣，分子相加，分母不變。' }; },
         () => { const b = R(4, 12), a = R(3, b - 1), c = R(1, a - 1); return { skill: 'subSameDen', prompt: `${frac(a, b)} − ${frac(c, b)} = ${b} 分之□，□是多少？`, type: 'num', answer: a - c, hint: '分母一樣，分子相減，分母不變。' }; },
       ]);
       return pickType([
         () => { const b = R(4, 12), a = R(1, b - 1); return { skill: 'complement', prompt: `一整個蛋糕吃掉了 ${frac(a, b)}，還剩下 ${b} 分之□，□是多少？`, type: 'num', answer: b - a, hint: `一整個是 ${frac(b, b)}，${b}−${a}=${b - a}。` }; },
-        () => { const b = R(2, 9), a = R(2, 9); let c = R(2, 9); while (c === a) c = R(2, 9); const ans = a < c ? '>' : '<'; return { skill: 'cmpUnit', prompt: `在□填入 > 或 <：　${frac(1, a)} □ ${frac(1, c)}`, type: 'choice', answer: ans, options: ['>', '<', '='], hint: '分子都是 1，分母越大，每一份越小。' }; },
+        () => { const b = R(2, 9), a = R(2, 9); let c = R(2, 9); while (c === a) c = R(2, 9); const ans = a < c ? '>' : '<'; return { skill: 'cmpUnit', prompt: `在□填入 >、< 或 =：　${frac(1, a)} □ ${frac(1, c)}`, type: 'choice', answer: ans, options: ['>', '<', '='], hint: '分子都是 1，分母越大，每一份越小。' }; },
         () => { const b = P([2, 3, 4, 5, 6]), k = R(2, 6), tot = b * k, a = R(1, b - 1); return { skill: 'fracOfSet', prompt: `${tot} 顆糖平分成 ${b} 份，${a} 份是幾顆？`, type: 'num', unit: '顆', answer: k * a, hint: `一份是 ${tot}÷${b}=${k} 顆，${a} 份是 ${k}×${a}。` }; },
       ]);
     },
@@ -80,18 +82,18 @@
     name: '一位小數', code: 'N-3-10',
     gen(tier) {
       if (tier === 1) return pickType([
-        () => { const n = R(1, 9); return { skill: 'tenthToDec', prompt: `${frac(n, 10)} 寫成小數是多少？`, type: 'choice', answer: d1(n), options: choiceOf(d1(n), () => P([`${n}.0`, `0.0${n}`, d1(R(1, 9)), `${n}`])), hint: `10 分之 ${n} 就是 0.${n}。` }; },
+        () => { const n = R(1, 9); return { skill: 'tenthToDec', prompt: `${frac(n, 10)} 寫成小數是多少？`, type: 'choice', answer: d1(n), options: choiceVal(d1(n), () => P([`${n}.0`, `0.0${n}`, d1(R(1, 9)), `${n}`, d1(n + 10)])), hint: `10 分之 ${n} 就是 0.${n}。` }; },
         () => { const n = R(11, 99); return { skill: 'count', prompt: `${Math.floor(n / 10)} 個 1 和 ${n % 10} 個 0.1 合起來是多少？`, type: 'choice', answer: d1(n), options: choiceOf(d1(n), () => d1(n + P([-10, 10, -1, 1, 9]))), hint: `${n % 10} 個 0.1 是 0.${n % 10}。` }; },
       ]);
       if (tier === 2) return pickType([
-        () => { const a = R(11, 99), b = R(11, 99); if (a === b) return T.decimal.gen(2); const ans = a > b ? '>' : '<'; return { skill: 'cmp', prompt: `在□填入 > 或 <：　${d1(a)} □ ${d1(b)}`, type: 'choice', answer: ans, options: ['>', '<', '='], hint: '先比整數部分，一樣再比小數點後面的數。' }; },
+        () => { const a = R(11, 99), b = R(11, 99); if (a === b) return T.decimal.gen(2); const ans = a > b ? '>' : '<'; return { skill: 'cmp', prompt: `在□填入 >、< 或 =：　${d1(a)} □ ${d1(b)}`, type: 'choice', answer: ans, options: ['>', '<', '='], hint: '先比整數部分，一樣再比小數點後面的數。' }; },
         () => { const a = R(11, 60), b = R(11, 39); const s = a + b; return { skill: 'add', prompt: `${d1(a)}+${d1(b)}=？`, type: 'choice', answer: d1(s), options: choiceOf(d1(s), () => d1(s + P([-10, 10, -1, 1]))), hint: '小數點對齊再相加。' }; },
-        () => { const a = R(30, 99), b = R(11, a - 5); return { skill: 'sub', prompt: `${d1(a)}−${d1(b)}=？`, type: 'choice', answer: d1(a - b), options: choiceOf(d1(a - b), () => d1(a - b + P([-10, 10, -1, 1]))), hint: '小數點對齊再相減。' }; },
+        () => { const a = R(30, 99), b = R(11, a - 5); return { skill: 'sub', prompt: `${d1(a)}−${d1(b)}=？`, type: 'choice', answer: d1(a - b), options: choiceVal(d1(a - b), () => d1(a - b + P([-10, 10, -1, 1]))), hint: '小數點對齊再相減。' }; },
       ]);
       return pickType([
         () => { const c = R(11, 99); if (c % 10 === 0) return T.decimal.gen(3); return { skill: 'cmToDec', prompt: `${Math.floor(c / 10)} 公分 ${c % 10} 毫米是幾公分？`, type: 'choice', answer: d1(c), options: choiceOf(d1(c), () => P([`${Math.floor(c / 10)}.0${c % 10}`, `${c}`, d1(c + 1), d1(c - 1)])), hint: `1 毫米 = 0.1 公分，${c % 10} 毫米 = 0.${c % 10} 公分。` }; },
         () => { const a = R(12, 45), b = R(12, 45), s = a + b; return { skill: 'wordAdd', prompt: `${P(names)}第一次跳了 ${d1(a)} 公尺，第二次跳了 ${d1(b)} 公尺，兩次合起來跳了幾公尺？`, type: 'choice', answer: d1(s), options: choiceOf(d1(s), () => d1(s + P([-10, 10, -1, 1]))), hint: `${d1(a)}+${d1(b)}。` }; },
-        () => { const a = R(20, 50), b = R(5, a - 5); return { skill: 'wordSub', prompt: `一瓶果汁有 ${d1(a)} 公升，喝掉 ${d1(b)} 公升，還剩幾公升？`, type: 'choice', answer: d1(a - b), options: choiceOf(d1(a - b), () => d1(a - b + P([-10, 10, -1, 1]))), hint: `${d1(a)}−${d1(b)}。` }; },
+        () => { const a = R(20, 50), b = R(5, a - 5); return { skill: 'wordSub', prompt: `一瓶果汁有 ${d1(a)} 公升，喝掉 ${d1(b)} 公升，還剩幾公升？`, type: 'choice', answer: d1(a - b), options: choiceVal(d1(a - b), () => d1(a - b + P([-10, 10, -1, 1, 2]))), hint: `${d1(a)}−${d1(b)}。` }; },
       ]);
     },
   };
@@ -112,7 +114,7 @@
       ]);
       return pickType([
         () => { const r = R(2, 8); return { skill: 'squareFit', prompt: `一個正方形裡剛好放進一個最大的圓，圓的半徑是 ${r} 公分，正方形的一邊是幾公分？`, type: 'num', unit: '公分', answer: 2 * r, hint: '圓的直徑剛好等於正方形的一邊。' }; },
-        () => { const r = R(2, 8), n = R(2, 4); return { skill: 'boxCircles', prompt: `一個長方形盒子裡剛好並排放 ${n} 個半徑 ${r} 公分的圓形餅乾，盒子的長是幾公分？`, type: 'num', unit: '公分', answer: 2 * r * n, hint: `每片寬 ${2 * r} 公分，${n} 片並排。` }; },
+        () => { const r = R(2, 8), n = R(2, 4); return { skill: 'boxCircles', prompt: `一個長方形盒子裡剛好一排並排放 ${n} 個半徑 ${r} 公分的圓形餅乾，盒子的長是幾公分？`, type: 'num', unit: '公分', answer: 2 * r * n, hint: `每片寬 ${2 * r} 公分，${n} 片並排。` }; },
         () => { const d = R(3, 12) * 2; return { skill: 'compass', prompt: `用圓規畫一個直徑 ${d} 公分的圓，圓規要張開幾公分？`, type: 'num', unit: '公分', answer: d / 2, hint: '圓規張開的長度是半徑，直徑的一半。' }; },
       ]);
     },
@@ -120,7 +122,7 @@
 
   // ==================== 容量與重量 ====================
   T.capweight = {
-    name: '容量與重量', code: 'N-3-14、N-3-15',
+    name: '容量與重量', code: 'N-3-15、N-3-16',
     gen(tier) {
       if (tier === 1) return pickType([
         () => { const l = R(1, 9); return { skill: 'lToMl', prompt: `${l} 公升是幾毫公升？`, type: 'num', unit: '毫公升', answer: l * 1000, hint: '1 公升 = 1000 毫公升。' }; },

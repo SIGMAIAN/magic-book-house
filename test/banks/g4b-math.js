@@ -6,7 +6,8 @@
   const pickType = (list) => P(list)();
   const choiceOf = (answer, gen) => DK.distractors(answer, gen, 3);
   const frac = (a, b) => `${b} 分之 ${a}`;
-  const mixed = (w, a, b) => (a ? `${w} 又 ${b} 分之 ${a}` : `${w}`);
+  // 整數部分是 0 時只寫分數（不寫「0 又」）
+  const mixed = (w, a, b) => (a ? (w ? `${w} 又 ${b} 分之 ${a}` : frac(a, b)) : `${w}`);
   const d2 = (n) => (n / 100).toFixed(2);
   const dTrim = (n) => String(Number((n / 100).toFixed(2)));
   const T = {};
@@ -21,9 +22,9 @@
         () => { const yuan = R(1, 9), jiao = R(1, 99); return { skill: 'money', prompt: `${yuan} 元 ${jiao} 分，用元表示是幾元？（1 元 = 100 分）`, type: 'choice', answer: d2(yuan * 100 + jiao), options: choiceOf(d2(yuan * 100 + jiao), () => d2(yuan * 100 + P([jiao * 10 % 1000, R(1, 99)])) ), hint: `1 分是 0.01 元，${jiao} 分是 ${d2(jiao)} 元。` }; },
       ]);
       if (tier === 2) return pickType([
-        () => { const a = R(101, 999), b = R(101, 999); if (a === b) return T.decimal.gen(2); return { skill: 'compare', prompt: `在□填入 > 或 <：　${d2(a)} □ ${d2(b)}`, type: 'choice', answer: a > b ? '>' : '<', options: ['>', '<', '='], hint: '先比整數，再比十分位，最後比百分位。' }; },
+        () => { const a = R(101, 999), b = R(101, 999); if (a === b) return T.decimal.gen(2); return { skill: 'compare', prompt: `在□填入 >、< 或 =：　${d2(a)} □ ${d2(b)}`, type: 'choice', answer: a > b ? '>' : '<', options: ['>', '<', '='], hint: '先比整數，再比十分位，最後比百分位。' }; },
         () => { const a = R(101, 899), b = R(11, 99); return { skill: 'add', prompt: `${d2(a)} + ${d2(b)} = ？`, type: 'choice', answer: d2(a + b), options: choiceOf(d2(a + b), () => d2(a + b + P([10, -10, 1, -1, 100]))), hint: '小數點對齊，再相加。' }; },
-        () => { const a = R(301, 999), b = R(11, 299); return { skill: 'sub', prompt: `${d2(a)} − ${d2(b)} = ？`, type: 'choice', answer: d2(a - b), options: choiceOf(d2(a - b), () => d2(a - b + P([10, -10, 1, -1, 100]))), hint: '小數點對齊，再相減，不夠減要借位。' }; },
+        () => { const a = R(301, 999), b = R(11, 299); return { skill: 'sub', prompt: `${d2(a)} − ${d2(b)} = ？`, type: 'choice', answer: d2(a - b), options: choiceOf(d2(a - b), () => { const v = a - b + P([10, -10, 1, -1, 100]); return v > 0 ? d2(v) : undefined; }), hint: '小數點對齊，再相減，不夠減要借位。' }; },
       ]);
       return pickType([
         () => { const m = R(101, 999); return { skill: 'meter', prompt: `${m} 公分是幾公尺？`, type: 'choice', answer: dTrim(m), options: choiceOf(dTrim(m), () => P([String(m / 10), dTrim(m * 10), dTrim(m + 10), String(m)])), hint: `1 公分 = 0.01 公尺，${m} 公分 = ${dTrim(m)} 公尺。` }; },
@@ -35,7 +36,7 @@
 
   // ==================== 同分母分數加減 ====================
   T.fracAdd = {
-    name: '分數的加減', code: 'N-4-6',
+    name: '分數的加減', code: 'N-4-5',
     gen(tier) {
       if (tier === 1) return pickType([
         () => { const b = R(3, 12), a = R(1, b - 1), c = R(1, b - 1); return { skill: 'addNum', prompt: `${frac(a, b)} + ${frac(c, b)} = ${b} 分之□，□是多少？`, type: 'num', answer: a + c, hint: '分母一樣，分子相加。' }; },
@@ -47,28 +48,29 @@
       ]);
       return pickType([
         () => { const b = R(4, 10), used = R(1, b - 2), more = R(1, b - 1 - used); return { skill: 'remain', prompt: `一條繩子，第一次用掉全長的 ${frac(used, b)}，第二次用掉 ${frac(more, b)}，還剩下全長的 ${b} 分之□？`, type: 'num', answer: b - used - more, hint: `全部是 ${frac(b, b)}，${b}−${used}−${more}。` }; },
-        () => { const b = R(3, 8), w1 = R(2, 5), a = R(1, b - 1), w2 = R(1, w1 - 1), c = R(1, b - 1); const tot = (w1 * b + a) - (w2 * b + c); if (tot <= 0) return T.fracAdd.gen(3); return { skill: 'mixedSub', prompt: `${mixed(w1, a, b)} − ${mixed(w2, c, b)} = ？`, type: 'choice', answer: mixed(Math.floor(tot / b), tot % b, b), options: choiceOf(mixed(Math.floor(tot / b), tot % b, b), () => mixed(Math.floor(tot / b) + P([-1, 1, 0]), R(1, b - 1), b)), hint: '分子不夠減時，從整數借 1 換成分數。' }; },
+        () => { const b = R(3, 8), w1 = R(2, 5), a = R(1, b - 1), w2 = R(1, w1 - 1), c = R(1, b - 1); const tot = (w1 * b + a) - (w2 * b + c); if (tot <= 0) return T.fracAdd.gen(3); return { skill: 'mixedSub', prompt: `${mixed(w1, a, b)} − ${mixed(w2, c, b)} = ？`, type: 'choice', answer: mixed(Math.floor(tot / b), tot % b, b), options: choiceOf(mixed(Math.floor(tot / b), tot % b, b), () => { const w = Math.floor(tot / b) + P([-1, 1, 0]); return w < 0 ? undefined : mixed(w, R(1, b - 1), b); }), hint: '分子不夠減時，從整數借 1 換成分數。' }; },
       ]);
     },
   };
 
   // ==================== 周長與面積 ====================
   T.area = {
-    name: '周長與面積', code: 'S-4-5',
+    name: '周長與面積', code: 'S-4-3',
+    codeBy: { sqm: 'N-4-11' },
     gen(tier) {
       if (tier === 1) return pickType([
-        () => { const l = R(3, 20), w = R(2, l); return { skill: 'rectArea', prompt: `長方形長 ${l} 公分、寬 ${w} 公分，面積是多少平方公分？`, type: 'num', unit: '平方公分', answer: l * w, hint: `長×寬：${l}×${w}。` }; },
+        () => { const l = R(3, 20), w = R(2, l - 1); return { skill: 'rectArea', prompt: `長方形長 ${l} 公分、寬 ${w} 公分，面積是多少平方公分？`, type: 'num', unit: '平方公分', answer: l * w, hint: `長×寬：${l}×${w}。` }; },
         () => { const s = R(2, 15); return { skill: 'squareArea', prompt: `正方形邊長 ${s} 公分，面積是多少平方公分？`, type: 'num', unit: '平方公分', answer: s * s, hint: `邊長×邊長：${s}×${s}。` }; },
-        () => { const l = R(3, 20), w = R(2, l); return { skill: 'rectPerim', prompt: `長方形長 ${l} 公分、寬 ${w} 公分，周長是多少公分？`, type: 'num', unit: '公分', answer: (l + w) * 2, hint: `(長+寬)×2：(${l}+${w})×2。` }; },
+        () => { const l = R(3, 20), w = R(2, l - 1); return { skill: 'rectPerim', prompt: `長方形長 ${l} 公分、寬 ${w} 公分，周長是多少公分？`, type: 'num', unit: '公分', answer: (l + w) * 2, hint: `(長+寬)×2：(${l}+${w})×2。` }; },
       ]);
       if (tier === 2) return pickType([
-        () => { const w = R(2, 12), l = R(w, 20); return { skill: 'findSide', prompt: `長方形面積是 ${l * w} 平方公分，寬是 ${w} 公分，長是多少公分？`, type: 'num', unit: '公分', answer: l, hint: `面積÷寬：${l * w}÷${w}。` }; },
+        () => { const w = R(2, 12), l = R(w + 1, 20); return { skill: 'findSide', prompt: `長方形面積是 ${l * w} 平方公分，寬是 ${w} 公分，長是多少公分？`, type: 'num', unit: '公分', answer: l, hint: `面積÷寬：${l * w}÷${w}。` }; },
         () => { const s = R(3, 25); return { skill: 'perimToSide', prompt: `正方形周長是 ${s * 4} 公分，邊長是多少公分？`, type: 'num', unit: '公分', answer: s, hint: `${s * 4}÷4。` }; },
         () => { const m = R(2, 9); return { skill: 'sqm', prompt: `${m} 平方公尺是多少平方公分？`, type: 'num', unit: '平方公分', answer: m * 10000, hint: '1 平方公尺 = 100 公分×100 公分 = 10000 平方公分。' }; },
       ]);
       return pickType([
-        () => { const L = R(8, 16), W = R(6, 12), l = R(2, L - 3), w = R(2, W - 3); return { skill: 'cutOut', prompt: `一張長 ${L} 公分、寬 ${W} 公分的長方形紙，剪掉一個長 ${l} 公分、寬 ${w} 公分的長方形，剩下的面積是多少平方公分？`, type: 'num', unit: '平方公分', answer: L * W - l * w, hint: `${L}×${W}−${l}×${w}。` }; },
-        () => { const a = R(3, 9), b = R(3, 9), c = R(2, 6), d = R(2, 6); return { skill: 'Lshape', prompt: `一個 L 形由兩個長方形拼成：一個長 ${a} 公尺、寬 ${b} 公尺，另一個長 ${c} 公尺、寬 ${d} 公尺，總面積是多少平方公尺？`, type: 'num', unit: '平方公尺', answer: a * b + c * d, hint: `分成兩塊算：${a}×${b}+${c}×${d}。` }; },
+        () => { const L = R(8, 16), W = R(6, Math.min(12, L - 1)), l = R(3, L - 3), w = R(2, Math.min(W - 3, l - 1)); return { skill: 'cutOut', prompt: `一張長 ${L} 公分、寬 ${W} 公分的長方形紙，剪掉一個長 ${l} 公分、寬 ${w} 公分的長方形，剩下的面積是多少平方公分？`, type: 'num', unit: '平方公分', answer: L * W - l * w, hint: `${L}×${W}−${l}×${w}。` }; },
+        () => { const a = R(4, 9), b = R(3, a - 1), c = R(3, 6), d = R(2, c - 1); return { skill: 'Lshape', prompt: `一個 L 形由兩個長方形拼成：一個長 ${a} 公尺、寬 ${b} 公尺，另一個長 ${c} 公尺、寬 ${d} 公尺，總面積是多少平方公尺？`, type: 'num', unit: '平方公尺', answer: a * b + c * d, hint: `分成兩塊算：${a}×${b}+${c}×${d}。` }; },
         () => { const s = R(4, 12), l = s + R(2, 6), w = s * 4 / 2 - l; if (w <= 0 || w === l) return T.area.gen(3); return { skill: 'samePerim', prompt: `一個長方形的長是 ${l} 公分，它的周長和邊長 ${s} 公分的正方形一樣，長方形的寬是多少公分？`, type: 'num', unit: '公分', answer: w, hint: `周長 ${s * 4}，長+寬=${s * 2}，寬=${s * 2}−${l}。` }; },
       ]);
     },
@@ -85,7 +87,7 @@
       ]);
       if (tier === 2) return pickType([
         () => { const h = R(1, 4), m = R(5, 55); return { skill: 'hm2m', prompt: `${h} 小時 ${m} 分鐘是幾分鐘？`, type: 'num', unit: '分鐘', answer: h * 60 + m, hint: `${h}×60+${m}。` }; },
-        () => { const t = R(61, 299); return { skill: 'm2hm', prompt: `${t} 分鐘是幾小時又幾分鐘？`, type: 'choice', answer: `${Math.floor(t / 60)} 小時 ${t % 60} 分鐘`, options: choiceOf(`${Math.floor(t / 60)} 小時 ${t % 60} 分鐘`, () => `${Math.floor(t / 60) + P([-1, 1, 0])} 小時 ${P([t % 60, (t % 60 + 10) % 60, t % 100])} 分鐘`), hint: `${t}÷60=${Math.floor(t / 60)}…${t % 60}。` }; },
+        () => { const t = R(61, 299); return { skill: 'm2hm', prompt: `${t} 分鐘是幾小時又幾分鐘？`, type: 'choice', answer: `${Math.floor(t / 60)} 小時 ${t % 60} 分鐘`, options: choiceOf(`${Math.floor(t / 60)} 小時 ${t % 60} 分鐘`, () => { const h = Math.floor(t / 60) + P([-1, 1, 0]), m = P([t % 60, (t % 60 + 10) % 60, t % 100]); return h < 1 || h * 60 + m === t ? undefined : `${h} 小時 ${m} 分鐘`; }), hint: `${t}÷60=${Math.floor(t / 60)}…${t % 60}。` }; },
         () => { const sh = R(8, 15), sm = P([0, 10, 20, 30, 40, 50]), dur = R(25, 150); const e = sh * 60 + sm + dur; const fmt = (x) => `${Math.floor(x / 60)} 時 ${String(x % 60).padStart(2, '0')} 分`; return { skill: 'endTime', prompt: `電影 ${fmt(sh * 60 + sm)} 開始，演了 ${dur} 分鐘，幾點幾分結束？`, type: 'choice', answer: fmt(e), options: choiceOf(fmt(e), () => fmt(e + P([10, -10, 60, -60, 30]))), hint: `從開始時間往後加 ${dur} 分鐘，滿 60 分進 1 小時。` }; },
       ]);
       return pickType([
@@ -98,7 +100,8 @@
 
   // ==================== 四邊形 ====================
   T.quad = {
-    name: '四邊形', code: 'S-4-6',
+    name: '四邊形', code: 'S-4-8',
+    codeBy: { perpendicular: 'S-4-5', parallel: 'S-4-5' },
     gen(tier) {
       if (tier === 1) return pickType([
         () => { const k = P([['兩組對邊都平行', '平行四邊形'], ['只有一組對邊平行', '梯形'], ['四個角都是直角，四邊一樣長', '正方形'], ['四邊一樣長，但角不一定是直角', '菱形']]); return { skill: 'name', prompt: `一個四邊形「${k[0]}」，最適合叫做什麼？`, type: 'choice', answer: k[1], options: ['平行四邊形', '梯形', '正方形', '菱形'], hint: '看對邊是不是平行、邊長和角有什麼特別。' }; },
@@ -159,7 +162,7 @@
       const d = makeLine(), vis = `<div class="qcaption">${d.title}</div>${lineSvg(d)}`, vt = lineText(d);
       if (tier === 1) return pickType([
         () => { const i = R(0, 4); return { skill: 'read', prompt: `看折線圖，${d.labels[i]}是多少？`, type: 'num', answer: d.vals[i], visual: vis, visualText: vt, hint: `找到${d.labels[i]}那一點。` }; },
-        () => { const most = Math.random() < 0.5, v = most ? Math.max(...d.vals) : Math.min(...d.vals), i = d.vals.indexOf(v); return { skill: 'most', prompt: `看折線圖，哪一個月最${most ? '多' : '少'}？`, type: 'choice', answer: d.labels[i], options: d.labels.slice(0, 4).includes(d.labels[i]) ? d.labels.slice(0, 4) : [d.labels[i], ...d.labels.slice(0, 3)], visual: vis, visualText: vt, hint: `找最${most ? '高' : '低'}的點。` }; },
+        () => { const most = Math.random() < 0.5, s = R(0, 1), win = d.vals.slice(s, s + 4), v = most ? Math.max(...win) : Math.min(...win); if (win.indexOf(v) !== win.lastIndexOf(v)) return T.lineChart.gen(1); const i = s + win.indexOf(v); return { skill: 'most', prompt: `看折線圖，${d.labels[s]}到${d.labels[s + 3]}哪一個月最${most ? '多' : '少'}？`, type: 'choice', answer: d.labels[i], options: d.labels.slice(s, s + 4), visual: vis, visualText: vt, hint: `找最${most ? '高' : '低'}的點。` }; },
       ]);
       if (tier === 2) return pickType([
         () => { const i = R(0, 3); const up = d.vals[i + 1] > d.vals[i]; return { skill: 'trend', prompt: `看折線圖，從${d.labels[i]}到${d.labels[i + 1]}，是上升還是下降？`, type: 'choice', answer: up ? '上升' : '下降', options: ['上升', '下降', '不變'], visual: vis, visualText: vt, hint: '線往上是上升，往下是下降。' }; },

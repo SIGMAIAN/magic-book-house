@@ -5,6 +5,13 @@
 (function (DK) {
   const R = DK.rand, P = DK.pick;
   const pickType = (list) => P(list)();
+  // 「比 n 多（少）k」的解說：遇到進位、退位要說清楚
+  const moreLessHint = (n, k, more) => {
+    const pl = k === 100 ? '百' : '十', d = Math.floor(n / k) % 10, ans = more ? n + k : n - k;
+    if (more && d === 9) return `比 ${n} 多 ${k}，${pl}位 9 加 1 會進位到百位，所以是 ${ans}。`;
+    if (!more && d === 0) return `比 ${n} 少 ${k}，${pl}位 0 不夠減 1，要向百位借 1，所以是 ${ans}。`;
+    return `${more ? '多' : '少'} ${k} 就是${pl}位${more ? '加' : '減'} 1，其他位不變。`;
+  };
   const choiceOf = (answer, gen) => DK.distractors(answer, gen, 3);
   const names = ['小兔', '小熊', '小貓', '小狗', '小鹿'];
   const twoNames = () => { const a = P(names); let b = P(names); while (b === a) b = P(names); return [a, b]; };
@@ -72,7 +79,7 @@
         },
         () => {
           const k = P([10, 100]), more = Math.random() < 0.5, n = more ? R(100, 999 - k) : R(100 + k, 999);
-          return { skill: 'moreLess', prompt: `比 ${n} ${more ? '多' : '少'} ${k} 的數是多少？`, type: 'num', answer: more ? n + k : n - k, hint: `${more ? '多' : '少'} ${k} 就是${k === 100 ? '百' : '十'}位${more ? '加' : '減'} 1，其他位不變。` };
+          return { skill: 'moreLess', prompt: `比 ${n} ${more ? '多' : '少'} ${k} 的數是多少？`, type: 'num', answer: more ? n + k : n - k, hint: moreLessHint(n, k, more) };
         },
         () => {
           const f = R(0, 1), hu = R(0, 4), fifty = R(0, 1), ten = R(0, 5), total = f * 500 + hu * 100 + fifty * 50 + ten * 10;
@@ -198,8 +205,8 @@
       if (tier === 2) return pickType([
         () => { const a = P([3, 4, 6, 8]), b = R(1, 9); return { skill: 'table3468', prompt: `${a} × ${b} = ？`, speak: `${a} 乘 ${b} 等於多少？`, type: 'num', answer: a * b, hint: `背 ${a} 的乘法：${a} 一次多 ${a}，${a} 數 ${b} 次。` }; },
         () => {
-          const it = P([['盒', '顆巧克力'], ['包', '片餅乾'], ['箱', '瓶牛奶'], ['排', '張椅子'], ['輛', '個人']]), each = R(3, 9), g = R(2, 9), u = it[1].slice(0, 1);
-          return { skill: 'wordTimes', prompt: `每${it[0]}有 ${each} ${it[1]}，${g} ${it[0]}一共有幾${u}？`, type: 'num', unit: u, answer: each * g, hint: `每${it[0]} ${each} ${u}，有 ${g} ${it[0]}：${each}×${g}=${each * g}。` };
+          const it = P([['盒', '顆巧克力', '顆'], ['包', '片餅乾', '片'], ['箱', '瓶牛奶', '瓶'], ['排', '張椅子', '張'], ['輛車', '個人', '人']]), each = R(3, 9), g = R(2, 9), u = it[2];
+          return { skill: 'wordTimes', prompt: `每${it[0]}有 ${each} ${it[1]}，${g} ${it[0]}一共有幾${it[1].slice(0, 1) === u ? u : it[1]}？`, type: 'num', unit: u, answer: each * g, hint: `每${it[0]} ${each} ${u}，有 ${g} ${it[0]}：${each}×${g}=${each * g}。` };
         },
         () => {
           const t = P([['腳', 2, '隻雞'], ['腳', 4, '隻狗'], ['輪子', 3, '輛三輪車'], ['腳', 6, '隻瓢蟲'], ['腳', 8, '隻章魚']]), g = R(2, 9);
@@ -439,7 +446,12 @@
       return pickType([
         () => {
           const [a, b] = [R(3, 6), R(4, 8)];
-          return { skill: 'diffUnit', sigKey: `${a}${b}`, prompt: `甲瓶用大杯子量是 ${a} 杯，乙瓶用小杯子量是 ${b} 杯。可以直接說${b > a ? '乙瓶' : '甲瓶'}裝得比較多嗎？`, type: 'choice', answer: '不可以', options: ['可以', '不可以'], hint: '杯子大小不一樣，杯數不能直接比。要用同樣的杯子再量一次。' };
+          // 甲用大杯子、杯數又不比乙少，就能確定甲比較多（答案「可以」）
+          const yes = a >= b;
+          const hint = !yes ? '杯子大小不一樣，杯數不能直接比。要用同樣的杯子再量一次。'
+            : a === b ? '甲用大杯子、乙用小杯子，杯數一樣多時，大杯子裝的比較多，所以甲瓶比較多。'
+            : `甲用大杯子量了 ${a} 杯，乙用小杯子量了 ${b} 杯，甲的杯子比較大、杯數也比較多，所以甲瓶比較多。`;
+          return { skill: 'diffUnit', sigKey: `${a}${b}`, prompt: `甲瓶用大杯子量是 ${a} 杯，乙瓶用小杯子量是 ${b} 杯。可以直接說${b > a ? '乙瓶' : '甲瓶'}裝得比較多嗎？`, type: 'choice', answer: yes ? '可以' : '不可以', options: ['可以', '不可以'], hint };
         },
         () => {
           const cup = R(2, 4), a = R(3, 6);
