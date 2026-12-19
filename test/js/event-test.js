@@ -12,7 +12,7 @@
 // 9. 春節另外有紅包：每天答對 10 題拿 1 個紅包，活動 15 天裡拿滿 7 個送福羊寶寶的蛋（2A），跟年獸的 50 題同時算
 // 10. 防刷題小規則（3A）：元宵國語至少答對 10 題；春假、父親節玩過的每本書都要答對 5 題；教師節錯題複習答對一題算 2 題
 // 11. 農曆節日每年日期不一樣，寫在 dates 表裡（香港天文台的農曆對照表核過 2027、2028）；表裡沒有那一年就不開
-//     2028 春節的生肖是猴，還沒有圖，所以 2028 只有年獸、沒有紅包；2028 中秋會跟教師節重疊，先不開，之後另外決定
+//     2028 春節的生肖是猴，還沒有圖，所以 2028 只有年獸、沒有紅包；2028 中秋和教師節各排一週（教師節 9/23–9/29、中秋 9/30–10/6），一週的活動答對 30 題
 // 12. 新節慶卡的圖晚點下載（4A）：活動開始前 7 天到活動結束，或已經有這張卡、這顆蛋，才下載；沒下載到時先用暫代圖
 // 7. 測試版專用：角落可以選「假裝今天是哪一天」，正式版沒有這個
 (function (DK) {
@@ -32,8 +32,8 @@
     { id: 'muqin', card: 'ev_carnationswan', rule: 'mother', need: 50, thanks: true, title: '母親節', gift: '母親節禮物', cls: 'muqin-btn', icon: 'flower', lazy: true, note: '孵出來會有一張「謝謝媽媽」小卡。' },
     { id: 'duanwu', card: 'ev_zongzidragon', dates: { 2027: ['06-03', '06-16'], 2028: ['05-22', '06-04'] }, need: 50, title: '端午龍舟', gift: '端午禮物', cls: 'duanwu-btn', icon: 'boat', lazy: true },
     { id: 'fuqin', card: 'ev_seahorse', from: '08-02', to: '08-15', need: 50, perBook: 5, title: '父親節', gift: '父親節禮物', cls: 'fuqin-btn', icon: 'gift', lazy: true, note: '玩過的每一本書都要答對至少 5 題。' },
-    { id: 'zhongqiu', card: 'ev_moonrabbit', dates: { 2027: ['09-09', '09-22'] }, need: 50, title: '中秋賞月', gift: '中秋禮物', cls: 'zhongqiu-btn', icon: 'moon', lazy: true },
-    { id: 'jiaoshi', card: 'ev_teachercaterpillar', from: '09-23', to: '10-06', need: 50, reviewX: 2, title: '教師節', gift: '教師節禮物', cls: 'jiaoshi-btn', icon: 'apple', lazy: true, note: '錯題菁英怪複習答對，一題算 2 題！' },
+    { id: 'zhongqiu', card: 'ev_moonrabbit', dates: { 2027: ['09-09', '09-22'], 2028: ['09-30', '10-06'] }, need: 50, needBy: { 2028: 30 }, title: '中秋賞月', gift: '中秋禮物', cls: 'zhongqiu-btn', icon: 'moon', lazy: true },
+    { id: 'jiaoshi', card: 'ev_teachercaterpillar', from: '09-23', to: '10-06', only: { 2028: ['09-23', '09-29'] }, need: 50, needBy: { 2028: 30 }, reviewX: 2, title: '教師節', gift: '教師節禮物', cls: 'jiaoshi-btn', icon: 'apple', lazy: true, note: '錯題菁英怪複習答對，一題算 2 題！' },
     { id: 'wansheng', card: 'ev_pumpkinsprite', from: '10-25', to: '11-07', need: 50, hats: true, title: '萬聖節', gift: '萬聖節禮物', cls: 'wansheng-btn', icon: 'candy', lazy: true, note: '活動期間墨水怪會戴南瓜帽喔！' },
   ];
 
@@ -154,8 +154,8 @@
   const p2 = (n) => String(n).padStart(2, '0');
   const realToday = () => { const d = new Date(); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`; };
   // 舊的四天只寫月-日；2027 節慶用完整日期
-  const FAKE_KEY = 'eventFakeDay', FAKE_DAYS = ['12-20', '12-22', '12-31', '01-02', '2027-01-31', '2027-02-20', '2027-04-04', '2027-05-09', '2027-06-09', '2027-08-08', '2027-09-15', '2027-09-28', '2027-10-31'];
-  const FAKE_NAME = { '2027-01-31': '春節', '2027-02-20': '元宵', '2027-04-04': '春假', '2027-05-09': '母親節', '2027-06-09': '端午', '2027-08-08': '父親節', '2027-09-15': '中秋', '2027-09-28': '教師節', '2027-10-31': '萬聖節' };
+  const FAKE_KEY = 'eventFakeDay', FAKE_DAYS = ['12-20', '12-22', '12-31', '01-02', '2027-01-31', '2027-02-20', '2027-04-04', '2027-05-09', '2027-06-09', '2027-08-08', '2027-09-15', '2027-09-28', '2027-10-31', '2028-09-28', '2028-10-03'];
+  const FAKE_NAME = { '2027-01-31': '春節', '2027-02-20': '元宵', '2027-04-04': '春假', '2027-05-09': '母親節', '2027-06-09': '端午', '2027-08-08': '父親節', '2027-09-15': '中秋', '2027-09-28': '教師節', '2027-10-31': '萬聖節', '2028-09-28': '2028 教師節', '2028-10-03': '2028 中秋' };
   const fakeMD = () => {
     try {
       const v = localStorage.getItem(FAKE_KEY);
@@ -169,11 +169,11 @@
   // 母親節：5 月第二個星期日，活動是前 6 天到後 7 天
   const motherWin = (y) => { const sun = 8 + ((7 - new Date(y, 4, 1).getDay()) % 7); return [`05-${p2(sun - 6)}`, `05-${p2(sun + 7)}`]; };
   // 那一年開始的那一次活動：[開始月-日, 結束月-日]；那一年沒有就是 null
-  const winOf = (ev, y) => (ev.dates ? ev.dates[y] || null : ev.rule === 'mother' ? motherWin(y) : [ev.from, ev.to]);
+  const winOf = (ev, y) => (ev.only && ev.only[y] ? ev.only[y] : ev.dates ? ev.dates[y] || null : ev.rule === 'mother' ? motherWin(y) : [ev.from, ev.to]);
   // 那一天在不在活動期間；在的話回傳這次活動的名字，例如 dongzhi2026（跨年的活動用開始那一年）
   const keyFor = (ev, day) => {
     const y = Number(day.slice(0, 4)), md = day.slice(5);
-    if (ev.dates || ev.rule) { const w = winOf(ev, y); return w && md >= w[0] && md <= w[1] ? ev.id + y : ''; }
+    if (ev.dates || ev.rule || (ev.only && ev.only[y])) { const w = winOf(ev, y); return w && md >= w[0] && md <= w[1] ? ev.id + y : ''; }
     if (ev.from <= ev.to) return md >= ev.from && md <= ev.to ? ev.id + y : '';
     if (md >= ev.from) return ev.id + y;
     if (md <= ev.to) return ev.id + (y - 1);
@@ -202,7 +202,9 @@
     if (ev.perBook) openedBooks(c).forEach((el) => { want[el] = Math.max(want[el] || 0, ev.perBook); });
     return Object.keys(want).map((el) => ({ el, left: want[el] - ((e.by && e.by[el]) || 0) })).filter((x) => x.left > 0);
   };
-  const complete = (c, ev, e) => e.have >= ev.need && (!(ev.req || ev.perBook) || missing(c, ev, e).length === 0);
+  // 那一次活動要答對幾題（某些年只有一週，題數比較少）
+  const needOf = (ev, key) => (ev.needBy && ev.needBy[key.slice(ev.id.length)]) || ev.need;
+  const complete = (c, ev, e, key) => e.have >= needOf(ev, key) && (!(ev.req || ev.perBook) || missing(c, ev, e).length === 0);
 
   const Events = {
     LIST: EVENTS,
@@ -211,6 +213,7 @@
     winOf,
     rangeOf,
     nearEvent,
+    needOf,
     missing: (c, ev, e) => missing(c, ev, e),
     // 今天開著的活動：[{ ev, key }]
     active(day) { day = day || Events.today(); return EVENTS.map((ev) => ({ ev, key: keyFor(ev, day) })).filter((x) => x.key); },
@@ -255,9 +258,9 @@
         if (e.n >= ev.daily) continue;
         e.n++;
         if (e.n < ev.daily) continue;
-        e.have = Math.min(ev.need, e.have + 1);
-        if (e.have >= ev.need) { out.push(Events.give(c, ev, key, e)); continue; }
-        const msg = `拿到 1 個紅包！（${e.have}/${ev.need}）明天再答對 ${ev.daily} 題還有一個。`;
+        e.have = Math.min(needOf(ev, key), e.have + 1);
+        if (e.have >= needOf(ev, key)) { out.push(Events.give(c, ev, key, e)); continue; }
+        const msg = `拿到 1 個紅包！（${e.have}/${needOf(ev, key)}）明天再答對 ${ev.daily} 題還有一個。`;
         if (DK.Store && DK.Store.touch) DK.Store.touch(c);
         if (DK.UI && DK.UI.flash) DK.UI.flash(msg);
         out.push({ id: ev.id, how: 'packet', msg });
@@ -267,13 +270,13 @@
       const use = base.length ? base : main.filter(({ ev, key }) => ev.after && Events.unlocked(c, ev, key) && !Events.get(c, key).done);
       for (const { ev, key } of use) {
         const e = Events.get(c, key);
-        e.have = Math.min(ev.need, e.have + (ev.reviewX && q && q.isReview ? ev.reviewX : 1));
+        e.have = Math.min(needOf(ev, key), e.have + (ev.reviewX && q && q.isReview ? ev.reviewX : 1));
         if ((ev.req || ev.perBook) && q && q.element) {
           if (!e.by || typeof e.by !== 'object') e.by = {};
           const cap = Math.max((ev.req && ev.req[q.element]) || 0, ev.perBook || 0);
           if (cap) e.by[q.element] = Math.min(cap, (e.by[q.element] || 0) + 1);
         }
-        if (!complete(c, ev, e)) continue;
+        if (!complete(c, ev, e, key)) continue;
         out.push(Events.give(c, ev, key, e));
       }
       return out;
@@ -540,13 +543,13 @@
       const e = Events.get(c, key);
       let txt;
       if (e.done) txt = `${ev.title} 禮物已送出`;
-      else if (ev.daily) txt = `${ev.title} ${e.have}/${ev.need} 個（今天 ${e.day === Events.today() ? e.n || 0 : 0}/${ev.daily} 題）`;
+      else if (ev.daily) txt = `${ev.title} ${e.have}/${needOf(ev, key)} 個（今天 ${e.day === Events.today() ? e.n || 0 : 0}/${ev.daily} 題）`;
       else {
-        txt = `${ev.title} 答對 ${e.have}/${ev.need} 題`;
-        const m = e.have >= ev.need ? missing(c, ev, e) : [];
+        txt = `${ev.title} 答對 ${e.have}/${needOf(ev, key)} 題`;
+        const m = e.have >= needOf(ev, key) ? missing(c, ev, e) : [];
         if (m.length) txt += `（還差${m.map((x) => `${elName(x.el)} ${x.left} 題`).join('、')}）`;
       }
-      b.innerHTML = icon(ev.icon, e.done ? 1 : e.have / ev.need) + `<span>${txt}</span>`;
+      b.innerHTML = icon(ev.icon, e.done ? 1 : e.have / needOf(ev, key)) + `<span>${txt}</span>`;
       b.onclick = () => {
         if (DK.Sound) DK.Sound.tap();
         const now = Events.get(child(), key), name = DK.CARDS[ev.card].name, range = rangeOf(ev, key);
@@ -554,11 +557,11 @@
         if (now && now.done) {
           if (ev.thanks && child().cards[ev.card] && !DK.isEgg(child(), ev.card)) { showThanks(child()); return; }
           msg = `${ev.gift}已經送出了！「${name}」在卡牌圖鑑裡。`;
-        } else if (ev.after) msg = `${ev.title}（${range}）：再答對 ${ev.need} 題，就送限定卡「${name}」的蛋！`;
-        else if (ev.daily) msg = `${ev.title}（${range}）：每天答對 ${ev.daily} 題拿 1 個紅包，拿滿 ${ev.need} 個就送限定卡「${name}」的蛋！`;
+        } else if (ev.after) msg = `${ev.title}（${range}）：再答對 ${needOf(ev, key)} 題，就送限定卡「${name}」的蛋！`;
+        else if (ev.daily) msg = `${ev.title}（${range}）：每天答對 ${ev.daily} 題拿 1 個紅包，拿滿 ${needOf(ev, key)} 個就送限定卡「${name}」的蛋！`;
         else {
-          msg = `${ev.title}（${range}）：答對 ${ev.need} 題，就送限定卡「${name}」的蛋！` + (ev.note || '');
-          const more = act.filter((x) => x.ev.after === ev.id).map((x) => `答完以後，${x.ev.range} 再答對 ${x.ev.need} 題還送「${DK.CARDS[x.ev.card].name}」`);
+          msg = `${ev.title}（${range}）：答對 ${needOf(ev, key)} 題，就送限定卡「${name}」的蛋！` + (ev.note || '');
+          const more = act.filter((x) => x.ev.after === ev.id).map((x) => `答完以後，${x.ev.range} 再答對 ${needOf(x.ev, x.key)} 題還送「${DK.CARDS[x.ev.card].name}」`);
           if (more.length) msg += more.join('；') + '！';
         }
         if (UI && UI.flash) UI.flash(msg);
