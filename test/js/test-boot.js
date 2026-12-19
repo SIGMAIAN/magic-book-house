@@ -1,6 +1,7 @@
 // 測試版專用：開場調整和角落的「測試版・題目未校對」標示。正式版不載入這個檔案。
 // 1. 新角色、舊角色現在選的書不在這個學期時，改成這個學期的第一本書
 // 2. 角落放標示和「換年級」連結
+// 3. 一年級的題目自動唸一次
 (function (DK) {
   const first = () => DK.MAP_ORDER[0];
   const fixBook = (c) => { if (c && c.settings && !DK.MAP_ORDER.includes(c.settings.book)) c.settings.book = first(); };
@@ -42,5 +43,20 @@
       };
     }
   };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', badge); else badge();
+
+  // 3. 一年級（1a、1b）：題目打開時自動唸一次。守塔題（td.js 寫明 autoSpeak:false）照舊不唸；家長確認題（tier 0）不唸
+  //    這個檔案比 js/ui/ask.js 早載入，所以等網頁載完再包
+  const autoRead = () => {
+    if (!DK.Ask || !DK.Ask.open || DK.Ask.open.g1) return;
+    const open = DK.Ask.open;
+    DK.Ask.open = function (q, opts) {
+      const sem = DK.TEST_SEM && DK.TEST_SEM.id;
+      if ((sem === '1a' || sem === '1b') && q && q.tier !== 0 && opts && opts.autoSpeak === undefined) opts = Object.assign({}, opts, { autoSpeak: true });
+      return open.call(this, q, opts);
+    };
+    DK.Ask.open.g1 = true;
+  };
+  const start = () => { autoRead(); badge(); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+
 })(window.DK);
