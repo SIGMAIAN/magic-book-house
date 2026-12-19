@@ -110,7 +110,7 @@
     return [show(sub ? Math.abs(a1 - a2) : a1 + a2, b1 + b2), show(sub ? Math.abs(a1 - a2) : a1 + a2, Math.max(b1, b2)), show(n + 1, L), show(n + 2, L), show(n - 1, L), show(n * 2, L), show(n + 1, L * 2), show(n + 3, L), show(n, L * 2)];
   };
   T.fracAdd = {
-    name: '異分母分數的加減', code: 'N-5-5',
+    name: '異分母分數的加減', code: 'N-5-4',
     gen(tier) {
       if (tier === 1) return pickType([
         () => { const b1 = R(2, 6), k = R(2, 3), b2 = b1 * k, a1 = co(b1), a2 = co(b2); const ans = show(a1 * k + a2, b2); return { skill: 'addMult', prompt: `${frac(a1, b1)} + ${frac(a2, b2)} = ？`, type: 'choice', answer: ans, options: choiceOf(ans, () => P(wrongs(a1, b1, a2, b2, false))), hint: `把 ${frac(a1, b1)} 擴分成 ${frac(a1 * k, b2)}，再相加，最後約分。` }; },
@@ -130,7 +130,8 @@
 
   // ==================== 分數的乘除 ====================
   T.fracMul = {
-    name: '分數乘整數與除以整數', code: 'N-5-6',
+    name: '分數乘整數與除以整數', code: 'N-5-5',
+    codeBy: { divInt: 'N-5-7', shareWord: 'N-5-7' },
     gen(tier) {
       if (tier === 1) return pickType([
         () => { const b = R(3, 9), a = co(b), n = R(2, 6); const ans = show(a * n, b); return { skill: 'mulInt', prompt: `${frac(a, b)} × ${n} = ？`, type: 'choice', answer: ans, options: choiceOf(ans, () => P([show(a * n, b * n), show(a + n, b), show(a * n + 1, b), show(a * n - 1, b), show(a, b * n), show(a * n + 2, b), show(a * (n + 1), b)])), hint: `分子乘 ${n}：${frac(a * n, b)}，再約分或化成帶分數。` }; },

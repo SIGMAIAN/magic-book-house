@@ -69,6 +69,7 @@
   // ==================== 體積與容積 ====================
   T.volume = {
     name: '體積與容積', code: 'S-5-5',
+    codeBy: { ccToLiter: 'N-5-15', literToCc: 'N-5-15', tankWater: 'N-5-15', rise: 'N-5-15', m3: 'N-5-14' },
     gen(tier) {
       if (tier === 1) return pickType([
         () => { const l = R(2, 12), w = R(2, 10), h = R(2, 10); return { skill: 'cuboid', prompt: `長方體長 ${l} 公分、寬 ${w} 公分、高 ${h} 公分，體積是多少立方公分？`, type: 'num', unit: '立方公分', answer: l * w * h, hint: `長 × 寬 × 高：${l} × ${w} × ${h}。` }; },
@@ -112,7 +113,8 @@
 
   // ==================== 單位換算 ====================
   T.unitConv = {
-    name: '面積與重量的大單位', code: 'S-5-6',
+    name: '面積與重量的大單位', code: 'N-5-12',
+    codeBy: { ton: 'N-5-13', kgToTon: 'N-5-13', tonKg: 'N-5-13' },
     gen(tier) {
       if (tier === 1) return pickType([
         () => { const a = R(2, 999); return { skill: 'are', prompt: `${a} 公畝是多少平方公尺？`, type: 'num', unit: '平方公尺', answer: a * 100, hint: '1 公畝 = 100 平方公尺。' }; },
@@ -133,12 +135,13 @@
   };
 
   // ==================== 長方體與正方體 ====================
-  const SOLID = [['長方體有幾個面？', 6], ['長方體有幾個頂點？', 8], ['長方體有幾條邊（稜）？', 12], ['正方體有幾個面？', 6], ['正方體有幾個頂點？', 8], ['正方體有幾條邊（稜）？', 12], ['長方體中，和一個面平行的面有幾個？', 1], ['正方體中，和一個面垂直的面有幾個？', 4]];
+  const SOLID = [['長方體有幾個面？', 6], ['長方體有幾個頂點？', 8], ['長方體有幾條邊（稜）？', 12], ['正方體有幾個面？', 6], ['正方體有幾個頂點？', 8], ['正方體有幾條邊（稜）？', 12], ['長方體中，和一個面平行的面有幾個？', 1, '和一個面平行的只有相對的那一個面。'], ['正方體中，和一個面垂直的面有幾個？', 4, '和一個面平行的只有相對的那一個面，其餘 4 個面都和它垂直。']];
   T.solid = {
-    name: '長方體與正方體', code: 'S-5-4',
+    name: '長方體與正方體', code: 'S-5-5',
+    codeBy: { faceRel: 'S-5-6' },
     gen(tier) {
       if (tier === 1) return pickType([
-        () => { const s = P(SOLID); return { skill: 'parts', prompt: s[0], type: 'num', answer: s[1], hint: '拿一個盒子數一數：6 個面、8 個頂點、12 條邊。' }; },
+        () => { const s = P(SOLID); return { skill: s[2] ? 'faceRel' : 'parts', prompt: s[0], type: 'num', answer: s[1], hint: s[2] || '拿一個盒子數一數：6 個面、8 個頂點、12 條邊。' }; },
         () => { const s = R(2, 199); return { skill: 'cubeEdge', prompt: `正方體的邊長是 ${s} 公分，12 條邊的總長是多少公分？`, type: 'num', unit: '公分', answer: s * 12, hint: `${s} × 12。` }; },
       ]);
       if (tier === 2) return pickType([
@@ -156,7 +159,7 @@
 
   // ==================== 四則運算 ====================
   T.order = {
-    name: '四則運算', code: 'R-5-1',
+    name: '四則運算', code: 'R-5-2',
     gen(tier) {
       if (tier === 1) return pickType([
         () => { const a = R(10, 99), b = R(2, 9), c = R(2, 9); return { skill: 'mulFirst', prompt: `${a} + ${b} × ${c} = ？`, type: 'num', answer: a + b * c, hint: `先乘後加：${b} × ${c} = ${b * c}，再加 ${a}。` }; },
@@ -168,7 +171,7 @@
         () => { const c = R(2, 9), q = R(3, 20), a = R(1, c * q - 1); return { skill: 'parenDiv', prompt: `(${a} + ${c * q - a}) ÷ ${c} = ？`, type: 'num', answer: q, hint: `先算括號：${c * q}，再除以 ${c}。` }; },
       ]);
       return pickType([
-        () => { const n = R(2, 9), x = R(2, 15), k = R(1, 50); return { skill: 'unknown', prompt: `□ × ${n} − ${k} = ${x * n - k}，□是多少？`, type: 'num', answer: x, hint: `先加回 ${k}：${x * n}，再除以 ${n}。` }; },
+        () => { const n = R(2, 9), x = R(2, 15), k = R(1, Math.min(50, x * n - 1)); return { skill: 'unknown', prompt: `□ × ${n} − ${k} = ${x * n - k}，□是多少？`, type: 'num', answer: x, hint: `先加回 ${k}：${x * n}，再除以 ${n}。` }; },
         () => { const price = R(15, 60), n = R(2, 6), m = R(2, 6), pen = R(5, 20); return { skill: 'shopWord', prompt: `買 ${n} 本 ${price} 元的筆記本和 ${m} 枝 ${pen} 元的筆，共要付多少元？`, type: 'num', unit: '元', answer: price * n + pen * m, hint: `${price} × ${n} + ${pen} × ${m}。` }; },
         () => { const a = R(25, 99), b = 100 - a, c = R(2, 9); return { skill: 'smart', prompt: `用簡便的方法算：${a} × ${c} + ${b} × ${c} = ？`, type: 'num', answer: 100 * c, hint: `(${a} + ${b}) × ${c} = 100 × ${c}。` }; },
       ]);

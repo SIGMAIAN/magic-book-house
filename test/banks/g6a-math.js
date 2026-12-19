@@ -79,7 +79,7 @@
     gen(tier) {
       if (tier === 1) return pickType([
         () => { const g = P([2, 3, 4, 5, 6, 6, 10, 12]), a = R(2, 7), b = R(2, 7); if (gcd(a, b) !== 1 || a === b) return T.gcdLcm.gen(1); const x = g * a, y = g * b; return { skill: 'pfGcd', prompt: `${x} = ${pfText(x)}，${y} = ${pfText(y)}，${x} 和 ${y} 的最大公因數是多少？`, type: 'num', answer: g, hint: `把共同的質因數乘起來：${pfText(g)} = ${g}。` }; },
-        () => { const a = R(4, 18), b = R(4, 18); if (a === b || a % b === 0 || b % a === 0 || pf(a).length < 2 && pf(b).length < 2) return T.gcdLcm.gen(1); return { skill: 'pfLcm', prompt: `${a} = ${pfText(a)}，${b} = ${pfText(b)}，${a} 和 ${b} 的最小公倍數是多少？`, type: 'num', answer: lcm(a, b), hint: `共同的質因數乘一次，再乘上各自剩下的質因數：${lcm(a, b)}。` }; },
+        () => { const a = R(4, 18), b = R(4, 18); if (a === b || a % b === 0 || b % a === 0 || pf(a).length < 2 && pf(b).length < 2) return T.gcdLcm.gen(1); return { skill: 'pfLcm', prompt: `${a} = ${pfText(a)}，${b} = ${pfText(b)}，${a} 和 ${b} 的最小公倍數是多少？`, type: 'num', answer: lcm(a, b), hint: gcd(a, b) === 1 ? `${a} 和 ${b} 沒有共同的質因數（互質），最小公倍數是 ${a} × ${b} = ${lcm(a, b)}。` : `共同的質因數乘一次，再乘上各自剩下的質因數：${lcm(a, b)}。` }; },
       ]);
       if (tier === 2) return pickType([
         () => { const a = P([2, 3, 4, 5, 6]), b = P([3, 4, 6, 8, 9, 10]), c = P([5, 6, 8, 10, 12, 15]); if (new Set([a, b, c]).size < 3) return T.gcdLcm.gen(2); const L = lcm(lcm(a, b), c); if (L > 180) return T.gcdLcm.gen(2); return { skill: 'lcm3', prompt: `${a}、${b}、${c} 三個數的最小公倍數是多少？`, type: 'num', answer: L, hint: `可以用短除法，或先找 ${a} 和 ${b} 的最小公倍數 ${lcm(a, b)}，再和 ${c} 找最小公倍數。` }; },
@@ -134,7 +134,7 @@
       return pickType([
         () => { const b = R(2, 9), q = R(3, 15); return { skill: 'packWord', prompt: `有 ${dec(b * q, 10)} 公斤的糖，每 ${dec(b, 10)} 公斤裝一包，可以裝成幾包？`, type: 'num', unit: '包', answer: q, hint: `${dec(b * q, 10)} ÷ ${dec(b, 10)}。` }; },
         () => { const b = R(12, 48), q = R(11, 19); if (b % 10 === 0) return T.decDiv.gen(3); const ans = dec(q, 1); return { skill: 'fuelWord', prompt: `一輛車用了 ${dec(b, 10)} 公升汽油，跑了 ${dec(b * q, 10)} 公里，平均每公升跑幾公里？`, type: 'choice', answer: ans, options: choiceOf(ans, () => P([dec(q, 10), dec(q * 10, 1), dec(q + P([1, -1, 2]), 1)])), hint: `${dec(b * q, 10)} ÷ ${dec(b, 10)}。` }; },
-        () => { const a = R(10, 99), b = P([3, 6, 7, 9, 11, 12]); const h = Math.floor(a * 100 / b); let t = Math.floor(h / 10); if (h % 10 >= 5) t++; if (t % 10 === 0 || (a * 10) % b === 0) return T.decDiv.gen(3); const ans = dec(t, 10); return { skill: 'round1', prompt: `${a} ÷ ${b} 的商用四捨五入法取到小數第一位，是多少？`, type: 'choice', answer: ans, options: choiceOf(ans, () => P([dec(t + 1, 10), dec(t - 1, 10), dec(Math.floor(h / 10), 10), dec(t, 100), dec(t * 10, 10)])), hint: `先算到小數第二位：${dec(h, 100)}…，再看第二位四捨五入。` }; },
+        () => { const a = R(10, 99), b = P([3, 6, 7, 9, 11, 12]); const h = Math.floor(a * 100 / b); let t = Math.floor(h / 10); if (h % 10 >= 5) t++; if (t % 10 === 0 || (a * 10) % b === 0) return T.decDiv.gen(3); const ans = dec(t, 10); return { skill: 'round1', prompt: `${a} ÷ ${b} 的商用四捨五入法取到小數第一位，是多少？`, type: 'choice', answer: ans, options: choiceOf(ans, () => P([dec(t + 1, 10), dec(t - 1, 10), dec(Math.floor(h / 10), 10), dec(t, 100), dec(t * 10, 10)])), hint: `先算到小數第二位：${(h / 100).toFixed(2)}${(a * 100) % b ? '…' : ''}，再看第二位四捨五入。` }; },
       ]);
     },
   };
@@ -155,7 +155,7 @@
       ]);
       return pickType([
         () => { const r = P(RATS), k = R(2, 9); return { skill: 'ballWord', prompt: `紅球和白球的個數比是 ${ratioText(r[0], r[1])}，紅球有 ${r[0] * k} 個，白球有幾個？`, type: 'num', unit: '個', answer: r[1] * k, hint: `${r[0] * k} ÷ ${r[0]} = ${k}，白球是 ${r[1]} × ${k}。` }; },
-        () => { const r = P(RATS), k = R(2, 6); const n = (r[0] + r[1]) * k; return { skill: 'classWord', prompt: `全班 ${n} 人，男生和女生的人數比是 ${ratioText(r[0], r[1])}，男生有幾人？`, type: 'num', unit: '人', answer: r[0] * k, hint: `全班分成 ${r[0] + r[1]} 份，每份 ${k} 人，男生 ${r[0]} 份。` }; },
+        () => { const r = P(RATS), k = R(2, Math.max(2, Math.floor(35 / (r[0] + r[1])))); const n = (r[0] + r[1]) * k; return { skill: 'classWord', prompt: `全班 ${n} 人，男生和女生的人數比是 ${ratioText(r[0], r[1])}，男生有幾人？`, type: 'num', unit: '人', answer: r[0] * k, hint: `全班分成 ${r[0] + r[1]} 份，每份 ${k} 人，男生 ${r[0]} 份。` }; },
         () => { const w = R(2, 5), j = 1, x = P([50, 60, 80, 100, 120, 150]); return { skill: 'juiceWord', prompt: `調果汁時，濃縮果汁和水的比是 ${ratioText(j, w)}，用了 ${x} 毫升濃縮果汁，調好的果汁一共有幾毫升？`, type: 'num', unit: '毫升', answer: x * (w + 1), hint: `水是 ${x} × ${w} 毫升，再加上濃縮果汁。` }; },
       ]);
     },

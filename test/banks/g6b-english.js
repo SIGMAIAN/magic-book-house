@@ -1,6 +1,6 @@
 // 測試版題庫：6年級下學期 英語（由校對檔 六下_英語.csv 自動產生，不要手改）
-// 題目還沒有逐題校對完成，畫面上會標示「未校對」。正式版不載入這個檔案。
-window.DK.TESTBANK.add({"key":"english_6b","subject":"english","grade":6,"sem":"下","prefix":"en6b","units":[["單字","Ac-Ⅲ-3"],["聽力","Ac-Ⅲ-3、1-Ⅲ-7"],["拼字","Ab-Ⅲ-4、Ac-Ⅲ-3"],["句子","B-Ⅲ-1"],["過去式","B-Ⅲ-2"],["教室用語","Ac-Ⅲ-1"],["句子判斷","B-Ⅲ-1"],["句子排序","B-Ⅲ-1"],["自然發音","Ab-Ⅲ-1"]], "rows": [
+// 題目已套用校對結果。正式版不載入這個檔案。
+window.DK.TESTBANK.add({"key":"english_6b","subject":"english","grade":6,"sem":"下","prefix":"en6b","units":[["單字","Ac-Ⅲ-3"],["聽力","Ac-Ⅲ-3、1-Ⅲ-6"],["拼字","Ab-Ⅲ-5、Ac-Ⅲ-4"],["句子","B-Ⅲ-2"],["過去式","B-Ⅲ-2"],["教室用語","Ac-Ⅲ-2"],["句子判斷","B-Ⅲ-2"],["句子排序","B-Ⅲ-2"],["自然發音","Ab-Ⅲ-5"]], "rows": [
 [0,"選擇",1,"看圖，這是哪一個英文字？","⏰",["hour","minute","noon","clock"],"clock","clock 是「時鐘」。","G6B-EN-0001"],
 [0,"選擇",2,"「clock」是什麼意思？","",["月曆","日落","時鐘","午夜"],"時鐘","clock 是「時鐘」。","G6B-EN-0002"],
 [1,"選擇",1,"聽聽看，是哪一個字？","（聽力：唸出 clock）",["hour","noon","midnight","clock"],"clock","clock 是「時鐘」。","G6B-EN-0003"],
@@ -22,7 +22,7 @@ window.DK.TESTBANK.add({"key":"english_6b","subject":"english","grade":6,"sem":"
 [0,"選擇",1,"看圖，這是哪一個英文字？","🌃",["clock","calendar","midnight","sunrise"],"midnight","midnight 是「午夜」。","G6B-EN-0019"],
 [0,"選擇",2,"「midnight」是什麼意思？","",["午夜","時鐘","日落","小時"],"午夜","midnight 是「午夜」。","G6B-EN-0020"],
 [1,"選擇",1,"聽聽看，是哪一個字？","（聽力：唸出 midnight）",["midnight","calendar","clock","noon"],"midnight","midnight 是「午夜」。","G6B-EN-0021"],
-[0,"選擇",1,"看圖，這是哪一個英文字？","🕛",["minute","midnight","sunset","noon"],"noon","noon 是「中午」。","G6B-EN-0022"],
+[0,"選擇",1,"看圖，這是哪一個英文字？","🕛",["minute","sunrise","sunset","noon"],"noon","noon 是「中午」。","G6B-EN-0022"],
 [0,"選擇",2,"「noon」是什麼意思？","",["小時","時鐘","中午","日出"],"中午","noon 是「中午」。","G6B-EN-0023"],
 [2,"選擇",3,"看圖，「中午」的英文怎麼拼？","🕛",["nnoon","noon","oon","noo"],"noon","noon 是「中午」。","G6B-EN-0024"],
 [0,"選擇",1,"看圖，這是哪一個英文字？","😂",["wave","clap","laugh","cry"],"laugh","laugh 是「笑」。","G6B-EN-0025"],
@@ -189,14 +189,14 @@ window.DK.TESTBANK.add({"key":"english_6b","subject":"english","grade":6,"sem":"
 [4,"選擇",2,"「She watched TV last night.」是什麼意思？","📺",["她昨晚看了電視","她明晚要看電視","她每天看電視","她不喜歡看電視"],"她昨晚看了電視","watched 是過去式，last night 是昨晚。","G6B-EN-0186"],
 [4,"選擇",3,"「have」的過去式是哪一個？","🎁",["haved","had","has","having"],"had","have 的過去式是 had。","G6B-EN-0187"],
 [4,"選擇",3,"「Did you clean your room?」最適合的回答是哪一個？","🧹",["Yes, I am.","Yes, I did.","Yes, I do.","Yes, I was clean."],"Yes, I did.","Did 開頭的問句，用 Yes, I did. 回答。","G6B-EN-0188"],
-[4,"選擇",3,"「We （　） happy at the party.」括號裡填哪一個？","🎉",["is","was","are","were"],"were","we 的 be 動詞過去式是 were。","G6B-EN-0189"],
+[4,"選擇",3,"「We （　） happy at the party yesterday.」括號裡填哪一個？","🎉",["is","was","are","were"],"were","we 的 be 動詞過去式是 were。","G6B-EN-0189"],
 [5,"選擇",1,"老師說「Look at the board.」，你要做什麼？","👀",["走到黑板","擦黑板","看黑板","寫黑板"],"看黑板","look at 是看。","G6B-EN-0190"],
 [5,"選擇",2,"老師說「Take out your notebook.」，你要做什麼？","📓",["借筆記本","收好筆記本","丟掉筆記本","拿出筆記本"],"拿出筆記本","take out 是拿出來。","G6B-EN-0191"],
 [5,"選擇",2,"老師說「Line up, please.」，你要做什麼？","🚶",["排隊","坐下","回家","舉手"],"排隊","line up 是排隊。","G6B-EN-0192"],
 [5,"選擇",3,"老師說「Any questions?」，是在問什麼？","❓",["有沒有吃飯","有沒有問題","有沒有帶書","有沒有作業"],"有沒有問題","question 是問題。","G6B-EN-0193"],
 [6,"是非",2,"看圖：🏰。「It's a castle.」說得對不對？","",["錯","對"],"對","圖是城堡，castle 對。","G6B-EN-0194"],
 [6,"是非",2,"看圖：🖨️。「It's a keyboard.」說得對不對？","",["錯","對"],"錯","圖是印表機 printer，不是鍵盤。","G6B-EN-0195"],
-[6,"是非",2,"看圖：😷。「He is wearing a mask.」說得對不對？","",["錯","對"],"對","圖中的人戴著口罩。","G6B-EN-0196"],
+[6,"是非",2,"看圖：😷。「The person is wearing a mask.」說得對不對？","",["錯","對"],"對","圖中的人戴著口罩。","G6B-EN-0196"],
 [6,"是非",3,"「Yesterday I go to school.」文法對不對？","",["對","錯"],"錯","yesterday 要用過去式：Yesterday I went to school.","G6B-EN-0197"],
 [6,"是非",3,"「There are sixty minutes in an hour.」對不對？","",["錯","對"],"對","一小時有 60 分鐘。","G6B-EN-0198"],
 [7,"排順序",2,"把單字排成正確的句子。","",["I","a coach","want","to be"],"I → want → to be → a coach","「I want to be a coach.」我想當教練。","G6B-EN-0199"],

@@ -61,8 +61,8 @@
     name: '10 以內的數', code: 'N-1-1',
     gen(tier) {
       if (tier === 1) return pickType([
-        () => { const n = R(1, 10), e = P(EMO); return { skill: 'count', prompt: `數一數，有幾${EMO_UNIT[e]}${EMO_NAME[e]}？`, type: 'num', unit: EMO_UNIT[e], answer: n, visual: V.emo(n, e), visualText: `${n} 個 ${e}`, hint: '一個一個點著數，數過的不要再數。5 個一組數起來比較快。' }; },
-        () => { const n = R(1, 10); return { skill: 'tenframe', prompt: '十格框裡有幾個圓點？', type: 'num', unit: '個', answer: n, visual: V.ten(n), visualText: `十格框 ${n} 點`, hint: '上面一排是 5 個，再數下面一排。' }; },
+        () => { const n = R(1, 10), e = P(EMO); return { skill: 'count', prompt: `數一數，有幾${EMO_UNIT[e]}${EMO_NAME[e]}？`, type: 'num', unit: EMO_UNIT[e], answer: n, visual: V.emo(n, e), visualText: `${n} 個 ${e}`, hint: n < 5 ? '一個一個點著數，數過的不要再數。' : '一個一個點著數，數過的不要再數。5 個一組數起來比較快。' }; },
+        () => { const n = R(1, 10); return { skill: 'tenframe', prompt: '十格框裡有幾個圓點？', type: 'num', unit: '個', answer: n, visual: V.ten(n), visualText: `十格框 ${n} 點`, hint: n < 5 ? '一個一個點著數，數過的不要再數。' : '上面一排是 5 個，再數下面一排。' }; },
         () => { const n = R(0, 10), ans = zh(n); return { skill: 'zh', prompt: `${n} 的國字怎麼寫？`, type: 'choice', answer: ans, options: choiceOf(ans, () => zh(DK.clamp(n + P([-2, -1, 1, 2]), 0, 10))), hint: `${n} 寫成國字是「${ans}」。` }; },
       ]);
       if (tier === 2) return pickType([
@@ -114,7 +114,7 @@
 
   // ==================== 第幾個和位置 ====================
   T.position = {
-    name: '第幾個和位置', code: 'N-1-1、S-1-1',
+    name: '第幾個和位置', code: 'N-1-1',
     gen(tier) {
       const ANIM = ['🐶', '🐱', '🐰', '🐻', '🐸', '🐷', '🐵'];
       const AN = { '🐶': '小狗', '🐱': '小貓', '🐰': '兔子', '🐻': '小熊', '🐸': '青蛙', '🐷': '小豬', '🐵': '猴子' };
@@ -143,7 +143,7 @@
       ]);
       return pickType([
         () => { const a = R(1, 8), b = R(1, 10 - a); return { skill: 'missing', prompt: `${a} + （　）= ${a + b}，（　）裡是多少？`, speak: `${a} 加多少等於 ${a + b}？`, type: 'num', answer: b, hint: `從 ${a} 往後數到 ${a + b}，數了 ${b} 個。` }; },
-        () => { const a = R(1, 8), b = R(1, 10 - a), ans = `${a} + ${b}`; const opts = choiceOf(ans, () => { const x = R(1, 8), y = R(1, 9); return x + y !== a + b ? `${x} + ${y}` : null; }); return { skill: 'which', prompt: `哪一個算式的答案是 ${a + b}？`, type: 'choice', answer: ans, options: opts, hint: '把每個算式算一算，找出等於這個數的。' }; },
+        () => { const a = R(1, 8), b = R(1, 10 - a), ans = `${a} + ${b}`; const opts = choiceOf(ans, () => { const x = R(1, 8), y = R(1, 10 - x); return x + y !== a + b ? `${x} + ${y}` : null; }); return { skill: 'which', prompt: `哪一個算式的答案是 ${a + b}？`, type: 'choice', answer: ans, options: opts, hint: '把每個算式算一算，找出等於這個數的。' }; },
         () => { const a = R(2, 6), b = R(1, 9 - a), c = R(1, 10 - a - b); return { skill: 'three', prompt: `${a} + ${b} + ${c} = ？`, speak: `${a} 加 ${b} 加 ${c} 等於多少？`, type: 'num', answer: a + b + c, hint: `先算 ${a} + ${b} = ${a + b}，再加 ${c}。` }; },
       ]);
     },
@@ -171,7 +171,7 @@
 
   // ==================== 認識形狀 ====================
   T.shapes = {
-    name: '認識形狀', code: 'S-1-1、S-1-2',
+    name: '認識形狀', code: 'S-1-2',
     gen(tier) {
       const NAMES = ['圓形', '三角形', '正方形', '長方形'];
       const REAL = { 圓形: ['🍪 餅乾', '🕒 時鐘的鐘面', '🪙 硬幣'], 長方形: ['🚪 門', '📱 手機', '📘 書本的封面'], 三角形: ['🍙 三角飯糰', '🔺 交通三角錐的側面'], 正方形: ['🧇 方形鬆餅', '🎲 骰子的一面'] };
@@ -186,7 +186,7 @@
       return pickType([
         () => { const list = []; const want = P(NAMES); const k = R(2, 4); for (let i = 0; i < k; i++) list.push(want); while (list.length < 6) { const o = P(NAMES); if (o !== want) list.push(o); } const sh = DK.shuffle(list); return { skill: 'countShape', sigKey: sh.join(','), prompt: `下面有幾個${want}？`, type: 'num', unit: '個', answer: k, visual: V.shapes(sh), visualText: sh.join('、'), hint: `只數${want}，數過的用手指點一下。` }; },
         () => { const ans = '球'; return { skill: 'roll', prompt: '哪一樣東西最容易滾來滾去？', type: 'choice', answer: ans, options: DK.shuffle(['球', '書本', '積木', '盒子']), hint: '圓圓的球沒有角，放在地上一推就會滾。' }; },
-        () => { const ans = '三角形'; return { skill: 'fold', prompt: '一張正方形的紙，沿著斜斜的對角線對摺，會摺出什麼形狀？', type: 'choice', answer: ans, options: DK.shuffle(['三角形', '圓形', '正方形', '長方形']), hint: '從一個角摺到對面的角，會變成三角形。' }; },
+        () => { const ans = '三角形'; return { skill: 'fold', prompt: '一張正方形的紙，從一個角摺到對面的角，會變成什麼形狀？', type: 'choice', answer: ans, options: DK.shuffle(['三角形', '圓形', '正方形', '長方形']), hint: '從一個角摺到對面的角，會變成三角形。' }; },
       ]);
     },
   };
@@ -205,7 +205,7 @@
         () => { const n = R(11, 30), ans = zh(n); return { skill: 'zh', prompt: `${n} 的國字怎麼寫？`, type: 'choice', answer: ans, options: choiceOf(ans, () => zh(DK.clamp(n + P([-10, -1, 1, 9, 10]), 11, 30))), hint: `${n} 寫成國字是「${ans}」。` }; },
       ]);
       return pickType([
-        () => { let a = R(11, 30), b = R(11, 30); while (b === a) b = R(11, 30); const ans = a > b ? '>' : '<'; return { skill: 'sym', prompt: `${a}（　）${b}，要填大於還是小於？`, speak: `${a} 和 ${b}，要填大於還是小於？`, type: 'choice', answer: ans, options: ['>', '<', '='], hint: Math.floor(a / 10) !== Math.floor(b / 10) ? '先比十位，十位大的就比較大。' : '十位一樣，再比個位。' }; },
+        () => { let a = R(11, 30), b = R(11, 30); while (b === a) b = R(11, 30); const ans = a > b ? '>' : '<'; return { skill: 'sym', prompt: `${a}（　）${b}，要填大於、小於還是等於？`, speak: `${a} 和 ${b}，要填大於、小於還是等於？`, type: 'choice', answer: ans, options: ['>', '<', '='], hint: Math.floor(a / 10) !== Math.floor(b / 10) ? '先比十位，十位大的就比較大。' : '十位一樣，再比個位。' }; },
         () => { const step = P([2, 5]), start = step === 2 ? P([2, 4, 6, 10, 12]) : 5, seq = [0, 1, 2, 3, 4].map((i) => start + i * step), hole = R(1, 3), ans = seq[hole]; const shown = seq.map((v, i) => (i === hole ? '（　）' : v)).join('、'); return { skill: 'skip', prompt: `${step} 個 ${step} 個數：${shown}，（　）裡是多少？`, speak: `${step} 個 ${step} 個數，空格裡是多少？`, type: 'num', answer: ans, hint: `每次多 ${step}。` }; },
         () => { const n = R(12, 28); return { skill: 'between', prompt: `比 ${n - 1} 大、比 ${n + 1} 小的數是多少？`, type: 'num', answer: n, hint: `${n - 1} 和 ${n + 1} 中間是 ${n}。` }; },
       ]);

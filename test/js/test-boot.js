@@ -1,4 +1,4 @@
-// 測試版專用：開場調整和角落的「測試版・題目未校對」標示。正式版不載入這個檔案。
+// 測試版專用：開場調整和角落的「測試版」標示。正式版不載入這個檔案。
 // 1. 新角色、舊角色現在選的書不在這個學期時，改成這個學期的第一本書
 // 2. 角落放標示和「換年級」連結
 // 3. 一年級的題目自動唸一次
@@ -21,7 +21,7 @@
     const a = document.createElement('a');
     a.id = 'testBadge';
     a.href = 'test/index.html';
-    a.textContent = `測試版・${sem.name}・題目未校對｜換年級`;
+    a.textContent = `測試版・${sem.name}｜換年級`;
     document.body.appendChild(a);
     document.title = `魔法書屋 測試版（${sem.name}）`;
     // 家長專區原本寫「雲端存檔尚未設定…」，測試版改成說明進度存在哪裡
@@ -37,7 +37,7 @@
       R.parent = function () {
         const out = parent.apply(this, arguments);
         DK.$$('#screen-parent .parent p').forEach((p) => {
-          if (p.querySelector('code') && /firebase-config/.test(p.textContent)) p.textContent = '這是測試版：進度只存在這台裝置的這個瀏覽器，和正式版的存檔分開，不會上雲端。題目還沒有校對完，看到不對的題目請告訴我們。';
+          if (p.querySelector('code') && /firebase-config/.test(p.textContent)) p.textContent = '這是測試版：進度只存在這台裝置的這個瀏覽器，和正式版的存檔分開，不會上雲端。看到不對的題目請告訴我們。';
         });
         return out;
       };

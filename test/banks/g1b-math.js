@@ -173,12 +173,12 @@
       ]);
       if (tier === 2) return pickType([
         () => { let a = R(3, 8), b = R(3, 8); while (b === a) b = R(3, 8); const ans = a < b ? '甲' : '乙'; return { skill: 'shorter', sigKey: `${a},${b}`, prompt: '甲、乙兩條緞帶，左邊對齊，哪一條比較短？', type: 'choice', answer: ans, options: ['甲', '乙'], visual: V.bars(a, b, true), visualText: `甲 ${a} 格長、乙 ${b} 格長，左邊對齊`, hint: '一邊對齊，另一邊比較靠裡面的，比較短。' }; },
-        () => { let a = R(4, 9), b = R(2, 8); while (b >= a) b = R(2, 8); const [x, y] = DK.shuffle(ITEMS).slice(0, 2); return { skill: 'diffCubes', prompt: `${x[1]}和 ${a} 個方塊一樣長，${y[1]}和 ${b} 個方塊一樣長。${x[1]}比${y[1]}長幾個方塊？`, type: 'num', unit: '個', answer: a - b, hint: `${a} − ${b} = ${a - b}。` }; },
+        () => { const SIZE = { 鉛筆: [5, 8], 蠟筆: [3, 4], 筷子: [8, 9], 尺: [7, 9], 牙刷: [6, 8] }; let [x, y] = DK.shuffle(ITEMS).slice(0, 2), a = R(...SIZE[x[1]]), b = R(...SIZE[y[1]]); while (a === b) { a = R(...SIZE[x[1]]); b = R(...SIZE[y[1]]); } if (a < b) { [x, y] = [y, x]; [a, b] = [b, a]; } return { skill: 'diffCubes', prompt: `${x[1]}和 ${a} 個方塊一樣長，${y[1]}和 ${b} 個方塊一樣長。${x[1]}比${y[1]}長幾個方塊？`, type: 'num', unit: '個', answer: a - b, hint: `${a} − ${b} = ${a - b}。` }; },
       ]);
       return pickType([
         () => { const a = R(4, 7); const b = a; return { skill: 'notAligned', sigKey: `${a}`, prompt: '甲、乙兩條緞帶沒有對齊。用格子數一數，哪一條比較長？', type: 'choice', answer: '一樣長', options: ['甲', '乙', '一樣長'], visual: V.bars(a, b, false), visualText: `甲 ${a} 格、乙 ${b} 格，乙往右移`, hint: '沒有對齊時，不能只看哪一條比較突出去，要數一數有幾格。兩條都一樣多格。' }; },
         () => { const ans = '要一端對齊'; return { skill: 'how', prompt: '兩枝鉛筆直接比長短，要先怎麼做？', type: 'choice', answer: ans, options: DK.shuffle([ans, '要拿高一點', '要先削尖', '要放在不同桌子']), hint: '直接比長短，要把一端對齊，再看另一端。' }; },
-        () => { const [x, y, z] = DK.shuffle(names).slice(0, 3), sv = DK.shuffle([R(7, 10), R(4, 6), R(1, 3)]); const L = { [x]: sv[0], [y]: sv[1], [z]: sv[2] }; const ans = Object.keys(L).sort((p, q) => L[q] - L[p])[0]; const vals = Object.values(L); if (new Set(vals).size < 3) return T.length.gen(3); return { skill: 'longest3', sigKey: vals.join(','), prompt: `${x}的跳繩和 ${L[x]} 個方塊一樣長，${y}的跳繩和 ${L[y]} 個一樣長，${z}的跳繩和 ${L[z]} 個一樣長。誰的跳繩最長？`, type: 'choice', answer: ans, options: [x, y, z], hint: '方塊數最多的最長。' }; },
+        () => { const [x, y, z] = DK.shuffle(names).slice(0, 3), sv = DK.shuffle([R(8, 10), R(5, 7), R(3, 4)]); const L = { [x]: sv[0], [y]: sv[1], [z]: sv[2] }; const ans = Object.keys(L).sort((p, q) => L[q] - L[p])[0]; const vals = Object.values(L); if (new Set(vals).size < 3) return T.length.gen(3); return { skill: 'longest3', sigKey: vals.join(','), prompt: `${x}的跳繩和 ${L[x]} 個方塊一樣長，${y}的跳繩和 ${L[y]} 個一樣長，${z}的跳繩和 ${L[z]} 個一樣長。誰的跳繩最長？`, type: 'choice', answer: ans, options: [x, y, z], hint: '方塊數最多的最長。' }; },
       ]);
     },
   };
@@ -207,15 +207,15 @@
     gen(tier) {
       if (tier === 1) return pickType([
         () => { const n = R(2, 9); const list = [{ v: 1, n }]; return { skill: 'ones', prompt: '一共有多少元？', type: 'num', unit: '元', answer: n, visual: V.coins(list), visualText: coinText(list), hint: `${n} 個 1 元是 ${n} 元。` }; },
-        () => { const t = R(1, 5), o = R(0, 4), list = [{ v: 10, n: t }, { v: 1, n: o }]; return { skill: 'tenOne', prompt: '一共有多少元？', type: 'num', unit: '元', answer: t * 10 + o, visual: V.coins(list), visualText: coinText(list), hint: `${t} 個 10 元是 ${t * 10} 元，再加 ${o} 元。` }; },
+        () => { const t = R(1, 5), o = R(0, 4), list = [{ v: 10, n: t }, { v: 1, n: o }]; return { skill: 'tenOne', prompt: '一共有多少元？', type: 'num', unit: '元', answer: t * 10 + o, visual: V.coins(list), visualText: coinText(list), hint: o ? `${t} 個 10 元是 ${t * 10} 元，再加 ${o} 元。` : `${t} 個 10 元是 ${t * 10} 元。` }; },
       ]);
       if (tier === 2) return pickType([
-        () => { const f = R(1, 3), o = R(0, 4), list = [{ v: 5, n: f }, { v: 1, n: o }]; return { skill: 'fives', prompt: '一共有多少元？', type: 'num', unit: '元', answer: f * 5 + o, visual: V.coins(list), visualText: coinText(list), hint: `5 元 5 元數：${Array.from({ length: f }, (_, i) => (i + 1) * 5).join('、')}，再加 ${o} 元。` }; },
+        () => { const f = R(1, 3), o = R(0, 4), list = [{ v: 5, n: f }, { v: 1, n: o }]; return { skill: 'fives', prompt: '一共有多少元？', type: 'num', unit: '元', answer: f * 5 + o, visual: V.coins(list), visualText: coinText(list), hint: `5 元 5 元數：${Array.from({ length: f }, (_, i) => (i + 1) * 5).join('、')}${o ? `，再加 ${o} 元` : ''}。` }; },
         () => { return { skill: 'exch5', prompt: '1 個 10 元可以換幾個 5 元？', type: 'num', unit: '個', answer: 2, hint: '5 元 + 5 元 = 10 元，所以是 2 個。' }; },
         () => { const t = R(1, 3), f = R(0, 1), o = R(0, 4), list = [{ v: 10, n: t }, { v: 5, n: f }, { v: 1, n: o }]; return { skill: 'mix', prompt: '一共有多少元？', type: 'num', unit: '元', answer: t * 10 + f * 5 + o, visual: V.coins(list), visualText: coinText(list), hint: '先數大的錢，再數小的錢。' }; },
       ]);
       return pickType([
-        () => { const list = [{ v: 50, n: 1 }, { v: 10, n: R(0, 3) }, { v: 5, n: R(0, 1) }, { v: 1, n: R(0, 3) }], total = list.reduce((s, c) => s + c.v * c.n, 0); return { skill: 'fifty', prompt: '一共有多少元？', type: 'num', unit: '元', answer: total, visual: V.coins(list), visualText: coinText(list), hint: '先數 50 元，再 10 元、5 元、1 元往上加。' }; },
+        () => { const list = [{ v: 50, n: 1 }, { v: 10, n: R(0, 3) }, { v: 5, n: R(0, 1) }, { v: 1, n: R(0, 3) }], total = list.reduce((s, c) => s + c.v * c.n, 0); return { skill: 'fifty', prompt: '一共有多少元？', type: 'num', unit: '元', answer: total, visual: V.coins(list), visualText: coinText(list), hint: (() => { const rest = list.slice(1).filter((c) => c.n).map((c) => `${c.v} 元`); return rest.length ? `先數 50 元，再數 ${rest.length > 1 ? rest.slice(0, -1).join('、') + '和' + rest[rest.length - 1] : rest[0]}，往上加。` : '只有 1 個 50 元，就是 50 元。'; })() }; },
         () => { const price = R(12, 38), pay = price <= 20 ? 20 : price <= 30 ? 30 : 40, x = P(names); return { skill: 'change', prompt: `${x}買一枝 ${price} 元的筆，付了 ${pay} 元，要找回多少元？`, type: 'num', unit: '元', answer: pay - price, hint: `${pay} − ${price} = ${pay - price}，也可以從 ${price} 往上數到 ${pay}。` }; },
         () => { const price = R(11, 29), have = price + P([-3, -1, 2, 5]), ok = have >= price ? '夠' : '不夠'; return { skill: 'enough', prompt: `一個玩具 ${price} 元，你有 ${have} 元，錢夠不夠買？`, type: 'choice', answer: ok, options: ['夠', '不夠'], hint: ok === '夠' ? `${have} 比 ${price} 大，錢夠。` : `${have} 比 ${price} 小，錢不夠。` }; },
       ]);

@@ -93,7 +93,7 @@
       return pickType([
         () => { const price = 100 * R(1, 20), k = R(5, 9); return { skill: 'original', prompt: `一雙鞋打 ${k} 折後賣 ${price * k / 10} 元，原價是幾元？`, type: 'num', unit: '元', answer: price, hint: `原價 = 售價 ÷ ${dec(k, 10)}。` }; },
         () => { const r = R(5, 30), p = P([5, 10, 15, 20, 25]); const a = 20 * r; return { skill: 'increase', prompt: `去年有 ${a} 人參加運動會，今年比去年增加 ${pct(p)}，今年有幾人參加？`, type: 'num', unit: '人', answer: a + a * p / 100, hint: `增加 ${a} × ${dec(p, 100)} = ${a * p / 100} 人，再加上去年的人數。` }; },
-        () => { const n = P([20, 25, 40, 50]), p = P([30, 40, 44, 45, 52, 55, 60, 64, 65, 70]); if ((n * p) % 100) return T.baseQty.gen(3); return { skill: 'remainPct', prompt: `全班 ${n} 人，男生占全班的 ${pct(p)}，女生有幾人？`, type: 'num', unit: '人', answer: n - n * p / 100, hint: `女生占 ${100 - p}%：${n} × ${dec(100 - p, 100)}。` }; },
+        () => { const n = P([20, 25, 40, 50]), p = P([30, 40, 44, 45, 52, 55, 60, 64, 65, 70]); if ((n * p) % 100) return T.baseQty.gen(3); const w = n > 35 ? '全年級' : '全班'; return { skill: 'remainPct', prompt: `${w} ${n} 人，男生占${w}的 ${pct(p)}，女生有幾人？`, type: 'num', unit: '人', answer: n - n * p / 100, hint: `女生占 ${100 - p}%：${n} × ${dec(100 - p, 100)}。` }; },
       ]);
     },
   };
@@ -116,7 +116,7 @@
       ]);
       return pickType([
         () => { const k = R(2, 15), a = R(2, 9); return { skill: 'findK', prompt: `y 和 x 成正比，寫成 y = □ × x。已知 x = ${a} 時 y = ${k * a}，□ 是多少？`, type: 'num', answer: k, hint: `□ = y ÷ x = ${k * a} ÷ ${a}。` }; },
-        () => { const h = R(1, 3), s = R(2, 5), m = R(3, 8); if (h === s) return T.proportion.gen(3); return { skill: 'shadow', prompt: `同一時間，${h} 公尺高的竿子影子長 ${s} 公尺；一棵樹的影子長 ${s * m} 公尺，這棵樹高幾公尺？`, type: 'num', unit: '公尺', answer: h * m, hint: `影子長是樹高的 ${s * m} ÷ ${s} = ${m} 倍關係，樹高 ${h} × ${m}。` }; },
+        () => { const h = R(1, 3), s = R(2, 5), m = R(3, 8); if (h === s) return T.proportion.gen(3); return { skill: 'shadow', prompt: `同一時間，${h} 公尺高的竿子影子長 ${s} 公尺；一棵樹的影子長 ${s * m} 公尺，這棵樹高幾公尺？`, type: 'num', unit: '公尺', answer: h * m, hint: `樹的影子長是竿子影子的 ${m} 倍，樹高也是竿子高的 ${m} 倍：${h} × ${m}。` }; },
         () => { const r = R(2, 6), a = R(2, 5), t = R(6, 15); return { skill: 'tap', prompt: `一個水龍頭 ${a} 分鐘流出 ${r * a} 公升的水，要裝滿 ${r * t} 公升的水桶，需要幾分鐘？`, type: 'num', unit: '分鐘', answer: t, hint: `每分鐘流 ${r} 公升：${r * t} ÷ ${r}。` }; },
       ]);
     },
@@ -125,7 +125,7 @@
   // ==================== 比例尺與縮放 ====================
   const SC = [100, 200, 500, 1000, 2000, 5000, 10000];
   T.scale = {
-    name: '縮圖、放大圖與比例尺', code: 'S-6-2',
+    name: '縮圖、放大圖與比例尺', code: 'S-6-2', codeBy: { enlarge: 'S-6-1', shrink: 'S-6-1', areaTimes: 'S-6-1' },
     gen(tier) {
       if (tier === 1) return pickType([
         () => { const s = P(SC); return { skill: 'oneCm', prompt: `比例尺 1 : ${s} 的地圖上，1 公分代表實際的幾公尺？`, type: 'num', unit: '公尺', answer: s / 100, hint: `1 公分代表 ${s} 公分，${s} 公分 = ${s / 100} 公尺。` }; },
@@ -134,7 +134,7 @@
       ]);
       if (tier === 2) return pickType([
         () => { const s = P(SC), c = R(2, 12); return { skill: 'realToMap', prompt: `兩地實際相距 ${c * s / 100} 公尺，畫在比例尺 1 : ${s} 的地圖上，是幾公分？`, type: 'num', unit: '公分', answer: c, hint: `${c * s / 100} 公尺 = ${c * s} 公分，再除以 ${s}。` }; },
-        () => { const s = P([100000, 200000, 500000]), a = R(2, 9); return { skill: 'km', prompt: `比例尺 1 : ${s} 的地圖上，兩個城市相距 ${a} 公分，實際相距幾公里？`, type: 'num', unit: '公里', answer: a * s / 100000, hint: `${a} × ${s} 公分 = ${a * s / 100000} 公里（1 公里 = 100000 公分）。` }; },
+        () => { const s = P([100000, 200000, 500000]), a = R(2, 9); return { skill: 'km', prompt: `比例尺 1 : ${s} 的地圖上，兩地相距 ${a} 公分，實際相距幾公里？`, type: 'num', unit: '公里', answer: a * s / 100000, hint: `${a} × ${s} 公分 = ${a * s / 100000} 公里（1 公里 = 100000 公分）。` }; },
         () => { const a = R(4, 20) * 2; const k = 2; return { skill: 'shrink', prompt: `把邊長 ${a} 公分的正方形畫成 ${frac(1, k)} 的縮圖，縮圖的周長是幾公分？`, type: 'num', unit: '公分', answer: a / k * 4, hint: `縮圖邊長 ${a} ÷ ${k} = ${a / k} 公分，周長 × 4。` }; },
       ]);
       return pickType([
@@ -179,7 +179,7 @@
         () => { const a = R(10, 40), b = R(10, 40); return { skill: 'rest', prompt: `圓形百分圖分成三個部分，其中兩部分占 ${pct(a)} 和 ${pct(b)}，第三部分占百分之幾？（填數字）`, type: 'num', unit: '%', answer: 100 - a - b, hint: `全部是 100%：100 − ${a} − ${b}。` }; },
       ]);
       if (tier === 2) return pickType([
-        () => { const n = P([20, 25, 40, 50, 200]), p = R(1, 19) * 5; if ((n * p) % 100) return T.pieChart.gen(2); return { skill: 'people', prompt: `全班 ${n} 人，圓形百分圖顯示喜歡打球的人占 ${pct(p)}，喜歡打球的有幾人？`, type: 'num', unit: '人', answer: n * p / 100, hint: `${n} × ${dec(p, 100)}。` }; },
+        () => { const n = P([20, 25, 40, 50, 200]), p = R(1, 19) * 5; if ((n * p) % 100) return T.pieChart.gen(2); const w = n >= 200 ? '全校' : n > 35 ? '全年級' : '全班'; return { skill: 'people', prompt: `${w} ${n} 人，圓形百分圖顯示喜歡打球的人占 ${pct(p)}，喜歡打球的有幾人？`, type: 'num', unit: '人', answer: n * p / 100, hint: `${n} × ${dec(p, 100)}。` }; },
         () => { const n = P([20, 24, 30, 36, 40]), k = R(1, n - 1); if ((360 * k) % n) return T.pieChart.gen(2); return { skill: 'total', prompt: `圓形圖中，某一項有 ${k} 人，扇形的圓心角是 ${360 * k / n} 度，全部一共有幾人？`, type: 'num', unit: '人', answer: n, hint: `${k} 人占 ${360 * k / n} 度，360 度就是 ${k} × 360 ÷ ${360 * k / n} 人。` }; },
       ]);
       return pickType([
@@ -206,7 +206,7 @@
       ]);
       return pickType([
         () => { const x = R(2, 20), a = R(2, 6), b = R(1, 20); return { skill: 'word', prompt: `一個數的 ${a} 倍再加上 ${b}，等於 ${a * x + b}，這個數是多少？`, type: 'num', answer: x, hint: `${a} × x + ${b} = ${a * x + b}，x = (${a * x + b} − ${b}) ÷ ${a}。` }; },
-        () => { const x = R(8, 40), a = R(2, 6), r = R(1, 9) * 5; const paid = a * x + r; return { skill: 'change', prompt: `媽媽買了 ${a} 顆一樣的蘋果，付了 ${paid} 元，找回 ${r} 元，每顆蘋果幾元？`, type: 'num', unit: '元', answer: x, hint: `${a} × x = ${paid} − ${r}。` }; },
+        () => { const x = R(8, 40), a = R(2, 6), r = R(1, 9) * 5; const cost = a * x, paid = cost < 100 ? 100 : cost < 500 ? 500 : 1000, ch = paid - cost; return { skill: 'change', prompt: `媽媽買了 ${a} 顆一樣的蘋果，付了 ${paid} 元，找回 ${ch} 元，每顆蘋果幾元？`, type: 'num', unit: '元', answer: x, hint: `${a} × x = ${paid} − ${ch}。` }; },
         () => { const x = R(3, 20), a = R(2, 6); return { skill: 'moreThan', prompt: `一個數的 ${a} 倍比這個數多 ${(a - 1) * x}，這個數是多少？`, type: 'num', answer: x, hint: `${a} 倍比 1 倍多了 ${a - 1} 倍：${(a - 1) * x} ÷ ${a - 1}。` }; },
       ]);
     },
