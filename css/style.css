@@ -645,3 +645,29 @@ code { background: #fff; padding: 1px 5px; border-radius: 5px; font-size: 13px; 
 .recipe-list li span { display: flex; flex-direction: column; }
 .recipe-list li.shadow img { filter: brightness(0) opacity(.3); }
 .recipe-list li.big { border-style: dashed; }
+
+/* mbh-v36：從測試版 test/test.css 搬上來。二下以後數學題的圖示（一盤一盤、長條、統計表） */
+.ask-visual .qgroups { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 420px; }
+.ask-visual .qgrp { font-size: 22px; line-height: 1.2; padding: 4px 8px; border: 3px solid #e8d9b5; border-radius: 50%; background: #fffaf0; max-width: 120px; text-align: center; word-break: break-all; }
+.ask-visual .qv { width: 100%; height: auto; }
+.ask-visual .qtable { border-collapse: collapse; font-size: 18px; background: #fffaf0; }
+.ask-visual .qtable caption { font-weight: 700; padding-bottom: 4px; }
+.ask-visual .qtable th, .ask-visual .qtable td { border: 2px solid #c9b18a; padding: 3px 10px; text-align: center; }
+.ask-visual .qtable th { background: #fbefd6; }
+/* 入口版面（2026-12-19）：地圖上方的學期標籤、學期書櫃、建角色的「我的年級」 */
+.sem-badge { font: inherit; font-weight: 700; font-size: 15px; color: #fff; background: #7b5cff; border: 3px solid var(--choco, #3d2c5e); border-radius: 12px; padding: 2px 9px; margin-right: 8px; cursor: pointer; box-shadow: 0 2px 0 var(--choco, #3d2c5e); vertical-align: middle; }
+.shelf-panel { max-width: 620px; padding: 16px 20px; }
+.term-panel { max-width: 420px; padding: 16px 20px; text-align: center; }
+.term-panel .row { gap: 10px; }
+.shelf-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 6px 0 8px; }
+.shelf-book { font: inherit; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px 8px; border-radius: 10px 10px 4px 4px; border: 3px solid var(--choco, #3d2c5e); background: linear-gradient(90deg, #e9e0ff, #fff 45%, #e9e0ff); color: var(--choco, #3d2c5e); cursor: pointer; box-shadow: 0 3px 0 var(--choco, #3d2c5e); }
+.shelf-book b { font-size: 20px; }
+.shelf-book small { font-size: 12px; color: #6b5a8e; }
+.shelf-book.review { background: linear-gradient(90deg, #e3f4ee, #fff 45%, #e3f4ee); }
+.shelf-book.mine { background: linear-gradient(90deg, #ffe08a, #fff6d6 45%, #ffe08a); }
+.shelf-book.here { outline: 4px solid #7b5cff; outline-offset: 1px; }
+.shelf-book.off { opacity: .45; cursor: default; }
+.new-child .grade-pick { display: block; margin: 6px 0; }
+.new-child .grade-pick select, #pGrade { font: inherit; margin-left: 6px; }
+.result .grade-note { color: #7b5cff; font-weight: 700; }
+.shelf-panel .shelf-proof { color: #b5651d; }

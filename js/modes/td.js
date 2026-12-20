@@ -1,3 +1,4 @@
+// 二下（mbh-v36）：加 4 種新墨水怪（只出現在二下的 4 張地圖）和小斯芬克斯的能力，改過的地方標了「二下」。
 // 戰鬥模式一：守塔關（含菁英關）
 // 墨水怪沿著地毯走向魔法書（數字之書或文字之書），想偷吃書頁。點幻想生物（或按 1-5）跳出題目，答對才施放魔法，答得快有連擊；
 // 答錯不扣血，只是魔法沒放出去並顯示提示，同類題很快再出現。發光的錯題菁英怪要直接點它答題（錯題複習）。
@@ -21,6 +22,11 @@
     ghost: { hp: 10, speed: 46, size: 48, steal: 1, hidden: true }, // 隱形墨怪：看不見、打不到，答對一題才現形
     abacus: { hp: 16, speed: 62, size: 52, steal: 1, stopGo: true }, // 算盤蟲：走走停停，停下來縮成一團時比較耐打
     glutton: { hp: 110, speed: 19, size: 96, steal: 0, boss: true }, // 第 4 關小頭目大胃書蟲：吃到路上的書頁會變快，要打倒才過關
+    // 二下：4 種新墨水怪，只出現在二下的 4 張地圖
+    eraser: { hp: 14, speed: 48, size: 52, steal: 1, erase: 90 }, // 橡皮擦怪：走到塔旁邊 90 以內，每 1.5 秒擦掉那座塔 1 秒充能
+    glue: { hp: 12, speed: 44, size: 52, steal: 1, sticky: true }, // 黏黏膠水怪：第一發打到它會被黏住，沒有傷害
+    shaving: { hp: 3, speed: 70, size: 30, steal: 1 }, // 鉛筆屑小隊：小小的、血很少，一次來一群
+    whiteout: { hp: 12, speed: 42, size: 52, steal: 1, cloak: 110 }, // 修正液幽靈：旁邊 110 以內的墨水怪一起變隱形，答對一題現形
   };
   // 紙飛機怪的直線航道（從左上飛向數字之書）
   const FLY = { x1: -30, y1: 118, x2: 900, y2: 380 }; FLY.len = Math.hypot(FLY.x2 - FLY.x1, FLY.y2 - FLY.y1);
@@ -38,6 +44,11 @@
     ghost: { name: '隱形墨怪', desc: '一開始看不見也打不到，答對一題它就會現形！望遠貓頭鷹看得見它。', isNew: true },
     abacus: { name: '算盤蟲', desc: '走走停停，停下來縮成一團時比較難打，趁它走路時打！', isNew: true },
     glutton: { name: '大胃書蟲', desc: '小頭目！會吃掉地毯上的書頁變快，一定要打倒它才過關。', isNew: true, boss: true },
+    // 二下
+    eraser: { name: '橡皮擦怪', desc: '走過生物旁邊，會擦掉牠一點充能。射得遠的生物先在遠處打倒它！', isNew: true },
+    glue: { name: '黏黏膠水怪', desc: '第一下打到它會被黏住，沒有傷害。連打的生物最剋它。', isNew: true },
+    shaving: { name: '鉛筆屑小隊', desc: '一次來一大群小小的，血很少。爆炸、旋風、閃電一次打好多隻。', isNew: true },
+    whiteout: { name: '修正液幽靈', desc: '讓旁邊的墨水怪一起變隱形！答對一題就現形，看得見隱形墨怪的生物也打得到。', isNew: true },
   };
   const MAX_CAKES = 10;
   const seg = []; let totalLen = 0;
@@ -256,6 +267,9 @@
       if (b.guard) mon.guard = b.guard;
       if (b.hidden) mon.hidden = true;
       if (b.stopGo) { mon.stopGo = true; mon.sgT = 0; mon.stopped = false; }
+      if (b.sticky) mon.sticky = true; // 二下
+      if (b.erase) { mon.erase = b.erase; mon.eraseCd = 0; }
+      if (b.cloak) mon.cloak = b.cloak;
       if (b.boss) { mon.boss = true; this.toast('小頭目大胃書蟲來了！'); }
       if (s.d) { mon.d = s.d; const p = posAt(s.d); mon.x = p.x; mon.y = p.y; }
       this.mons.push(mon);
@@ -302,6 +316,13 @@
         if (this.combo >= 2) { DK.Sound.combo(this.combo); this.toast(`連擊 ×${this.combo}`); }
         // 答對一題：場上的隱形墨怪全部現形
         this.mons.filter((m) => !m.dead && m.hidden).forEach((m) => { m.hidden = false; this.float(m.x, m.y - 40, '現形了！', '#5a3ec8'); });
+        this.cloakOff = 4; // 二下：答對後 4 秒內修正液幽靈不會再把別的墨水怪變隱形
+        // 二下：小斯芬克斯在場上時，答對一題全場墨水怪都被打一下
+        this.towers.filter((t) => t.card.td.correctAll).forEach((t) => {
+          const hit = t.card.td.correctAll * t.mult;
+          this.mons.filter((m) => !m.dead && !m.hidden).forEach((m) => this.damage(m, hit, false, t.card.td));
+          this.fx.push({ kind: 'ring', x: t.x, y: t.y, r: 220, t: 0.45, c: '#e9c46a' }); this.float(t.x, t.y - 56, '謎題光波！', '#c98a00');
+        });
       } else { this.res.wrong++; this.combo = 0; }
       then(ok);
       DK.Store.touch(this.child);
@@ -310,6 +331,7 @@
     // ---------- 戰鬥 ----------
     damage(mon, dmg, ignoreShield, td) {
       if (mon.dead) return;
+      if (mon.sticky) { mon.sticky = false; mon.hit = 0.12; this.float(mon.x, mon.y - 44, '黏住了！', '#3a86c8'); return; } // 二下：黏黏膠水怪第一下沒有傷害
       let d = mon.shield && !ignoreShield ? dmg * 0.2 : dmg;
       if (td && td.vs && td.vs[mon.type]) d *= td.vs[mon.type]; // 卡牌對某種墨水怪特別有效
       if (mon.guard > 0) { // 書皮盾：每下只打進 35%，盾牌少 1 格（書殼烏龜一次 2 格）
@@ -378,6 +400,22 @@
           this.float(900, 330, `被偷走 ${m.steal} 張書頁`, '#5a3ec8'); this.heroAct('flinch', 0.5);
           if (this.cakes <= 0) { this.cakes = 0; this.end(false); }
           this.updateHud();
+        }
+      }
+      // 二下：橡皮擦怪擦掉旁邊生物的充能；修正液幽靈讓旁邊的墨水怪變隱形
+      if (this.cloakOff > 0) this.cloakOff -= dt;
+      for (const m of this.mons) {
+        if (m.dead) continue;
+        if (m.erase) {
+          m.eraseCd -= dt;
+          const tw = m.eraseCd <= 0 && this.towers.find((t) => t.charge > 0 && Math.hypot(t.x - m.x, t.y - m.y) <= m.erase);
+          if (tw) { tw.charge = Math.max(0, tw.charge - 1); m.eraseCd = 1.5; this.float(tw.x, tw.y - 50, '充能被擦掉了！', '#e07a9a'); }
+        }
+        if (m.cloak && !(this.cloakOff > 0)) {
+          this.mons.forEach((o) => {
+            if (o === m || o.dead || o.hidden || o.cloak || o.shield || o.boss) return;
+            if (Math.hypot(o.x - m.x, o.y - m.y) <= m.cloak) { o.hidden = true; this.float(o.x, o.y - 40, '變隱形了！', '#7a7a9a'); }
+          });
         }
       }
       // 光環（mbh-v30）：有光環的生物充能時，旁邊的塔打得比較快
