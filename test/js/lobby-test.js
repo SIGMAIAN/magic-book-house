@@ -66,7 +66,7 @@
     '.lb-place:active { transform: translate(-50%, calc(-50% + 3px)); box-shadow: 0 1px 0 var(--choco), 0 0 18px 4px rgba(255, 214, 120, .75); }',
     '.lb-place img { grid-row: span 2; width: 58px; height: 58px; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(61,44,94,.3)); }',
     '.lb-place b { font-size: 20px; line-height: 1.1; }',
-    '.lb-place small { font-size: 13px; opacity: .85; }',
+    '.lb-place small { font-size: 13px; opacity: .85; white-space: nowrap; }',
     '.lb-place .lb-badge { position: absolute; top: -10px; right: -10px; min-width: 28px; height: 28px; padding: 0 6px; border-radius: 999px; background: #ef476f; color: #fff; border: 2px solid #fff; display: grid; place-items: center; font-weight: 700; font-size: 15px; }',
     '.lb-place.locked { filter: grayscale(.7); opacity: .85; animation: none; box-shadow: 0 4px 0 var(--choco); }',
     '.lb-go { left: 50%; top: 27%; min-width: 250px; padding: 10px 20px 10px 10px; }',
