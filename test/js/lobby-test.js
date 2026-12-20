@@ -60,7 +60,7 @@
     '.lobby-frag img { width: 22px; height: 22px; }',
     '.lobby-area { position: relative; flex: 1; }',
     '.lb-place { position: absolute; transform: translate(-50%, -50%); font: inherit; color: var(--choco); cursor: pointer;',
-    '  display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 8px; text-align: left; min-width: 176px; padding: 8px 14px 8px 8px;',
+    '  display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 8px; text-align: left; width: max-content; min-width: 176px; padding: 8px 14px 8px 8px;',
     '  background: linear-gradient(#fbe2ae, #e8b56b); border: 3px solid var(--choco); border-radius: 18px;',
     '  box-shadow: 0 4px 0 var(--choco), 0 0 18px 4px rgba(255, 214, 120, .75); animation: lbGlow 2.6s ease-in-out infinite; }',
     '.lb-place:active { transform: translate(-50%, calc(-50% + 3px)); box-shadow: 0 1px 0 var(--choco), 0 0 18px 4px rgba(255, 214, 120, .75); }',
