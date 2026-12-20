@@ -8,6 +8,9 @@
 //    星星（和星星給的書頁碎片）、錯題複習、今日任務、孵蛋、活動都照算。
 // 4. 每天上限：每個角色每天在低年級答對、有拿到卡牌經驗的題目最多 10 題，之後當天不給卡牌經驗。
 //    日期用這台裝置的日期，半夜十二點重新算。
+// 5. 新學期問一句（2026-12-20 確認，3A）：2/1–7/31 第一次打開時，「我的年級」還是上學期就問要不要換到下學期；
+//    8/1–1/31「我的年級」還是下學期就問要不要升到下一個年級的上學期。按「先不要」這學期不再問；六下不問升。
+//    問過的學期記在 settings.termAsked（例如 '2027b'）。測試版的假日期按鈕也算。
 (function (DK) {
   const CAP = 10;
   const SEMS = () => DK.TEST_SEMS;
@@ -29,7 +32,20 @@
     return c.lowXp;
   };
 
-  const GX = DK.GradeXP = { CAP, factor, myOf, defaultSem, dayKey, short, session: { corr: 0, eff: 0, capHit: false }, lastGrade: null };
+  // ---- 新學期問一句 ----
+  // 今天：活動程式的日期（測試版的假日期按鈕也算），沒有活動程式就用裝置日期
+  const today = () => (DK.Events && DK.Events.today ? DK.Events.today() : dayKey());
+  // 這一天屬於哪個學期：2–7 月是那一年的下學期（'2027b'），8–12 月是那一年的上學期（'2026a'），1 月算前一年的上學期
+  const termKey = (day) => { const y = Number(day.slice(0, 4)), m = Number(day.slice(5, 7)); return m >= 2 && m <= 7 ? `${y}b` : `${m === 1 ? y - 1 : y}a`; };
+  // 要問換到哪個學期；不用問就是 null
+  const termTarget = (c, day) => {
+    const my = myOf(c), g = gradeNum(my), half = my[1], lower = termKey(day).endsWith('b');
+    const t = lower ? (half === 'a' ? `${g}b` : null) : (half === 'b' && g < 6 ? `${g + 1}a` : null);
+    const s = t && SEMS().find((x) => x.id === t);
+    return s && s.maps.length ? t : null;
+  };
+
+  const GX = DK.GradeXP = { CAP, factor, myOf, defaultSem, dayKey, short, today, termKey, termTarget, session: { corr: 0, eff: 0, capHit: false }, lastGrade: null };
   GX.resetSession = () => { GX.session = { corr: 0, eff: 0, capHit: false }; };
 
   // ---- 答對一題：低年級時進化題數打折、過了上限就不加 ----
@@ -75,6 +91,7 @@
     const sel = f && !f.classList.contains('hidden') && f.querySelector('select[name=grade]');
     c.settings.grade = (sel && sel.value) || GX.lastGrade || defaultSem();
     c.settings.sem = cur().id;
+    c.settings.termAsked = termKey(today()); // 新角色的年級照日期選過了，這學期不用再問
     GX.lastGrade = null;
     return c;
   };
@@ -112,13 +129,46 @@
       const id = b.dataset.sem;
       if (DK.Sound && DK.Sound.tap) DK.Sound.tap();
       if (id === cur().id) { box.classList.add('hidden'); return; }
-      c.settings.sem = id; DK.Store.touch(c);
-      try { await DK.Store.flush(); } catch (e) { /* 存檔失敗也照樣換 */ }
-      try { sessionStorage.setItem('mbhGoMap', '1'); } catch (e) { /* 不能用 sessionStorage */ }
-      location.href = 'test/play.html?s=' + id;
+      await goSem(c, id);
     }));
   };
   GX.openShelf = openShelf;
+  // 換到某個學期：記下來、存檔，重新載入那個學期，載入後直接到地圖
+  const goSem = async (c, id) => {
+    c.settings.sem = id; DK.Store.touch(c);
+    try { await DK.Store.flush(); } catch (e) { /* 存檔失敗也照樣換 */ }
+    try { sessionStorage.setItem('mbhGoMap', '1'); } catch (e) { /* 不能用 sessionStorage */ }
+    GX.go('test/play.html?s=' + id);
+  };
+  GX.go = (url) => { location.href = url; }; // 檢查程式會換掉這個
+
+  // 新學期的問句：每次載入頁面最多問一次
+  let asked = false;
+  const askTerm = () => {
+    const c = DK.Store.child(); if (!c || asked) return;
+    const day = today(), key = termKey(day), t = termTarget(c, day);
+    if (!t || c.settings.termAsked === key) return;
+    asked = true;
+    const up = gradeNum(t) > gradeNum(myOf(c)), name = short(semOf(t));
+    let box = document.getElementById('termAsk');
+    if (!box) { box = document.createElement('div'); box.id = 'termAsk'; box.className = 'overlay'; document.getElementById('stage').appendChild(box); }
+    box.innerHTML = `<div class="panel term-panel"><h2>新學期到了</h2><p>${up ? '要升到' : '要換到'}${esc(name)}嗎？</p><p class="note">現在是${esc(semOf(myOf(c)).name)}。換了以後，「我的年級」會變成${esc(semOf(t).name)}。</p><div class="row center"><button class="btn primary" data-yes type="button">${up ? '升到' : '換到'}${esc(name)}</button><button class="btn" data-no type="button">先不要</button></div></div>`;
+    box.classList.remove('hidden');
+    box.querySelector('[data-no]').onclick = () => {
+      if (DK.Sound && DK.Sound.tap) DK.Sound.tap();
+      c.settings.termAsked = key; DK.Store.touch(c);
+      box.classList.add('hidden');
+    };
+    box.querySelector('[data-yes]').onclick = async () => {
+      if (DK.Sound && DK.Sound.tap) DK.Sound.tap();
+      c.settings.termAsked = key; c.settings.grade = t;
+      box.classList.add('hidden');
+      if (t === cur().id) { c.settings.sem = t; DK.Store.touch(c); return; }
+      await goSem(c, t);
+    };
+  };
+  GX.askTerm = askTerm;
+  GX.resetAsk = () => { asked = false; };
 
   // 結算畫面：書頁碎片顯示扣掉打折的部分，加一行說明；在更高學期過 3 關時升年級
   const fixResult = (c, delta, raised) => {
@@ -202,11 +252,21 @@
       };
       R.parent.gx = true;
     }
+    // 到大廳或地圖時，看要不要問新學期
+    if (DK.UI && !DK.UI.show.gxTerm) {
+      const show = DK.UI.show;
+      DK.UI.show = function () {
+        const out = show.apply(this, arguments);
+        if (this.cur === 'lobby' || this.cur === 'map') { try { askTerm(); } catch (e) { /* 問句出錯不影響遊戲 */ } }
+        return out;
+      };
+      DK.UI.show.gxTerm = true;
+    }
     // 從學期書櫃換學期：重新載入後直接回地圖；網址沒寫學期時，回到這個角色上次玩的學期
     setTimeout(() => {
       const c = DK.Store.child();
       const want = new URLSearchParams(location.search).get('s');
-      if (!want && c && c.settings.sem && c.settings.sem !== cur().id && semOf(c.settings.sem).maps.length) { location.replace('test/play.html?s=' + c.settings.sem); return; }
+      if (!want && c && c.settings.sem && c.settings.sem !== cur().id && semOf(c.settings.sem).maps.length) { asked = true; location.replace('test/play.html?s=' + c.settings.sem); return; }
       let go = null;
       try { go = sessionStorage.getItem('mbhGoMap'); sessionStorage.removeItem('mbhGoMap'); } catch (e) { /* 不能用 sessionStorage */ }
       if (go && c && DK.UI) DK.UI.show('map');
