@@ -94,9 +94,11 @@
   area.appendChild(world);
 
   const fit = () => {
-    const r = area.getBoundingClientRect();
-    if (!r.width || !r.height) return;
-    const w = Math.min(r.width, r.height * 16 / 9), h = w * 9 / 16;
+    // 用 offsetWidth/offsetHeight：整個遊戲畫面（#stage 960×540）有用 scale 放大縮小，
+    // getBoundingClientRect 拿到的是放大後的大小，設回 style 會再被放大一次
+    const aw = area.offsetWidth, ah = area.offsetHeight;
+    if (!aw || !ah) return;
+    const w = Math.min(aw, ah * 16 / 9), h = w * 9 / 16;
     world.style.width = w + 'px'; world.style.height = h + 'px';
     world.style.setProperty('--u', (w / 1600) + 'px');
   };
