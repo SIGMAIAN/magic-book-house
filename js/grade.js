@@ -119,7 +119,7 @@
       const tag = s.id === here ? '現在玩的' : s.id === my ? '我的學期' : gradeNum(s.id) < gradeNum(my) ? '複習' : '';
       const cls = ['shelf-book', s.id === my ? 'mine' : '', s.id === here ? 'here' : '', gradeNum(s.id) < gradeNum(my) ? 'review' : '', s.maps.length ? '' : 'off'].join(' ');
       return `<button class="${cls}" data-sem="${s.id}" type="button" ${s.maps.length ? '' : 'disabled'}><b>${esc(short(s))}</b><small>${tag || '&nbsp;'}</small></button>`;
-    }).join('')}</div><p class="note">我的年級：${esc(semOf(my).name)}。比我的年級低的書是「複習」，卡牌經驗會少一些。</p><p class="note shelf-proof">二上以外的題目還在校對，看到錯的請告訴我們</p><div class="row center"><button class="btn" data-close type="button">關起來</button></div></div>`;
+    }).join('')}</div><p class="note">我的年級：${esc(semOf(my).name)}。比我的年級低的書是「複習」，卡牌經驗會少一些。</p><p class="note shelf-proof">看到題目有問題請告訴我們</p><div class="row center"><button class="btn" data-close type="button">關起來</button></div></div>`;
   };
   const openShelf = () => {
     const c = DK.Store.child(); if (!c) return;
