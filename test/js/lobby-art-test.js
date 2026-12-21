@@ -59,6 +59,7 @@
     '@keyframes lbBreath2 { 0%, 100% { transform: translate(-50%, -100%) scale(1); } 50% { transform: translate(-50%, -100%) scale(1.03); } }',
     // 活動按鈕收進活動攤子：底下那排不顯示（按鈕還在，攤子的小視窗借用它們）
     '#screen-lobby.lb-art .lb-events { display: none !important; }',
+    '#screen-lobby.lb-art > .lb-evbox { position: absolute; inset: 0; z-index: 40; }', // 蓋在大廳上面（上面那條 > * 會把它變成 relative）
     '.lb-evbox .panel { max-width: 92%; }',
     '.lb-evlist { display: flex; flex-direction: column; align-items: stretch; gap: 10px; margin-bottom: 14px; }',
     '.lb-evlist .btn { white-space: nowrap; justify-content: center; }',
