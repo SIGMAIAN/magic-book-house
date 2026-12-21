@@ -3,7 +3,7 @@
 // 2. 每個入口換成一棟建築（art/lobby_*.png），建築下面一塊小牌子寫名字，字由程式寫。
 //    書本保衛戰＝城堡、卡牌圖鑑＝相框小屋、合成＝魔法鍋小屋、我的書房＝貓咪小屋（沒開放時變灰）、
 //    神秘書頁＝帳篷，今日任務和學期書櫃的字寫在木板和招牌上，活動＝小攤子，家長＝燈塔。
-// 3. 按了做什麼都跟原本一樣（js/lobby.js）；活動攤子按了等於按第一個活動按鈕，沒有活動時變灰。
+// 3. 按了做什麼都跟原本一樣（js/lobby.js）；活動攤子按了打開小視窗，列出現在的活動（2026-12-21 v40：底下的活動按鈕收進攤子），沒有活動時變灰。
 // 4. 圖沒下載好（例如沒網路）就照原本的木牌按鈕，不影響遊戲。
 (function (DK) {
   const UI = DK && DK.UI; if (!UI || !UI.render || !UI.render.lobby || typeof document === 'undefined') return;
@@ -57,7 +57,13 @@
     '.lb-world [data-place="daily"] .daily-dot { top: 18%; right: 8%; }',
     '.lb-world .lb-hero2 { position: absolute; transform: translate(-50%, -100%); pointer-events: none; animation: lbBreath2 3s ease-in-out infinite; filter: drop-shadow(0 6px 4px rgba(61,44,94,.35)); }',
     '@keyframes lbBreath2 { 0%, 100% { transform: translate(-50%, -100%) scale(1); } 50% { transform: translate(-50%, -100%) scale(1.03); } }',
-    '#screen-lobby.lb-art .lb-events { z-index: 2; }',
+    // 活動按鈕收進活動攤子：底下那排不顯示（按鈕還在，攤子的小視窗借用它們）
+    '#screen-lobby.lb-art .lb-events { display: none !important; }',
+    '#screen-lobby.lb-art > .lb-evbox { position: absolute; inset: 0; z-index: 40; }', // 蓋在大廳上面（上面那條 > * 會把它變成 relative）
+    '.lb-evbox .panel { max-width: 92%; }',
+    '.lb-evlist { display: flex; flex-direction: column; align-items: stretch; gap: 10px; margin-bottom: 14px; }',
+    '.lb-evlist .btn { white-space: nowrap; justify-content: center; }',
+    '.lb-evlist .btn svg { width: 22px; height: 22px; flex: none; }',
     '#screen-lobby.lb-art .lb-place:not(.lb-bld), #screen-lobby.lb-art #lobbyDaily, #screen-lobby.lb-art #lobbyShelf, #screen-lobby.lb-art .lobby-area > .lb-hero { display: none !important; }',
     '@media (prefers-reduced-motion: reduce) { .lb-world .lb-hero2 { animation: none; } }',
   ].join('\n');
@@ -94,6 +100,28 @@
   hero.style.left = '50.3%'; hero.style.top = '77%'; hero.style.width = '7%';
   world.appendChild(hero);
   area.appendChild(world);
+
+  // ---------- 活動小視窗：點活動攤子打開，列出現在的活動和進度 ----------
+  const evBox = document.createElement('div');
+  evBox.className = 'overlay hidden lb-evbox';
+  evBox.setAttribute('role', 'dialog'); evBox.setAttribute('aria-label', '活動');
+  evBox.innerHTML = '<div class="panel"><h2>活動</h2><div class="lb-evlist"></div><button class="btn" type="button" data-close>關閉</button></div>';
+  sec.appendChild(evBox);
+  const evSrc = () => sec.querySelectorAll('.lb-events button');
+  const closeEv = () => evBox.classList.add('hidden');
+  const fillEv = () => {
+    const list = evBox.querySelector('.lb-evlist');
+    list.innerHTML = '';
+    evSrc().forEach((o) => {
+      const b = o.cloneNode(true);
+      b.removeAttribute('data-ev');
+      b.onclick = () => { closeEv(); o.click(); }; // 跟原本按活動按鈕一樣
+      list.appendChild(b);
+    });
+  };
+  const openEv = () => { if (!evSrc().length) return; fillEv(); evBox.classList.remove('hidden'); };
+  evBox.querySelector('[data-close]').onclick = () => { if (DK.Sound) DK.Sound.tap(); closeEv(); };
+  evBox.addEventListener('click', (e) => { if (e.target === evBox) closeEv(); });
 
   const fit = () => {
     // 用 offsetWidth/offsetHeight：整個遊戲畫面（#stage 960×540）有用 scale 放大縮小，
@@ -140,10 +168,12 @@
     }
     B.shelf.hidden = !sh || sh.hidden;
     if (sh && !sh.hidden) B.shelf.innerHTML = `<img class="lb-b" src="${src('shelf')}" alt=""><span class="lb-on">${sh.innerHTML}</span>`;
-    // 活動攤子：有活動才亮
-    const evs = sec.querySelectorAll('.lb-events .btn, .lb-events button');
-    B.event.innerHTML = `<img class="lb-b" src="${src('event')}" alt=""><span class="lb-on">${evs.length ? '活動' : ''}</span><span class="lb-tag"><b>活動</b><small>${evs.length ? `有 ${evs.length} 個活動` : '現在沒有活動'}</small></span>`;
+    // 活動攤子：有活動才亮，右上角小數字＝有幾個活動（攤子在畫面最下面，不放名牌，免得被切掉）
+    const evs = evSrc();
+    B.event.innerHTML = `<img class="lb-b" src="${src('event')}" alt=""><span class="lb-on">${evs.length ? '活動' : ''}</span>${evs.length ? `<i class="lb-badge">${evs.length}</i>` : ''}`;
     B.event.classList.toggle('off', !evs.length);
+    B.event.setAttribute('aria-label', evs.length ? `活動，有 ${evs.length} 個` : '活動，現在沒有活動');
+    if (!evBox.classList.contains('hidden')) { if (evs.length) fillEv(); else closeEv(); }
     fill(B.parent, 'parent', '家長', '');
     const c = DK.Store && DK.Store.child ? DK.Store.child() : null;
     if (c) hero.src = DK.Art.url(DK.Art.hero(c));
@@ -156,8 +186,8 @@
     if (k === 'daily') { const d = document.getElementById('lobbyDaily'); if (d) d.click(); return; }
     if (k === 'shelf') { const s = document.getElementById('lobbyShelf'); if (s) s.click(); return; }
     if (k === 'parent') { const p = document.getElementById('lobbyParent'); if (p) p.click(); return; }
-    if (k === 'event') { const ev = sec.querySelector('.lb-events button'); if (ev) ev.click(); return; }
+    if (k === 'event') { if (DK.Sound) DK.Sound.tap(); openEv(); return; }
     // 其他五棟：js/lobby.js 對整個大廳的點擊處理會看 data-place，做原本的事
   });
-  DK.LobbyArt = { SPOT, ready: () => ready, fit };
+  DK.LobbyArt = { SPOT, ready: () => ready, fit, openEvents: openEv };
 })(window.DK);

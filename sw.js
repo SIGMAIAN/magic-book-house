@@ -1,6 +1,6 @@
 // 離線快取：先用快取，背景再更新。改版時把 VERSION 加 1。
 // 二上以外的學期題庫（js/banks/g*.js）和二下的圖不放在這裡，第一次用到時才下載，下載後一樣會存進快取。
-const VERSION = 'mbh-v39';
+const VERSION = 'mbh-v40';
 const SHELL = [
   './', 'index.html', 'css/style.css', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
   'js/util.js', 'js/firebase-config.js', 'js/art.js', 'js/sound.js', 'js/data/cards.js', 'js/data/map-g2-math.js', 'js/data/map-g2-chinese.js', 'js/data/map-g2-english.js', 'js/data/map-g2-life.js', 'js/data/room.js',
