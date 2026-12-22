@@ -101,11 +101,10 @@
   if (DK.Art && DK.Art.monster) { ['clipsnake', 'pinhog', 'alarmclock', 'puzzle', 'inkbat'].forEach((k) => { DK.Art.monster[k] = k; }); DK.Art.monster.puzzlet = 'puzzle'; }
 
   // 地毯路線（和 js/modes/td.js 一樣，給小拼圖出生位置和「走到一半」用）
-  const PATH = [[-30, 140], [220, 140], [220, 390], [480, 390], [480, 150], [735, 150], [735, 410], [850, 420]];
   const FLY = { x1: -30, y1: 118, x2: 900, y2: 380 };
-  const seg = []; let totalLen = 0;
-  for (let i = 0; i < PATH.length - 1; i++) { const [x1, y1] = PATH[i], [x2, y2] = PATH[i + 1], len = Math.hypot(x2 - x1, y2 - y1); seg.push({ x1, y1, x2, y2, len, start: totalLen }); totalLen += len; }
-  const posAt = (d) => { for (const s of seg) if (d <= s.start + s.len) { const t = (d - s.start) / s.len; return { x: s.x1 + (s.x2 - s.x1) * t, y: s.y1 + (s.y2 - s.y1) * t }; } const s = seg[seg.length - 1]; return { x: s.x2, y: s.y2 }; };
+  // mbh-v41 新玩法：路線每關不同，跟著 js/modes/td.js 這關抽到的路線走
+  const RT = () => DK.TD.route;
+  const posAt = (d) => RT().posAt(d);
 
   let tdCard = null; // td 物件 → 卡（判斷天空家族）
   const cardOfTd = (td) => {
@@ -124,7 +123,7 @@
       if (b.fly) { mon.fly = true; mon.bat = true; mon.fd = 0; mon.x = FLY.x1; mon.y = FLY.y1; }
       if (b.segs) mon.segs = b.segs;
       if (b.pin) { mon.pin = b.pin; mon.pinMsg = 0; }
-      if (b.ring) mon.ringAt = b.ring * totalLen;
+      if (b.ring) mon.ringAt = b.ring * RT().totalLen;
       if (b.pieces) mon.pieces = b.pieces;
       if (s.d) { mon.d = s.d; const p = posAt(s.d); mon.x = p.x; mon.y = p.y; }
       this.mons.push(mon);

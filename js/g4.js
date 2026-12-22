@@ -103,10 +103,9 @@
   if (DK.Art && DK.Art.monster) Object.keys(NEW_MON).forEach((k) => { DK.Art.monster[k] = k; });
 
   // 地毯路線（和 js/modes/td.js 一樣）
-  const PATH = [[-30, 140], [220, 140], [220, 390], [480, 390], [480, 150], [735, 150], [735, 410], [850, 420]];
-  const seg = []; let totalLen = 0;
-  for (let i = 0; i < PATH.length - 1; i++) { const [x1, y1] = PATH[i], [x2, y2] = PATH[i + 1], len = Math.hypot(x2 - x1, y2 - y1); seg.push({ x1, y1, x2, y2, len, start: totalLen }); totalLen += len; }
-  const posAt = (d) => { for (const s of seg) if (d <= s.start + s.len) { const t = (d - s.start) / s.len; return { x: s.x1 + (s.x2 - s.x1) * t, y: s.y1 + (s.y2 - s.y1) * t }; } const s = seg[seg.length - 1]; return { x: s.x2, y: s.y2 }; };
+  // mbh-v41 新玩法：路線每關不同，跟著 js/modes/td.js 這關抽到的路線走
+  const RT = () => DK.TD.route;
+  const posAt = (d) => RT().posAt(d);
 
   const endDash = (m) => { if (m.dashT > 0) { m.speed = m.baseSpeed; m.dashT = 0; m.dashCd = NEW_MON.stamprhino.dashEvery; } };
   const patchGame = (proto) => {
@@ -151,7 +150,7 @@
           m.rollT -= t;
           if (m.rollT <= 0 && !stunned) {
             m.rollT = b.rollEvery;
-            m.d = Math.min(m.d + b.roll, totalLen - 2); const p = posAt(m.d); m.x = p.x; m.y = p.y;
+            m.d = Math.min(m.d + b.roll, RT().totalLen - 2); const p = posAt(m.d); m.x = p.x; m.y = p.y;
             this.float(m.x, m.y - 50, '咕嚕咕嚕滾過去！', '#5a3ec8');
           }
         }

@@ -1,3 +1,8 @@
+// mbh-v41（2026-12-22）：保衛戰新玩法，改過的地方標了「新玩法」。
+//   1. 10 條路線，每關隨機抽一條（不跟上一關重複），每條路線 5 個空位都通過檢查（離路線 62～90、射程 120 打得到 150 以上的路、空位相距 110 以上）。
+//   2. 開場先答題，沒有怪也不計時；答對一題選一張卡放進想放的空位，5 張放好倒數 3 秒才出怪。
+//   3. 卡牌自己普通攻擊（現在的 15%），答對後 7 秒放絕招（現在的攻擊和特殊能力）；15 秒沒答對普攻慢慢降到 25%，30 秒後停在 25%。
+//   4. 墨水怪數量 ×1.4、血量 ×1.3（三種難度都是）。
 // 二下（mbh-v36）：加 4 種新墨水怪（只出現在二下的 4 張地圖）和小斯芬克斯的能力，改過的地方標了「二下」。
 // 戰鬥模式一：守塔關（含菁英關）
 // 墨水怪沿著地毯走向魔法書（數字之書或文字之書），想偷吃書頁。點幻想生物（或按 1-5）跳出題目，答對才施放魔法，答得快有連擊；
@@ -5,10 +10,24 @@
 (function (DK) {
   const W = 960, H = 540;
   // 最後一點停在背景圖右下角的魔法書上（3D 背景的書頁中央大約在 (845, 420)）
-  const PATH = [[-30, 140], [220, 140], [220, 390], [480, 390], [480, 150], [735, 150], [735, 410], [850, 420]];
+  // 新玩法：10 條路線和各自的 5 個空位（最後一點都停在背景圖右下角的魔法書上）
+  const MAPS = [
+    { path: [[-30,140],[220,140],[220,390],[480,390],[480,150],[735,150],[735,410],[850,420]], slots: [[130,240],[352,300],[608,240],[825,300],[350,480]] },
+    { path: [[-30,420],[180,420],[180,150],[420,150],[420,420],[640,420],[640,170],[740,170],[740,415],[850,420]], slots: [[100,335],[295,215],[530,335],[575,185],[805,310]] },
+    { path: [[-30,130],[640,130],[640,265],[110,265],[110,415],[850,420]], slots: [[220,350],[275,195],[480,355],[530,195],[725,355]] },
+    { path: [[-30,300],[150,300],[150,140],[330,140],[330,460],[530,460],[530,140],[720,140],[720,415],[850,420]], slots: [[75,210],[240,245],[430,395],[620,240],[785,320]] },
+    { path: [[-30,180],[280,180],[280,330],[560,330],[560,140],[740,140],[740,415],[850,420]], slots: [[125,245],[365,260],[485,255],[650,245],[805,315]] },
+    { path: [[-30,470],[260,470],[260,300],[90,300],[90,130],[470,130],[470,300],[700,300],[700,415],[850,420]], slots: [[150,385],[175,215],[385,210],[615,370],[765,335]] },
+    { path: [[-30,140],[700,140],[700,260],[380,260],[380,410],[850,420]], slots: [[115,205],[350,205],[495,335],[725,335],[765,175]] },
+    { path: [[-30,360],[160,360],[160,190],[360,190],[360,450],[600,450],[600,250],[740,250],[740,415],[850,420]], slots: [[90,270],[260,280],[445,370],[665,360],[805,315]] },
+    { path: [[-30,130],[150,130],[150,460],[350,460],[350,220],[560,220],[560,460],[850,420]], slots: [[75,220],[240,250],[245,370],[460,305],[660,380]] },
+    { path: [[-30,300],[90,300],[90,130],[720,130],[720,280],[280,280],[280,420],[850,420]], slots: [[155,215],[375,215],[395,345],[610,195],[645,355]] },
+  ];
+  let PATH = MAPS[0].path;
+  const NEW = { count: 1.4, hp: 1.3, normal: 0.15, restFrom: 15, restTo: 30, restFloor: 0.25 };
   // 地毯畫到書的左邊緣就收尾，最後一小段怪物直接走上書頁
   const CARPET_END = 775;
-  const SLOTS = [[118, 255], [352, 290], [608, 272], [860, 300], [350, 490]];
+  let SLOTS = MAPS[0].slots;
   const MON = {
     bug: { hp: 10, speed: 50, size: 46, steal: 1 },
     fast: { hp: 7, speed: 84, size: 42, steal: 1 },
@@ -52,10 +71,14 @@
   };
   const MAX_CAKES = 10;
   const seg = []; let totalLen = 0;
-  for (let i = 0; i < PATH.length - 1; i++) {
-    const [x1, y1] = PATH[i], [x2, y2] = PATH[i + 1], len = Math.hypot(x2 - x1, y2 - y1);
-    seg.push({ x1, y1, x2, y2, len, start: totalLen }); totalLen += len;
-  }
+  const buildSeg = () => {
+    seg.length = 0; totalLen = 0;
+    for (let i = 0; i < PATH.length - 1; i++) {
+      const [x1, y1] = PATH[i], [x2, y2] = PATH[i + 1], len = Math.hypot(x2 - x1, y2 - y1);
+      seg.push({ x1, y1, x2, y2, len, start: totalLen }); totalLen += len;
+    }
+  };
+  buildSeg();
   const posAt = (d) => {
     for (const s of seg) if (d <= s.start + s.len) { const t = (d - s.start) / s.len; return { x: s.x1 + (s.x2 - s.x1) * t, y: s.y1 + (s.y2 - s.y1) * t, dx: s.x2 - s.x1 }; }
     const s = seg[seg.length - 1]; return { x: s.x2, y: s.y2, dx: 1 };
@@ -68,7 +91,13 @@
     const t = DK.clamp(((x - s.x1) * (s.x2 - s.x1) + (y - s.y1) * (s.y2 - s.y1)) / (s.len * s.len), 0, 1);
     return Math.hypot(x - (s.x1 + (s.x2 - s.x1) * t), y - (s.y1 + (s.y2 - s.y1) * t)) < r;
   }) || SLOTS.some(([sx, sy]) => Math.hypot(x - sx, y - sy) < r + 10) || (x > 850 && y > 320);
-  const decoOk = deco.filter((d) => !nearPath(d.x, d.y, 50));
+  let decoOk = deco.filter((d) => !nearPath(d.x, d.y, 50));
+  // 新玩法：換一條路線（地毯圖、裝飾跟著重算）
+  let lastMap = -1;
+  function useMap(i) {
+    PATH = MAPS[i].path; SLOTS = MAPS[i].slots; buildSeg();
+    decoOk = deco.filter((d) => !nearPath(d.x, d.y, 50)); carpetCache = null;
+  }
   const BOOK = ['#ef476f', '#7b5cff', '#4fc7a2', '#ffb000', '#5b7cff'];
   // 魔法地毯（怪物走的路）：沒有地毯圖時畫平面的紫色地毯
   function drawCarpetFlat(ctx) {
@@ -233,19 +262,26 @@
       this.res = { correct: 0, wrong: 0, reviewed: 0, killed: 0 };
       this.calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
       this.hero = { art: DK.Art.hero(this.child), t: 0, act: '', actT: 0 };
-      this.towers = opts.deck.slice(0, SLOTS.length).map((cardId, i) => {
-        const card = DK.CARDS[cardId], pw = DK.cardPower(this.child, cardId);
-        return { i, cardId, card, name: DK.cardName(this.child, cardId), art: DK.cardArt(this.child, cardId), mult: pw.mult, x: SLOTS[i][0], y: SLOTS[i][1], charge: 0, chargeMax: 1, cd: 0, bob: Math.random() * 6, flash: 0, kick: 0, hop: 0 };
-      });
+      // 新玩法：每關隨機一條路線（測試可用 opts.mapIndex 或 DK.TD.forceMap 指定）
+      let mi = Number.isInteger(opts.mapIndex) ? opts.mapIndex : Number.isInteger(DK.TD.forceMap) ? DK.TD.forceMap : -1;
+      if (!(mi >= 0 && mi < MAPS.length)) { do mi = Math.floor(Math.random() * MAPS.length); while (MAPS.length > 1 && mi === lastMap); }
+      lastMap = mi; this.mapNo = mi; useMap(mi);
+      // 新玩法：卡牌先拿在手上，開場答對一題放一張
+      this.towers = []; this.hand = opts.deck.slice(0, SLOTS.length).filter((id) => DK.CARDS[id]);
+      this.slotTaken = SLOTS.map(() => false);
+      this.phase = this.hand.length ? 'place' : 'fight'; this.picking = false; this.sel = null; this.placeWait = 0.4;
+      this.lastGood = 0; this.tiredMsg = false;
+      if (this.phase === 'fight') this.t = 4;
       this.buildSchedule();
     }
     buildSchedule() {
       const m = this.mode, list = []; let t = 7;
-      const hpScale = (1 + this.idx * 0.12) * m.hp;
+      const hpScale = (1 + this.idx * 0.12) * m.hp * NEW.hp; // 新玩法：血量 ×1.3
+      const cnt = m.count * NEW.count; // 新玩法：數量 ×1.4
       this.stage.waves.forEach((w) => {
         if (w.wait) { t += w.wait; return; }
-        const n = w.type === 'elite' || w.type === 'glutton' ? w.n : Math.max(1, Math.round(w.n * m.count * 1.35));
-        for (let i = 0; i < n; i++) { list.push({ t, type: w.type }); t += (w.gap || 3) / Math.sqrt(m.count); }
+        const n = w.type === 'elite' || w.type === 'glutton' ? w.n : Math.max(1, Math.round(w.n * cnt * 1.35));
+        for (let i = 0; i < n; i++) { list.push({ t, type: w.type }); t += (w.gap || 3) / Math.sqrt(cnt); }
       });
       // 錯題複習怪：到期的錯題，最多 3 隻
       const due = DK.Review.due(this.child, 3);
@@ -275,12 +311,38 @@
       this.mons.push(mon);
       return mon;
     }
+    // ---------- 新玩法：開場放卡 ----------
+    mkTower(cardId, slot) {
+      const card = DK.CARDS[cardId], pw = DK.cardPower(this.child, cardId), td = card.td;
+      return { i: slot, cardId, card, name: DK.cardName(this.child, cardId), art: DK.cardArt(this.child, cardId), mult: pw.mult, x: SLOTS[slot][0], y: SLOTS[slot][1], charge: 0, chargeMax: 1, cd: 0, bob: Math.random() * 6, flash: 0, kick: 0, hop: 0,
+        ntd: { range: td.range, rate: td.rate, dmg: td.dmg, seeGhost: td.seeGhost, normal: true } }; // 普通攻擊：同樣射程和速度，沒有特殊能力
+    }
+    askPlace() {
+      if (this.over || DK.Ask.isOpen() || this.paused) return;
+      const q = this.quiz.next();
+      DK.Ask.open(q, { title: `答對就能拉一張卡牌上場（還有 ${this.hand.length} 張）`, autoSpeak: false, onDone: (ok, ms) => this.answered(q, ok, ms, (good) => {
+        this.placeWait = 0.6;
+        if (!good || this.over) return;
+        this.picking = true; this.sel = this.hand.length === 1 ? 0 : null;
+        DK.Sound.tap();
+      }) });
+    }
+    placeAt(slot) {
+      const cardId = this.hand[this.sel];
+      const tw = this.mkTower(cardId, slot);
+      this.towers.push(tw); this.slotTaken[slot] = true; this.hand.splice(this.sel, 1);
+      this.picking = false; this.sel = null; this.placeWait = 0.6; tw.flash = 0.6; tw.hop = 0.3;
+      this.fx.push({ kind: 'ring', x: tw.x, y: tw.y - 6, r: 70, t: 0.45, c: '#ffd166' }); DK.Sound.tap();
+      if (!this.hand.length) { this.phase = 'fight'; this.t = 4; this.lastGood = this.t; this.toast('卡牌都上場了！'); } // 倒數 3 秒出怪
+      this.updateHud();
+    }
+    trayAt(k) { const n = this.hand.length; return { x: 480 + (k - (n - 1) / 2) * 104, y: 272 }; }
     // ---------- 答題 ----------
     askTower(tw) {
       if (this.over || DK.Ask.isOpen() || this.paused) return;
       const q = this.quiz.next();
       this.asking = true; DK.Sound.tap(); tw.hop = 0.3;
-      DK.Ask.open(q, { title: `${tw.name}　答對就施放魔法！`, autoSpeak: false, onDone: (ok, ms) => this.answered(q, ok, ms, (good) => {
+      DK.Ask.open(q, { title: `${tw.name}　答對就放絕招！`, autoSpeak: false, onDone: (ok, ms) => this.answered(q, ok, ms, (good) => {
         if (!good) return;
         const comboMult = 1 + 0.15 * Math.min(this.combo, 4);
         tw.chargeMax = tw.charge = tw.card.td.charge * comboMult; tw.flash = 0.6;
@@ -310,6 +372,7 @@
       this.quiz.report(q, ok, ms);
       if (ok) {
         this.res.correct++;
+        this.lastGood = this.t; this.tiredMsg = false; // 新玩法：答對就恢復普攻力氣
         this.combo = ms < 9000 ? this.combo + 1 : 1;
         this.bestCombo = Math.max(this.bestCombo, this.combo);
         this.heroAct('cast', 0.6);
@@ -375,6 +438,11 @@
     update(dt) {
       this.tickHero(dt);
       if (this.over) { this.tickFx(dt); return; }
+      if (this.phase === 'place') { // 新玩法：放卡階段沒有怪也不計時
+        if (!this.picking && !this.paused && !DK.Ask.isOpen()) { this.placeWait -= dt; if (this.placeWait <= 0) this.askPlace(); }
+        for (const tw of this.towers) { tw.bob += dt * 3; if (tw.flash > 0) tw.flash -= dt; }
+        this.tickFx(dt); return;
+      }
       const scale = DK.Ask.isOpen() ? this.mode.pauseWhileAnswer : 1;
       if (this.paused || scale === 0) { this.tickFx(dt); return; }
       dt *= scale; this.t += dt;
@@ -420,22 +488,28 @@
       }
       // 光環（mbh-v30）：有光環的生物充能時，旁邊的塔打得比較快
       const auras = this.towers.filter((a) => a.card.td.aura && a.charge > 0);
+      // 新玩法：普通攻擊的力氣（15 秒沒答對開始慢慢降，30 秒後停在 25%）
+      const since = this.t - this.lastGood;
+      const rest = since <= NEW.restFrom ? 1 : since >= NEW.restTo ? NEW.restFloor : 1 - (1 - NEW.restFloor) * (since - NEW.restFrom) / (NEW.restTo - NEW.restFrom);
+      if (rest < 1 && !this.tiredMsg && this.towers.length) { this.tiredMsg = true; this.toast('卡牌累了！答對一題就恢復力氣'); }
+      this.rest = rest;
       for (const tw of this.towers) {
         tw.bob += dt * 3; if (tw.flash > 0) tw.flash -= dt; if (tw.kick > 0) tw.kick -= dt;
-        if (tw.charge <= 0) continue;
-        tw.charge -= dt; tw.cd -= dt;
+        const sp = tw.charge > 0; // 絕招中
+        if (sp) tw.charge -= dt;
+        tw.cd -= dt;
         if (tw.cd > 0) continue;
-        const td = tw.card.td, inRange = this.mons.filter((m) => !m.dead && (!m.hidden || td.seeGhost) && Math.hypot(m.x - tw.x, m.y - tw.y) <= td.range);
+        const td = sp ? tw.card.td : tw.ntd, inRange = this.mons.filter((m) => !m.dead && (!m.hidden || td.seeGhost) && Math.hypot(m.x - tw.x, m.y - tw.y) <= td.range);
         if (!inRange.length) continue;
         const aura = auras.reduce((best, a) => (a !== tw && Math.hypot(a.x - tw.x, a.y - tw.y) <= (a.card.td.auraR || 0) ? Math.max(best, a.card.td.aura) : best), 1);
         tw.cd = td.rate / aura; tw.kick = 0.25;
-        const dmg = td.dmg * tw.mult * (1 + 0.1 * Math.min(this.combo, 5));
-        if (td.all) {
+        const dmg = sp ? td.dmg * tw.mult * (1 + 0.1 * Math.min(this.combo, 5)) : td.dmg * tw.mult * NEW.normal * rest;
+        if (sp && td.all) {
           inRange.forEach((m) => { this.damage(m, dmg, false, td); if (td.slow) { m.slowF = td.slow; m.slowT = 1.5; } this.hitExtra(m, td, dmg); });
           this.fx.push({ kind: 'ring', x: tw.x, y: tw.y, r: td.range, t: 0.4 });
         } else {
           const target = inRange.sort((a, b) => b.d - a.d)[0];
-          this.shots.push({ x: tw.x, y: tw.y - 20, target, dmg, splash: td.splash || 0, slow: td.slow || 0, card: tw.cardId, td });
+          this.shots.push({ x: tw.x, y: tw.y - 20, target, dmg, splash: td.splash || 0, slow: td.slow || 0, card: tw.cardId, td, normal: !sp });
         }
         DK.Sound.shoot();
       }
@@ -499,7 +573,7 @@
         if (tw.charge > 0) {
           ctx.strokeStyle = '#ffb000'; ctx.lineWidth = 5; ctx.lineCap = 'round';
           ctx.beginPath(); ctx.arc(tw.x, tw.y + 34, 12, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (tw.charge / tw.chargeMax)); ctx.stroke();
-        } else {
+        } else if (this.phase !== 'place') {
           const bob = Math.sin(this.t * 4 + tw.i) * 3 + Math.sin(performance.now() / 260 + tw.i) * 2;
           const bx = tw.x + 30, by = tw.y - 40 + bob;
           ctx.fillStyle = 'rgba(61,44,94,.22)'; ctx.beginPath(); ctx.arc(bx, by + 4, 15, 0, 7); ctx.fill(); // 影子
@@ -514,6 +588,18 @@
         const nb = ctx.createRadialGradient(tw.x - 35, tw.y + 22, 1, tw.x - 32, tw.y + 26, 11); nb.addColorStop(0, '#7a64a8'); nb.addColorStop(1, '#3d2c5e');
         ctx.fillStyle = nb; ctx.beginPath(); ctx.arc(tw.x - 32, tw.y + 26, 11, 0, 7); ctx.fill();
         ctx.fillStyle = '#fff'; ctx.font = '700 14px Huninn, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(tw.i + 1), tw.x - 32, tw.y + 27);
+      }
+      // 新玩法：空位（放卡階段畫出來，選好卡時發亮）
+      if (this.phase === 'place') {
+        const glow = this.picking && this.sel !== null;
+        SLOTS.forEach(([x, y], k) => {
+          if (this.slotTaken[k]) return;
+          ctx.save(); ctx.globalAlpha = glow ? 0.75 + 0.25 * Math.sin(performance.now() / 180) : 0.6;
+          ctx.fillStyle = glow ? 'rgba(255,214,102,.45)' : 'rgba(255,255,255,.35)'; ctx.strokeStyle = glow ? '#ffb000' : '#3d2c5e'; ctx.lineWidth = 3; ctx.setLineDash([8, 6]);
+          ctx.beginPath(); ctx.ellipse(x, y + 10, 38, 30, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
+          ctx.fillStyle = '#3d2c5e'; ctx.font = '700 20px Huninn, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(k + 1), x, y + 10);
+          ctx.restore();
+        });
       }
       // 地毯上給大胃書蟲吃的書頁
       for (const f of this.food) if (!f.eaten) ctx.drawImage(A.img('page'), f.x - 15, f.y - 18, 30, 30);
@@ -598,7 +684,7 @@
       for (const s of this.shots) {
         ctx.save(); ctx.translate(s.x, s.y);
         const c = { strawberry: '#5fd3b0', macaron: '#ff8fc1', pudding: '#9fdcff', donut: '#c9a6ff', honey: '#7ee0a8', lollipop: '#ffd166', icecream: '#e3f4ff', whipcream: '#5b7cff', choco: '#ffb000' }[s.card] || '#c9a6ff';
-        const sp = shotSprite(c, s.splash ? 8 : 6);
+        const sp = shotSprite(c, s.normal ? 4 : s.splash ? 8 : 6); // 新玩法：普通攻擊的子彈小一點
         if (sp) ctx.drawImage(sp, -sp.R, -sp.R, sp.R * 2, sp.R * 2);
         else { ctx.fillStyle = c; ctx.strokeStyle = '#3d2c5e'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, s.splash ? 8 : 6, 0, 7); ctx.fill(); ctx.stroke(); }
         ctx.restore();
@@ -624,15 +710,31 @@
         if (f.kind === 'text') { ctx.font = '700 18px Huninn, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = '#fff'; ctx.strokeText(f.text, f.x, f.y); ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y); }
         ctx.globalAlpha = 1;
       }
+      // 新玩法：選卡牌、選空位的提示
+      if (this.phase === 'place' && this.picking && !this.over) {
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        if (this.sel === null) {
+          const n = this.hand.length, w = Math.max(360, n * 104 + 40);
+          ctx.fillStyle = 'rgba(61,44,94,.22)'; ctx.beginPath(); ctx.roundRect(480 - w / 2, 196, w, 150, 20); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,.94)'; ctx.strokeStyle = '#3d2c5e'; ctx.lineWidth = 3; ctx.beginPath(); ctx.roundRect(480 - w / 2, 190, w, 150, 20); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#3d2c5e'; ctx.font = '700 20px Huninn, sans-serif'; ctx.fillText('答對了！選一張卡牌上場', 480, 214);
+          this.hand.forEach((id, k) => { const p = this.trayAt(k); ctx.drawImage(spr(DK.cardArt(this.child, id), 76), p.x - 38, p.y - 34, 76, 76);
+            ctx.font = '400 13px Huninn, sans-serif'; ctx.fillText(DK.cardName(this.child, id).slice(0, 6), p.x, p.y + 52); });
+        } else {
+          const name = DK.cardName(this.child, this.hand[this.sel]);
+          ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.strokeStyle = '#3d2c5e'; ctx.lineWidth = 3; ctx.beginPath(); ctx.roundRect(300, 62, 360, 40, 16); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#3d2c5e'; ctx.font = '700 17px Huninn, sans-serif'; ctx.fillText(`點一個發亮的空位，放「${name}」`, 480, 82);
+        }
+      }
       // 開場提示
-      if (this.t < 6.5 && !this.over) {
+      if (this.phase === 'fight' && this.t < 6.5 && !this.over) {
         ctx.fillStyle = 'rgba(61,44,94,.22)'; ctx.beginPath(); ctx.roundRect(250, 216, 460, 84, 20); ctx.fill(); // 影子
         ctx.fillStyle = 'rgba(255,255,255,.88)'; ctx.strokeStyle = '#3d2c5e'; ctx.lineWidth = 3;
         ctx.beginPath(); ctx.roundRect(250, 210, 460, 84, 20); ctx.fill(); ctx.stroke();
         ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fillRect(266, 214, 428, 3); // 上緣亮線
         ctx.fillStyle = '#3d2c5e'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.font = '700 22px Huninn, sans-serif'; ctx.fillText('點幻想生物回答問題，答對就會施放魔法！', 480, 240);
-        ctx.font = '400 16px Huninn, sans-serif'; ctx.fillText(`墨水怪 ${Math.max(0, Math.ceil(7 - this.t))} 秒後出發（電腦可按 1～${this.towers.length} 選生物）`, 480, 270);
+        ctx.font = '700 22px Huninn, sans-serif'; ctx.fillText('卡牌會自己攻擊！點卡牌答對就放絕招！', 480, 240);
+        ctx.font = '400 16px Huninn, sans-serif'; ctx.fillText(`墨水怪 ${Math.max(0, Math.ceil(7 - this.t))} 秒後出發（電腦可按空位號碼選生物）`, 480, 270);
       }
     }
     updateHud() {
@@ -641,10 +743,17 @@
       const left = this.schedule.length - this.spawned + this.mons.filter((m) => !m.dead).length;
       DK.$('#tdBugs').textContent = `剩下 ${left} 隻墨水怪`;
       DK.$('#tdProg').style.width = `${Math.max(0, Math.round(((this.total - left) / Math.max(1, this.total)) * 100))}%`; // 泡泡分裂出來的小泡泡不會讓進度條變負
-      DK.$('#tdCombo').textContent = this.combo >= 2 ? `連擊 ×${this.combo}` : `答對 ${this.res.correct} 題`;
+      DK.$('#tdCombo').textContent = this.phase === 'place' ? `卡牌上場 ${this.towers.length}/${this.towers.length + this.hand.length}` : this.combo >= 2 ? `連擊 ×${this.combo}` : `答對 ${this.res.correct} 題`;
     }
     pointer(x, y) {
       if (this.over) return;
+      if (this.phase === 'place') { // 新玩法：先選卡，再點空位
+        if (!this.picking || DK.Ask.isOpen()) return;
+        if (this.sel === null) { const k = this.hand.findIndex((id, j) => { const p = this.trayAt(j); return Math.hypot(p.x - x, p.y - y) < 48; }); if (k >= 0) { this.sel = k; DK.Sound.tap(); } return; }
+        const slot = SLOTS.findIndex(([sx, sy], k) => !this.slotTaken[k] && Math.hypot(sx - x, sy + 10 - y) < 50);
+        if (slot >= 0) this.placeAt(slot); else if (this.hand.length > 1) this.sel = null; // 點別的地方：回去重選卡
+        return;
+      }
       const elite = this.mons.filter((m) => !m.dead && m.shield).find((m) => Math.hypot(m.x - x, m.y - 8 - y) < m.size * 0.7);
       if (elite) return this.askElite(elite);
       const tw = this.towers.find((t) => Math.hypot(t.x - x, t.y - y) < 46 || Math.hypot(t.x + 30 - x, t.y - 40 - y) < 20);
@@ -653,7 +762,9 @@
     key(e) {
       if (this.over || DK.Ask.isOpen()) return;
       const n = Number(e.key);
-      if (n >= 1 && n <= this.towers.length) this.askTower(this.towers[n - 1]);
+      if (this.phase === 'place') { if (this.picking && this.sel === null && n >= 1 && n <= this.hand.length) this.sel = n - 1; else if (this.picking && this.sel !== null && n >= 1 && n <= SLOTS.length && !this.slotTaken[n - 1]) this.placeAt(n - 1); if (e.key === 'Escape' || e.key === 'p') this.o.onPause && this.o.onPause(); return; }
+      const twn = this.towers.find((t) => t.i === n - 1);
+      if (twn) this.askTower(twn);
       if (e.key === 'e' || e.key === 'E') { const el = this.mons.find((m) => !m.dead && m.shield); if (el) this.askElite(el); }
       if (e.key === 'Escape' || e.key === 'p') this.o.onPause && this.o.onPause();
     }
@@ -693,6 +804,9 @@
       keyHandler = null;
     },
     setPaused(p) { if (game) game.paused = p; },
+    // 新玩法：給三、四年級的新墨水怪用的「這關的路線」
+    route: { posAt: (d) => posAt(d), get totalLen() { return totalLen; } },
+    MAPS,
     current: () => game,
   };
 })(window.DK);
