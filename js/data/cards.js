@@ -78,6 +78,7 @@
   DK.PACK_POOL = Object.keys(DK.CARDS).filter((k) => !DK.CARDS[k].bossOnly && !DK.CARDS[k].synth); // 合成卡只有合成拿得到
   DK.FRAGMENTS_PER_PACK = 5;
   DK.MAX_LEVEL = 5;
+  DK.levelPts = (level) => level; // Lv.n 升到下一級要幾點升級點（mbh-v42 平衡）
 
   // ---- 第三階段：蛋和三段進化 ----
   // 每張卡的存檔：{ level, count, stage, evo, egg? }
@@ -111,6 +112,18 @@
       const cur = child.cards[k];
       if (cur) { cur.count = (cur.count || 1) + 1; cur.level = Math.min(DK.MAX_LEVEL, cur.level + 1); return 'up'; }
       child.cards[k] = { level: 1, count: 1, stage: 1, evo: 0, egg: 0 }; return 'egg';
+    },
+    // mbh-v42 平衡：神秘書頁和第一次過關送的卡，重複時先存「升級點」，存滿才升 1 級
+    //   Lv.n 升到 Lv.n+1 要 n 點（滿級 Lv.5 總共要 10 張重複的卡）；舊存檔已經升的等級都保留
+    //   回傳 'egg'（新的蛋）、'up'（升級了）、'pt'（存了升級點）、'max'（已經滿級）
+    addPoint(child, k) {
+      const cur = child.cards[k];
+      if (!cur) return this.addCard(child, k);
+      cur.count = (cur.count || 1) + 1;
+      if (cur.level >= DK.MAX_LEVEL) return 'max';
+      cur.pts = (cur.pts || 0) + 1;
+      if (cur.pts >= DK.levelPts(cur.level)) { cur.level++; cur.pts = 0; return 'up'; }
+      return 'pt';
     },
     // 答對一題：所有蛋 +1（滿 10 題孵化），所有等級夠的卡往下一型態 +1。回傳這一題孵化／可以進化的卡
     onCorrect(child) {

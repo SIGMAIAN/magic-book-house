@@ -328,13 +328,17 @@
     const ss = c.progress.stages[st.id] || (c.progress.stages[st.id] = { stars: 0, clears: 0 });
     const first = r.win && !ss.clears;
     let frag = Math.floor(r.correct / 5);
-    if (r.win) { frag += r.stars + (m.reward - 1); ss.clears++; ss.stars = Math.max(ss.stars, r.stars); ss.bestMode = prep.mode; }
+    // mbh-v42 平衡：同一關一天過關超過 2 次，只算答對題目的碎片；每天從關卡拿的碎片最多 DK.FRAG_DAY_CAP 個
+    const fd = fragDay(c), again = r.win ? (fd.clears[st.id] = (fd.clears[st.id] || 0) + 1) > DK.SAME_STAGE_FULL : false;
+    if (r.win) { if (!again) frag += r.stars + (m.reward - 1); ss.clears++; ss.stars = Math.max(ss.stars, r.stars); ss.bestMode = prep.mode; }
+    const room0 = Math.max(0, DK.FRAG_DAY_CAP - fd.n), capped = frag > room0;
+    frag = Math.min(frag, room0); fd.n += frag;
     c.fragments += frag;
     let packs = 0;
     while (c.fragments >= DK.FRAGMENTS_PER_PACK) { c.fragments -= DK.FRAGMENTS_PER_PACK; c.packs++; packs++; }
     let newCard = null;
     let newHow = null;
-    if (first && st.firstReward) { newCard = st.firstReward; newHow = addCard(c, newCard); }
+    if (first && st.firstReward) { newCard = st.firstReward; newHow = DK.Growth.addPoint(c, newCard); }
     if (first && st.kind === 'boss') { c.packs++; packs++; }
     const room = DK.Room ? DK.Room.refresh(c) : null; // 我的書房：第一次打倒 Boss 開放、新家具、戰利品
     if (DK.Daily) DK.Daily.onStage(c, { win: r.win, stars: r.stars, kind: st.kind, reviewed: r.reviewed || 0 }); // 每日任務：過關、三顆星、菁英怪
@@ -347,7 +351,8 @@
     box.innerHTML = `<img class="res-hero ${r.win ? 'win' : 'lose'}" src="${r.win ? heroUrl(c) : DK.Art.url(r.why === 'glutton' ? 'glutton' : 'ink')}" alt=""><h2>${title}</h2>
       <div class="stars-big">${starsHtml(r.stars, 44)}</div>
       <ul class="res-stats"><li>答對 <b>${r.correct}</b> 題</li><li>答錯 <b>${r.wrong}</b> 題</li>${r.bestCombo ? `<li>最高連擊 <b>${r.bestCombo}</b></li>` : ''}${r.reviewed ? `<li>錯題複習完成 <b>${r.reviewed}</b></li>` : ''}</ul>
-      <div class="rewards">${frag ? `<span><img src="${DK.Art.url('fragment')}" alt="">書頁碎片 +${frag}</span>` : ''}${packs ? `<span><img src="${DK.Art.url('pack')}" alt="">神秘書頁 +${packs}</span>` : ''}${newCard ? (newHow === 'egg' ? `<span class="new"><img src="${DK.Art.url(DK.eggArt(newCard))}" alt="">得到一顆${DK.RARITY[DK.CARDS[newCard].rarity]}的蛋！</span>` : `<span class="new"><img src="${DK.Art.url(DK.cardArt(c, newCard))}" alt="">${esc(DK.cardName(c, newCard))} 升級了！</span>`) : ''}</div>
+      <div class="rewards">${frag ? `<span><img src="${DK.Art.url('fragment')}" alt="">書頁碎片 +${frag}</span>` : ''}${packs ? `<span><img src="${DK.Art.url('pack')}" alt="">神秘書頁 +${packs}</span>` : ''}${newCard ? (newHow === 'egg' ? `<span class="new"><img src="${DK.Art.url(DK.eggArt(newCard))}" alt="">得到一顆${DK.RARITY[DK.CARDS[newCard].rarity]}的蛋！</span>` : `<span class="new"><img src="${DK.Art.url(DK.cardArt(c, newCard))}" alt="">${esc(DK.cardName(c, newCard))} ${newHow === 'up' ? '升級了！' : ptsText(c, newCard, newHow)}</span>`) : ''}</div>
+      ${capped ? `<p class="note">今天從關卡拿的書頁碎片滿 ${DK.FRAG_DAY_CAP} 個了，明天再來拿！</p>` : again ? '<p class="note">這一關今天已經過關 2 次了，這次只算答對題目的書頁碎片。換別的關卡會拿比較多喔！</p>' : ''}
       ${growthHtml(c)}
       ${roomHtml(room)}
       ${r.wrong ? '<p class="note">答錯的題目過幾天會變成發光的錯題菁英怪回來，打倒它就複習完成了。</p>' : ''}
@@ -366,6 +371,14 @@
     return `<div class="room-gift"><b>${got.opened ? '得到「我的書房」了！' : '書房多了新東西！'}</b>${things}</div>`;
   };
   const addCard = (c, k) => DK.Growth.addCard(c, k);
+  // mbh-v42 平衡：每天的關卡碎片和每一關今天過關幾次
+  DK.FRAG_DAY_CAP = 25; DK.SAME_STAGE_FULL = 2;
+  const fragDay = (c) => {
+    const d = new Date(DK.now()), t = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    if (!c.fragDay || c.fragDay.day !== t) c.fragDay = { day: t, n: 0, clears: {} };
+    return c.fragDay;
+  };
+  const ptsText = (c, k, how) => how === 'max' ? '已經滿級了' : how === 'pt' ? `升級點 ${c.cards[k].pts}/${DK.levelPts(c.cards[k].level)}` : '';
   // 結算畫面：這一關孵化的蛋、可以進化的生物
   const growthHtml = (c) => {
     const g = DK.Growth.session;
@@ -451,7 +464,7 @@
   const openPack = () => {
     const c = child(); if (!c.packs) return;
     c.packs--; DK.Sound.win();
-    const got = [rollCard(), rollCard()].map((k) => ({ k, how: addCard(c, k) }));
+    const got = [rollCard(), rollCard()].map((k) => ({ k, how: DK.Growth.addPoint(c, k) }));
     if (DK.Daily) DK.Daily.onPack(c); // 每日任務：打開神秘書頁
     DK.Store.touch(c); DK.Store.flush();
     $('#screen-pack .pack-btn').classList.add('hidden');
@@ -460,7 +473,7 @@
       const card = DK.CARDS[k], egg = DK.isEgg(c, k);
       const img = egg ? DK.Art.url(DK.eggArt(k)) : DK.Art.url(DK.cardArt(c, k));
       const name = egg ? `${DK.RARITY[card.rarity]}的蛋` : DK.cardName(c, k);
-      const tag = how === 'egg' ? '新的蛋！' : egg ? '蛋升級了！' : '升級了！';
+      const tag = how === 'egg' ? '新的蛋！' : (how === 'pt' || how === 'max') ? ptsText(c, k, how) : egg ? '蛋升級了！' : '升級了！';
       return `<div class="card flip r${card.rarity}${egg ? ' egg' : ''}" style="--el:${DK.ELEMENTS[card.element].color};animation-delay:${i * 0.25}s"><div class="card-top"><span>${DK.RARITY[card.rarity]}</span><span>Lv.${c.cards[k].level}</span></div><img src="${img}" alt="" style="animation-delay:${i * 0.25 + 0.45}s"><b>${esc(name)}</b><p class="tag">${tag}</p></div>`;
     }).join('');
     $('#screen-pack .pack-actions').classList.remove('hidden');

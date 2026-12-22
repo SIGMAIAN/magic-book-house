@@ -19,7 +19,7 @@
     el('.hero-shield').textContent = b.shield > 0 ? `護盾 ${b.shield}` : '';
     el('.hero-shield').classList.toggle('hidden', !(b.shield > 0));
     const nx = b.nextMove;
-    el('.boss-intent').innerHTML = `下一招：<b>${nx.say}</b>　${nx.atk ? `攻擊 ${Math.round(nx.atk * b.mode.bossAtk)}` : ''}${nx.shield ? `　護盾 ${nx.shield}` : ''}`;
+    el('.boss-intent').innerHTML = `下一招：<b>${nx.say}</b>　${nx.atk ? `攻擊 ${Math.round(nx.atk * b.mode.bossAtk * (b.bossHp <= b.bossMax / 2 ? BOSS_ANGRY : 1))}${b.bossHp <= b.bossMax / 2 ? '（生氣了！）' : ''}` : ''}${nx.shield ? `　護盾 ${nx.shield}` : ''}`;
     el('.boss-turn').textContent = `第 ${b.turn} 回合`;
     el('.boss-weak').textContent = `弱點：${DK.ELEMENTS[b.weak].name}屬性 ×1.5`;
   };
@@ -93,7 +93,8 @@
   const bossTurn = () => {
     const b = B; if (!b || b.over) return;
     const mv = b.nextMove;
-    let atk = Math.round((mv.atk || 0) * b.mode.bossAtk);
+    const angry = b.bossHp <= b.bossMax / 2; // mbh-v42 平衡：血剩一半以下，攻擊加強
+    let atk = Math.round((mv.atk || 0) * b.mode.bossAtk * (angry ? BOSS_ANGRY : 1));
     if (mv.shield) b.bossShield += mv.shield;
     if (atk) {
       const ab = Math.min(b.shield, atk); b.shield -= ab; const dmg = atk - ab; b.hp -= dmg;
@@ -107,6 +108,8 @@
     setTimeout(draw, 500);
   };
 
+  // mbh-v42 平衡：每種難度的 BOSS 血量都多一成半；血剩一半以下時攻擊加強一成半
+  const BOSS_HP_UP = 1.15, BOSS_ANGRY = 1.15;
   const finish = (win) => {
     const b = B; if (b.over) return; b.over = true; DK.Ask.close();
     win ? DK.Sound.win() : DK.Sound.lose();
@@ -120,7 +123,7 @@
   DK.Boss = {
     start(opts) {
       const st = opts.stage, mode = DK.MODES[opts.mode];
-      const bossMax = Math.round(st.boss.hp * mode.bossHp);
+      const bossMax = Math.round(st.boss.hp * mode.bossHp * BOSS_HP_UP);
       B = { child: opts.child, mode, deck: opts.deck.slice(), pile: DK.shuffle(opts.deck), quiz: new DK.Quiz(opts.child, st.topics), weak: st.boss.weak,
         bossHp: bossMax, bossMax, bossShield: 0, hp: HERO_HP, shield: 0, turn: 1, pattern: st.boss.pattern || PATTERN, nextMove: (st.boss.pattern || PATTERN)[0], hand: [], res: { correct: 0, wrong: 0 }, onEnd: opts.onEnd, over: false, name: st.boss.name };
       el('.boss-name').textContent = st.boss.name;
