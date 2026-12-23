@@ -671,3 +671,5 @@ code { background: #fff; padding: 1px 5px; border-radius: 5px; font-size: 13px; 
 .new-child .grade-pick select, #pGrade { font: inherit; margin-left: 6px; }
 .result .grade-note { color: #7b5cff; font-weight: 700; }
 .shelf-panel .shelf-proof { color: #b5651d; }
+/* mbh-v44：家長設定頁最下面的版權小字 */
+#screen-parent .credit { margin: 4px auto 6px; text-align: center; font-size: 12px; color: #8a8fa3; opacity: .85; }

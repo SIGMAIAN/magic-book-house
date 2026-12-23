@@ -283,7 +283,7 @@
   UI.render.prep = () => {
     const c = child(), st = MAP().stages[prep.i], s = stageState(c, st.id);
     $('#prepTitle').textContent = `第 ${prep.i + 1} 關　${st.name}`;
-    const kindText = st.kind === 'boss' ? 'Boss 卡牌對戰：回合制，慢慢想沒關係。' : st.kind === 'elite' ? '菁英關：發光的菁英怪有護盾，要點它答題才打得破。' : '守塔關：點幻想生物答題，答對就施放魔法。';
+    const kindText = st.kind === 'boss' ? 'Boss 卡牌對戰：回合制，慢慢想沒關係。' : st.kind === 'elite' ? '菁英關：發光的菁英怪有護盾，要點它答題才打得破。' : '保衛戰：先答題，答對一題就選一張卡放上魔法陣。卡牌會自己攻擊，點卡牌答對就放絕招！';
     // 這關會出現的墨水怪；第一次出現的新墨水怪標「新！」並說明打法
     const types = st.waves ? [...new Set(st.waves.filter((w) => w.type).map((w) => w.type))] : [];
     const firstAt = (t) => MAP().stages.findIndex((x) => x.waves && x.waves.some((w) => w.type === t));

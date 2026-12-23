@@ -169,7 +169,7 @@ window.DK.TESTBANK.add({"key":"english_2b","subject":"english","grade":2,"sem":"
 [0,"選擇",1,"看圖，這是哪一個英文字？","☀️",["rainy","cold","sunny","snowy"],"sunny","sunny 是「晴朗的」。","G2B-EN-0166"],
 [0,"選擇",2,"「sunny」是什麼意思？","",["下雨的","晴朗的","熱的","冷的"],"晴朗的","sunny 是「晴朗的」。","G2B-EN-0167"],
 [2,"選擇",3,"看圖，「晴朗的」的英文怎麼拼？","☀️",["sunny","sunnny","suny","senny"],"sunny","sunny 是「晴朗的」。","G2B-EN-0168"],
-[0,"選擇",1,"看圖，這是哪一個英文字？","🌧️",["hot","cold","rainy","sunny"],"rainy","rainy 是「下雨的」。","G2B-EN-0169"],
+[0,"選擇",1,"看圖，這是哪一個英文字？","☔",["hot","cold","rainy","sunny"],"rainy","rainy 是「下雨的」。","G2B-EN-0169"],
 [0,"選擇",2,"「rainy」是什麼意思？","",["熱的","冷的","下雨的","晴朗的"],"下雨的","rainy 是「下雨的」。","G2B-EN-0170"],
 [1,"選擇",1,"聽聽看，是哪一個字？","（聽力：唸出 rainy）",["sunny","rainy","cold","hot"],"rainy","rainy 是「下雨的」。","G2B-EN-0171"],
 [0,"選擇",1,"看圖，這是哪一個英文字？","🏃",["jump","run","sing","dance"],"run","run 是「跑」。","G2B-EN-0172"],

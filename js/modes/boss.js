@@ -34,7 +34,8 @@
   const num = (sel, text, cls) => { const host = el(sel); const n = document.createElement('div'); n.className = 'dmg ' + (cls || ''); n.textContent = text; host.appendChild(n); setTimeout(() => n.remove(), 1100); };
 
   const draw = () => {
-    const b = B; b.hand = [];
+    const b = B; if (!b || b.over) return; // mbh-v44：已經離開或打完就不再抽牌
+    b.hand = [];
     for (let i = 0; i < 3; i++) {
       if (!b.pile.length) b.pile = DK.shuffle(b.deck);
       b.hand.push(b.pile.pop());
@@ -57,7 +58,7 @@
     DK.Ask.open(q, { title: `${DK.cardName(b.child, id)}：${card.battle.text}`, fastMs: 15000, onDone: (ok, ms) => {
       b.quiz.report(q, ok, ms); DK.Store.touch(b.child);
       if (ok) { b.res.correct++; act(id, ms < 15000); } else { b.res.wrong++; log(`<b>${DK.cardName(b.child, id)}</b> 沒有發動……沒關係，下一回合再試！`); }
-      setTimeout(bossTurn, ok ? 900 : 700);
+      setTimeout(() => { if (B === b) bossTurn(); }, ok ? 900 : 700); // mbh-v44：中途離開（B 清掉）或換了一場，就不再出招
     } });
   };
 
@@ -105,7 +106,7 @@
     b.turn++; b.nextMove = b.pattern[(b.turn - 1) % b.pattern.length];
     render();
     if (b.hp <= 0) return finish(false);
-    setTimeout(draw, 500);
+    setTimeout(() => { if (B === b && !b.over) draw(); }, 500); // mbh-v44：魔王出招時離開，不再抽牌
   };
 
   // mbh-v42 平衡：每種難度的 BOSS 血量都多一成半；血剩一半以下時攻擊加強一成半
@@ -117,7 +118,7 @@
     else el('.hero-fig').classList.add('droop'); // 主角垂頭
     const ratio = b.hp / HERO_HP;
     const stars = win ? (ratio >= 0.7 ? 3 : ratio >= 0.35 ? 2 : 1) : 0;
-    setTimeout(() => b.onEnd({ win, stars, ...b.res, turns: b.turn }), 1200);
+    setTimeout(() => { if (B === b) b.onEnd({ win, stars, ...b.res, turns: b.turn }); }, 1200); // mbh-v44：打完後馬上離開，不再跳結算
   };
 
   DK.Boss = {
