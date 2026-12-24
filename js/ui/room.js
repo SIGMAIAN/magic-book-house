@@ -1,3 +1,6 @@
+// mbh-v54：書房最多放 10 隻生物（「換生物」自己選，可以一隻都不放）、點生物拿起來轉著看、
+// 生物走路換方向時會轉身、地上有影子；擺設多了「全部收起」，收起墨水井或魔法暖爐前會提醒每天的小禮物會沒有；
+// 書房飾品：點一下說是哪隻魔王送的，「收起來的」很多時可以左右滑。
 // 我的書房畫面：孵化的生物在房間裡走來走去、睡覺、跳一下；蛋在蛋籃裡搖；戰利品牆；「擺設」可以拖家具、換顏色、收起來。
 // 存檔只在按「擺好了」（或擺設到一半直接離開書房）時寫一次；每天第一次進來拿小加成時也寫一次。
 (function (DK) {
@@ -12,6 +15,10 @@
 
   const fmtDay = (t) => { if (!t) return '更早以前'; const d = new Date(t); return `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日`; };
   const hueCss = (h) => (h ? `hue-rotate(${h}deg)` : 'none');
+  const decoBoss = (art) => { // 送這件飾品的魔王名字（巨大版的名字去掉「巨大」）
+    for (const m of Object.values(DK.MAPS || {})) for (const st of m.stages || []) if (st.kind === 'boss' && st.boss && (st.boss.art || 'boss') === art) return st.boss.name.replace(/^巨大/, '');
+    return '';
+  };
   const trophyBoss = (tk) => { const id = Object.keys(DK.ROOM_BOSS_GIFTS).find((s) => DK.ROOM_BOSS_GIFTS[s].trophy === tk); return id ? DK.Room.bossName(id) : ''; };
 
   // ---------- 畫面 ----------
@@ -29,6 +36,8 @@
       const msg = [];
       if (day.frag) msg.push(`墨水井送你 1 片書頁碎片${day.packs ? '，湊滿一張神秘書頁了' : ''}`);
       if (day.eggs) msg.push(`魔法暖爐讓 ${day.eggs} 顆蛋暖暖的，各多 1 題`);
+      const kept = [...fresh].filter((k) => DK.FURNITURE[k] && DK.FURNITURE[k].deco && r.items[k] && !r.items[k].placed).length; // mbh-v54：一次拿到太多飾品
+      if (kept) msg.push(`新的飾品有 ${kept} 件先收起來了，按「擺設」就能拿出來`);
       if (msg.length) setTimeout(() => UI.flash(msg.join('；')), 400);
     }
     const area = $('#screen-room .room-area');
@@ -57,7 +66,8 @@
       el.addEventListener('click', () => {
         if (edit) return;
         const f = DK.FURNITURE[el.dataset.k], o = items[el.dataset.k];
-        DK.Sound.tap(); bubble(o.x, o.y - f.w, `<b>${esc(f.name)}</b>${f.bonus ? `<br>${esc(f.bonus)}` : ''}`);
+        const from = f.deco ? decoBoss(f.boss) : ''; // mbh-v54：飾品說是哪隻魔王送的
+        DK.Sound.tap(); bubble(o.x, o.y - f.w, `<b>${esc(f.name)}</b>${f.bonus ? `<br>${esc(f.bonus)}` : ''}${from ? `<br>打倒${esc(from)}送的` : ''}`);
       });
     });
   };
@@ -103,13 +113,13 @@
   };
   const drawPets = (c) => {
     const box = $('#screen-room .room-pets');
-    const ks = Object.keys(DK.CARDS).filter((k) => c.cards[k] && !DK.isEgg(c, k));
+    const ks = DK.Room.shownPets(c); // mbh-v54：最多 10 隻，其他的在卡牌圖鑑裡
     const old = {}; pets.forEach((p) => (old[p.k] = p));
     pets = ks.map((k, i) => {
       const p = old[k] || { k, x: 120 + ((i * 137) % 700), y: 300 + ((i * 53) % 170), busy: 0 };
       return { k, x: p.x, y: p.y, busy: 0 };
     });
-    box.innerHTML = pets.map((p) => `<button class="pet" data-k="${p.k}" type="button" style="${petPos(p)}"><img src="${DK.Art.url(DK.cardArt(c, p.k))}" alt="${esc(DK.cardName(c, p.k))}" draggable="false"><i class="zz">Zz</i></button>`).join('');
+    box.innerHTML = pets.map((p) => `<button class="pet" data-k="${p.k}" type="button" style="${petPos(p)}"><i class="pet-shadow"></i><span class="pet-turn"><img src="${DK.Art.url(DK.cardArt(c, p.k))}" alt="${esc(DK.cardName(c, p.k))}" draggable="false"></span><i class="zz">Zz</i></button>`).join('');
     pets.forEach((p) => {
       p.el = box.querySelector(`.pet[data-k="${p.k}"]`);
       p.el.addEventListener('click', () => {
@@ -120,7 +130,9 @@
         setTimeout(() => p.el && p.el.classList.remove('hop'), 600);
         heart(p.x, p.y - PET);
         DK.Sound.pop();
-        bubble(p.x, p.y - PET - 6, `<b>${esc(DK.cardName(c, p.k))}</b>　Lv.${o.level}　${DK.STAGE_NAME[DK.cardStage(c, p.k)]}<br>${evoLine(c, p.k)}`);
+        // mbh-v54：跳一下以後拿起來看（可以轉）；看卡的程式沒有載入時，照舊用對話框
+        if (DK.Dex3D) { clearTimeout(p.pickT); p.pickT = setTimeout(() => { if (UI.cur === 'room' && !edit) DK.Dex3D.openCard(p.k, { room: true }); }, 450); }
+        else bubble(p.x, p.y - PET - 6, `<b>${esc(DK.cardName(c, p.k))}</b>　Lv.${o.level}　${DK.STAGE_NAME[DK.cardStage(c, p.k)]}<br>${evoLine(c, p.k)}`);
       });
     });
   };
@@ -179,11 +191,23 @@
     tools.innerHTML = `<div class="rt-sel">${sel ? `<b>${esc(DK.FURNITURE[sel].name)}</b>
         <span class="rt-colors">${DK.ROOM_COLORS.map((h) => `<button class="rt-color${(it[sel].hue || 0) === h ? ' on' : ''}" data-h="${h}" type="button" aria-label="換顏色"><img src="${DK.Art.url(DK.FURNITURE[sel].art)}" alt="" style="filter:${hueCss(h)}"></button>`).join('')}</span>
         <button class="btn small" id="rtStore" type="button">收起</button>` : '<span class="rt-tip">拖家具換位置；點一下家具可以換顏色或收起來</span>'}</div>
-      <div class="rt-stored">${stored.length ? '<span>收起來的：</span>' + stored.map((k) => `<button class="rt-item" data-k="${k}" type="button"><img src="${DK.Art.url(DK.FURNITURE[k].art)}" alt=""><span>${esc(DK.FURNITURE[k].name)}</span></button>`).join('') : ''}</div>`;
+      <div class="rt-stored">${stored.length ? `<span>收起來的：</span><div class="rt-scroll">${stored.map((k) => `<button class="rt-item" data-k="${k}" type="button"><img src="${DK.Art.url(DK.FURNITURE[k].art)}" alt=""><span>${esc(DK.FURNITURE[k].name)}</span></button>`).join('')}</div>` : ''}${placedKeys(it).length ? '<button class="btn small rt-all" id="rtStoreAll" type="button">全部收起</button>' : ''}</div>`; // mbh-v54：收起來的很多時可以左右滑
     tools.querySelectorAll('.rt-color').forEach((b) => b.addEventListener('click', () => {
       it[sel].hue = Number(b.dataset.h); edit.dirty = true; DK.Sound.tap(); redrawEdit(c);
     }));
-    if ($('#rtStore')) $('#rtStore').onclick = () => { it[sel].placed = false; edit.sel = null; edit.dirty = true; DK.Sound.tap(); redrawEdit(c); };
+    if ($('#rtStore')) $('#rtStore').onclick = async () => {
+      DK.Sound.tap();
+      if (DK.FURNITURE[sel].bonus && !(await UI.confirm(storeWarn([sel])))) return; // mbh-v54：墨水井、魔法暖爐收起來前提醒
+      if (!edit) return;
+      it[sel].placed = false; edit.sel = null; edit.dirty = true; redrawEdit(c);
+    };
+    if ($('#rtStoreAll')) $('#rtStoreAll').onclick = async () => { // mbh-v54：家具全部收起（蛋籃和戰利品牆不算家具，一直都在）
+      DK.Sound.tap();
+      const bonus = placedKeys(it).filter((k) => DK.FURNITURE[k].bonus);
+      if (bonus.length && !(await UI.confirm(storeWarn(bonus, true)))) return;
+      if (!edit) return;
+      placedKeys(it).forEach((k) => (it[k].placed = false)); edit.sel = null; edit.dirty = true; redrawEdit(c);
+    };
     tools.querySelectorAll('.rt-item').forEach((b) => b.addEventListener('click', () => {
       const k = b.dataset.k, f = DK.FURNITURE[k];
       const [x, y] = DK.Room.clamp(k, f.pos[0], f.pos[1]);
@@ -191,6 +215,9 @@
     }));
   };
   const redrawEdit = (c) => { drawItems(c); drawTools(c); };
+  const placedKeys = (it) => Object.keys(DK.FURNITURE).filter((k) => it[k] && it[k].placed);
+  const GIFT = { inkwell: '墨水井每天送 1 片書頁碎片', stove: '魔法暖爐每天讓蛋暖暖的' };
+  const storeWarn = (ks, all) => `${ks.map((k) => GIFT[k] || DK.FURNITURE[k].name).join('、')}，要擺出來才有。收起來的話，每天就沒有這個小禮物了。${all ? '要全部收起嗎？' : '要收起來嗎？'}`;
   const dragStart = (e, el) => {
     e.preventDefault();
     const c = child(), k = el.dataset.k, o = edit.items[k], f = DK.FURNITURE[k];
@@ -227,7 +254,51 @@
     edit = { items: JSON.parse(JSON.stringify(c.room.items)), sel: null, dirty: false };
     fresh = new Set(); UI.render.room();
   };
-  const leave = () => { DK.Sound.tap(); if (edit) commit(); UI.show('map'); };
+  const leave = () => { DK.Sound.tap(); if (edit) commit(); closePick(); UI.show('map'); };
+
+  // ---------- 換生物（mbh-v54）：書房最多放 10 隻，可以一隻都不放 ----------
+  let pick = null, pickBox = null;
+  const ensurePick = () => {
+    if (pickBox) return pickBox;
+    pickBox = document.createElement('div');
+    pickBox.id = 'petPick'; pickBox.className = 'overlay hidden';
+    pickBox.innerHTML = `<div class="panel pp-panel"><div class="pp-head"><h3>換生物 <small class="pp-count"></small></h3><button class="btn small" data-none type="button">一隻都不放</button></div>
+      <p class="pp-note">書房最多放 ${DK.ROOM_PET_MAX} 隻。沒放的生物都在卡牌圖鑑裡休息，不會不見。</p><div class="pp-grid"></div>
+      <div class="pp-foot"><button class="btn primary" data-ok type="button">選好了</button><button class="btn ghost" data-cancel type="button">不換了</button></div></div>`;
+    $('#confirmBox').before(pickBox);
+    pickBox.querySelector('[data-none]').addEventListener('click', () => { if (!pick) return; DK.Sound.tap(); pick.sel = []; drawPick(); });
+    pickBox.querySelector('[data-cancel]').addEventListener('click', () => { DK.Sound.tap(); closePick(); });
+    pickBox.querySelector('[data-ok]').addEventListener('click', () => savePick());
+    return pickBox;
+  };
+  const drawPick = () => {
+    const c = child(); if (!c || !pick) return;
+    pickBox.querySelector('.pp-count').textContent = `已選 ${pick.sel.length}/${DK.ROOM_PET_MAX}`;
+    pickBox.querySelector('.pp-grid').innerHTML = DK.Room.hatched(c).map((k) => `<button class="pp-pet${pick.sel.includes(k) ? ' on' : ''}" data-k="${k}" type="button" aria-pressed="${pick.sel.includes(k)}"><img src="${DK.Art.url(DK.cardArt(c, k))}" alt="" draggable="false"><span>${esc(DK.cardName(c, k))}</span><span>Lv.${c.cards[k].level}</span></button>`).join('');
+    pickBox.querySelectorAll('.pp-pet').forEach((b) => b.addEventListener('click', () => {
+      const k = b.dataset.k, i = pick.sel.indexOf(k);
+      if (i >= 0) pick.sel.splice(i, 1);
+      else if (pick.sel.length >= DK.ROOM_PET_MAX) { DK.Sound.tap(); UI.flash(`書房最多放 ${DK.ROOM_PET_MAX} 隻，先點一隻拿掉`); return; }
+      else pick.sel.push(k);
+      DK.Sound.tap(); drawPick();
+    }));
+  };
+  const openPick = () => {
+    const c = child(); if (!c) return;
+    DK.Sound.tap();
+    if (edit) { UI.flash('先按「擺好了」再換生物'); return; }
+    if (!DK.Room.hatched(c).length) { UI.flash('還沒有孵出來的生物'); return; }
+    ensurePick(); pick = { sel: DK.Room.shownPets(c).slice() };
+    drawPick(); pickBox.classList.remove('hidden');
+  };
+  const closePick = () => { pick = null; if (pickBox) pickBox.classList.add('hidden'); };
+  const savePick = () => {
+    const c = child(); if (!c || !pick) return;
+    const list = DK.Room.setPets(c, pick.sel);
+    DK.Store.touch(c); DK.Store.flush(); DK.Sound.pop();
+    closePick(); UI.render.room();
+    UI.flash(list.length ? `書房裡有 ${list.length} 隻生物` : '生物都在卡牌圖鑑裡休息');
+  };
 
   // 地圖上的書房按鈕（還沒開放時顯示鎖）
   const mapButton = () => {
@@ -246,6 +317,10 @@
       DK.Sound.tap(); UI.show('room');
     });
     $('#btnArrange').addEventListener('click', toggleEdit);
+    if (!$('#btnPetPick')) { // mbh-v54：「換生物」按鈕放在「擺設」前面
+      const b = document.createElement('button'); b.className = 'btn small'; b.id = 'btnPetPick'; b.type = 'button'; b.textContent = '換生物';
+      $('#btnArrange').before(b); b.addEventListener('click', openPick);
+    }
     $('#roomBack').addEventListener('click', leave);
     $('#screen-room .room-area').addEventListener('click', (e) => {
       if (edit && e.target.classList.contains('room-area')) { edit.sel = null; redrawEdit(child()); }
@@ -255,5 +330,5 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   }
   // 給測試用
-  DK.RoomUI = { commit, isEditing: () => !!edit, startEdit: () => { if (!edit) toggleEdit(); }, edit: () => edit, tick, pets: () => pets };
+  DK.RoomUI = { commit, isEditing: () => !!edit, startEdit: () => { if (!edit) toggleEdit(); }, edit: () => edit, tick, pets: () => pets, openPick, closePick, pick: () => pick, savePick };
 })(window.DK);
