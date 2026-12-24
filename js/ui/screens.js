@@ -280,6 +280,8 @@
     if (!prep.deck.length) prep.deck = Object.keys(c.cards).filter(hatched).slice(0, 5);
     UI.show('prep');
   };
+  // mbh-v50：三種難度各拿了幾星（舊存檔沒有 ms 的，js/ultimate.js 會先把已經 3 星的算成輕鬆 3 星）
+  const modeStarsHtml = (s) => { const ms = s.ms || {}; return `<p class="mode-stars">${Object.entries(DK.MODES).map(([k, m]) => `<span>${m.name} ${'★'.repeat(ms[k] || 0)}${'☆'.repeat(3 - (ms[k] || 0))}</span>`).join('')}</p>`; };
   UI.render.prep = () => {
     const c = child(), st = MAP().stages[prep.i], s = stageState(c, st.id);
     $('#prepTitle').textContent = `第 ${prep.i + 1} 關　${st.name}`;
@@ -289,7 +291,7 @@
     const firstAt = (t) => MAP().stages.findIndex((x) => x.waves && x.waves.some((w) => w.type === t));
     const fresh = types.filter((t) => DK.MONSTER_INFO[t] && DK.MONSTER_INFO[t].isNew && firstAt(t) === prep.i);
     const monHtml = types.length ? `<div class="mon-intro">${types.map((t) => { const mi = DK.MONSTER_INFO[t] || { name: t }; return `<span class="mon-chip${fresh.includes(t) ? ' new' : ''}${mi.boss ? ' boss' : ''}"><img src="${DK.Art.url(DK.Art.monster[t] || t)}" alt="">${esc(mi.name)}${fresh.includes(t) ? '<i>新！</i>' : ''}</span>`; }).join('')}</div>${fresh.map((t) => `<p class="mon-tip"><b>${esc(DK.MONSTER_INFO[t].name)}</b>：${esc(DK.MONSTER_INFO[t].desc)}</p>`).join('')}` : '';
-    $('#prepInfo').innerHTML = `<p class="kind">${kindText}</p>${monHtml}<div class="stars-big">${starsHtml(s.stars, 26)}</div>
+    $('#prepInfo').innerHTML = `<p class="kind">${kindText}</p>${monHtml}<div class="stars-big">${starsHtml(s.stars, 26)}</div>${modeStarsHtml(s)}
       <ul class="topics">${Object.keys(st.topics).map((t) => `<li><b>${esc(DK.Q.topics[t].name)}</b><span class="tier t${DK.Adaptive.tier(c, t)}">${DK.TIER_NAME[DK.Adaptive.tier(c, t)]}</span></li>`).join('')}</ul>`;
     const modes = $('#screen-prep .modes');
     modes.innerHTML = Object.entries(DK.MODES).map(([k, m]) => `<button class="mode ${k === prep.mode ? 'on' : ''}" data-m="${k}" type="button"><b>${m.name}</b><span>${k === 'easy' ? '答題時遊戲會停下來' : k === 'normal' ? '答題時遊戲變慢動作' : '墨水怪更多更快更硬'}</span><span class="rw">獎勵 ${'★'.repeat(m.reward)}</span></button>`).join('');
@@ -330,7 +332,7 @@
     let frag = Math.floor(r.correct / 5);
     // mbh-v42 平衡：同一關一天過關超過 2 次，只算答對題目的碎片；每天從關卡拿的碎片最多 DK.FRAG_DAY_CAP 個
     const fd = fragDay(c), again = r.win ? (fd.clears[st.id] = (fd.clears[st.id] || 0) + 1) > DK.SAME_STAGE_FULL : false;
-    if (r.win) { if (!again) frag += r.stars + (m.reward - 1); ss.clears++; ss.stars = Math.max(ss.stars, r.stars); ss.bestMode = prep.mode; }
+    if (r.win) { if (!again) frag += r.stars + (m.reward - 1); ss.clears++; ss.stars = Math.max(ss.stars, r.stars); ss.bestMode = prep.mode; ss.ms = ss.ms || {}; ss.ms[prep.mode] = Math.max(ss.ms[prep.mode] || 0, r.stars); } // mbh-v50：每種難度的星星分開記（ms）
     const room0 = Math.max(0, DK.FRAG_DAY_CAP - fd.n), capped = frag > room0;
     frag = Math.min(frag, room0); fd.n += frag;
     c.fragments += frag;
@@ -340,6 +342,7 @@
     let newHow = null;
     if (first && st.firstReward) { newCard = st.firstReward; newHow = DK.Growth.addPoint(c, newCard); }
     if (first && st.kind === 'boss') { c.packs++; packs++; }
+    const ult = DK.Ultimate ? DK.Ultimate.onStage(c, { win: r.win, kind: st.kind, mode: prep.mode, deck: prep.deck.slice() }) : null; // mbh-v50 隱藏卡（js/ultimate.js）
     const room = DK.Room ? DK.Room.refresh(c) : null; // 我的書房：第一次打倒 Boss 開放、新家具、戰利品
     if (DK.Daily) DK.Daily.onStage(c, { win: r.win, stars: r.stars, kind: st.kind, reviewed: r.reviewed || 0 }); // 每日任務：過關、三顆星、菁英怪
     DK.Store.touch(c); DK.Store.flush();
@@ -351,7 +354,7 @@
     box.innerHTML = `<img class="res-hero ${r.win ? 'win' : 'lose'}" src="${r.win ? heroUrl(c) : DK.Art.url(r.why === 'glutton' ? 'glutton' : 'ink')}" alt=""><h2>${title}</h2>
       <div class="stars-big">${starsHtml(r.stars, 44)}</div>
       <ul class="res-stats"><li>答對 <b>${r.correct}</b> 題</li><li>答錯 <b>${r.wrong}</b> 題</li>${r.bestCombo ? `<li>最高連擊 <b>${r.bestCombo}</b></li>` : ''}${r.reviewed ? `<li>錯題複習完成 <b>${r.reviewed}</b></li>` : ''}</ul>
-      <div class="rewards">${frag ? `<span><img src="${DK.Art.url('fragment')}" alt="">書頁碎片 +${frag}</span>` : ''}${packs ? `<span><img src="${DK.Art.url('pack')}" alt="">神秘書頁 +${packs}</span>` : ''}${newCard ? (newHow === 'egg' ? `<span class="new"><img src="${DK.Art.url(DK.eggArt(newCard))}" alt="">得到一顆${DK.RARITY[DK.CARDS[newCard].rarity]}的蛋！</span>` : `<span class="new"><img src="${DK.Art.url(DK.cardArt(c, newCard))}" alt="">${esc(DK.cardName(c, newCard))} ${newHow === 'up' ? '升級了！' : ptsText(c, newCard, newHow)}</span>`) : ''}</div>
+      <div class="rewards">${frag ? `<span><img src="${DK.Art.url('fragment')}" alt="">書頁碎片 +${frag}</span>` : ''}${packs ? `<span><img src="${DK.Art.url('pack')}" alt="">神秘書頁 +${packs}</span>` : ''}${newCard ? (newHow === 'egg' ? `<span class="new"><img src="${DK.Art.url(DK.eggArt(newCard))}" alt="">得到一顆${DK.RARITY[DK.CARDS[newCard].rarity]}的蛋！</span>` : `<span class="new"><img src="${DK.Art.url(DK.cardArt(c, newCard))}" alt="">${esc(DK.cardName(c, newCard))} ${newHow === 'up' ? '升級了！' : ptsText(c, newCard, newHow)}</span>`) : ''}${ult ? `<span class="new ult"><img src="${DK.Art.url(DK.cardArt(c, ult))}" alt="">你得到了一張神秘的卡：${esc(DK.cardName(c, ult))}！</span>` : ''}</div>
       ${capped ? `<p class="note">今天從關卡拿的書頁碎片滿 ${DK.FRAG_DAY_CAP} 個了，明天再來拿！</p>` : again ? '<p class="note">這一關今天已經過關 2 次了，這次只算答對題目的書頁碎片。換別的關卡會拿比較多喔！</p>' : ''}
       ${growthHtml(c)}
       ${roomHtml(room)}
@@ -402,6 +405,7 @@
     const bar = (have, need) => `<span class="gbar"><i style="width:${Math.round((100 * have) / need)}%"></i></span>`;
     $('#screen-cards .collection').innerHTML = Object.entries(DK.CARDS).map(([k, card]) => {
       const own = c.cards[k], el = DK.ELEMENTS[card.element].color;
+      if (card.secret && !own) return ''; // mbh-v50：隱藏卡拿到以前完全不出現（沒有影子、沒有空格）
       if (own && DK.isEgg(c, k)) {
         return `<div class="card egg r${card.rarity}" data-k="${k}" style="--el:${el}">
           <div class="card-top"><span>${DK.RARITY[card.rarity]}</span><span>Lv.${own.level}</span></div>
@@ -416,7 +420,8 @@
       const evoHtml = !e ? '<p class="evo-done">已經是最終型態</p>'
         : e.waitLevel ? `<p class="evo-wait">升到 Lv.${e.level} 後開始累積進化</p>`
         : e.ready ? `<button class="btn small primary evo-btn" data-evo="${k}" type="button">進化</button>`
-        : `<p class="evo-wait">再答對 <b>${e.need - e.have}</b> 題可以進化</p>${bar(e.have, e.need)}`;
+        : e.waitBoss && e.have >= e.need ? '<p class="evo-wait">還要帶著牠在勇者難度打倒一隻墨水王</p>'
+        : `<p class="evo-wait">再答對 <b>${e.need - e.have}</b> 題可以進化</p>${bar(e.have, e.need)}${e.waitBoss ? '<p class="evo-wait">還要帶著牠在勇者難度打倒一隻墨水王</p>' : ''}`;
       return `<div class="card r${card.rarity} st${stg}" data-k="${k}" style="--el:${el}">
         <div class="card-top"><span>${DK.RARITY[card.rarity]}</span><span>Lv.${own.level}</span></div>
         <button class="lock-btn ${own.locked ? 'on' : ''}" data-lock="${k}" type="button" aria-label="${own.locked ? '解開鎖（可以拿去合成）' : '上鎖（不會被拿去合成）'}" aria-pressed="${own.locked ? 'true' : 'false'}"><img src="${DK.Art.url('lock')}" alt=""></button>

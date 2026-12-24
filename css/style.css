@@ -673,3 +673,11 @@ code { background: #fff; padding: 1px 5px; border-radius: 5px; font-size: 13px; 
 .shelf-panel .shelf-proof { color: #b5651d; }
 /* mbh-v44：家長設定頁最下面的版權小字 */
 #screen-parent .credit { margin: 4px auto 6px; text-align: center; font-size: 12px; color: #8a8fa3; opacity: .85; }
+
+/* mbh-v50 王者卡（隱藏的最強卡）：金色加彩虹外框 */
+.card.r5 { background: linear-gradient(#fff6c8, #ffe9a8); border: 3px solid transparent; background-clip: padding-box; box-shadow: 0 0 0 3px #f4c430, 0 0 14px rgba(255, 196, 48, 0.75), 0 0 0 6px rgba(160, 120, 255, 0.35); }
+.card-tags .role.all { background: linear-gradient(90deg, #ffd6de, #fff1a8, #d4f7e6, #d6ecff, #e6dcff); }
+.bcard.all .eff { color: #b8860b; }
+.mode-stars { display: flex; gap: 14px; justify-content: center; margin: 4px 0 8px; font-size: 15px; color: #7a5a00; }
+.mode-stars span { white-space: nowrap; }
+.new.ult { color: #b8860b; font-weight: 700; }

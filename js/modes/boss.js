@@ -64,10 +64,24 @@
 
   const act = (id, fast) => {
     const b = B, c = DK.CARDS[id], bt = c.battle, pw = DK.cardPower(b.child, id);
-    const weak = c.element === b.weak ? 1.5 : 1, bonus = (fast ? 1.2 : 1) * (bt.kind === 'support' ? 1 : 1 + (b.boost || 0)); // 輔助卡（mbh-v30）讓下一張卡更強
+    const weak = c.element === b.weak || c.allWeak ? 1.5 : 1, bonus = (fast ? 1.2 : 1) * (bt.kind === 'support' ? 1 : 1 + (b.boost || 0)); // 輔助卡（mbh-v30）讓下一張卡更強
     if (bt.kind !== 'support') b.boost = 0;
     pose('.hero-fig', 'cast', 550); // 主角舉起魔法書施法
-    if (bt.kind === 'attack') {
+    if (bt.kind === 'all') { // mbh-v50 全能（只有隱藏卡）：攻擊、護盾、補血、讓下一張卡變強，一次做完
+      const hits = bt.hits || 1; let total = 0;
+      for (let h = 0; h < hits; h++) {
+        let d = Math.round(bt.power * pw.mult * weak * bonus);
+        if (b.bossShield > 0 && !bt.pierce) { const ab = Math.min(b.bossShield, d); b.bossShield -= ab; d -= ab; }
+        b.bossHp -= d; total += d;
+      }
+      const s = Math.round((bt.shield || 0) * pw.mult * bonus); b.shield += s;
+      const hl = Math.min(HERO_HP - b.hp, Math.round((bt.heal || 0) * pw.mult * bonus)); b.hp += hl;
+      b.boost = bt.boost || 0;
+      shake('.boss-fig'); num('.boss-fig', `-${total}`, weak > 1 ? 'weak' : '');
+      if (s) num('.hero-fig', `+${s} 盾`, 'shield');
+      if (hl) num('.hero-fig', `+${hl}`, 'heal');
+      log(`<b>${DK.cardName(b.child, id)}</b> 使出全能魔法！打中${b.name} ${total} 點，護盾 ${s} 點，補回 ${hl} 點體力，下一張卡也變強了！${fast ? '（答得快 +20%）' : ''}`);
+    } else if (bt.kind === 'attack') {
       const hits = bt.hits || 1; let total = 0;
       for (let h = 0; h < hits; h++) {
         let d = Math.round(bt.power * pw.mult * weak * bonus);

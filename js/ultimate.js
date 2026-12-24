@@ -135,11 +135,24 @@
     });
   }
   const checkArt = () => { try { loadArt(DK.Store && DK.Store.child ? DK.Store.child() : null); } catch (e) { /* 圖片出錯不影響遊戲 */ } };
+  // ---------- 管理員帳號直接拿到（v50）：只看登入時從 Firestore admins 名單讀到的管理者身分，程式裡不放任何帳號 ----------
+  const adminGive = () => {
+    try {
+      const S = DK.Store;
+      if (!S || S.isAdmin !== true || S.access !== 'ok' || !S.cloud || !S.cloud.user || !S.child) return null;
+      const c = S.child();
+      if (!c || !c.cards || c.cards[ID] || !give(c)) return null;
+      c.ultNote = true; S.touch(c); return ID;
+    } catch (e) { return null; /* 不影響遊戲 */ }
+  };
+  if (DK.Store && DK.Store.on) DK.Store.on(adminGive);
+
   const UI = DK.UI;
   if (UI && UI.show && !UI.show.ult) {
     const show0 = UI.show;
     UI.show = function (name) {
       const r = show0.apply(this, arguments);
+      adminGive();
       checkArt();
       // 打開遊戲時就已經達成（例如在舊版打完最後一關）：第一次回到大廳或地圖時說一聲
       try {
@@ -151,5 +164,5 @@
     UI.show.ult = true;
   }
 
-  DK.Ultimate = { ID, CARD, score, raise, raised, allStages, full, left, check, onStage, fixOld, KEYS };
+  DK.Ultimate = { ID, CARD, score, raise, raised, allStages, full, left, check, onStage, fixOld, adminGive, KEYS };
 })(window.DK);

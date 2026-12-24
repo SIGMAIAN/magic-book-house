@@ -98,6 +98,7 @@
     if (!e) return '已經是最終型態';
     if (e.waitLevel) return `升到 Lv.${e.level} 開始累積進化`;
     if (e.ready) return '可以進化了！到卡牌圖鑑按「進化」';
+    if (e.waitBoss && e.have >= e.need) return '還要帶著牠在勇者難度打倒一隻墨水王';
     return `再答對 ${e.need - e.have} 題可以進化`;
   };
   const drawPets = (c) => {

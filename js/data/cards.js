@@ -73,7 +73,7 @@
     sy_starwhale: { name: '星海小鯨', names: ['星海小鯨', '銀河鯨', '星海鯨王'], art: 'c_starwhale', element: 'english', family: 'water', grade: 'g2a', rarity: 3, synth: true, desc: '噴出星星水柱，答對時補回 2 張書頁。', td: { range: 140, rate: 0.9, dmg: 3, slow: 0.7, heal: 2, charge: 6 }, battle: { kind: 'heal', power: 18, text: '補血 18' } },
     sy_flowerfairy: { name: '花園小仙子', names: ['花園小仙子', '彩翼仙子', '百花仙后'], art: 'c_flowerfairy', element: 'english', family: 'myth', grade: 'g2a', rarity: 3, synth: true, desc: '撒下花瓣光環，牠充能的時候，旁邊的塔都打得更快。', td: { range: 140, rate: 0.9, dmg: 2, aura: 1.25, auraR: 270, charge: 8 }, battle: { kind: 'support', boost: 0.5, text: '下一張卡 +50%' } },
   };
-  DK.RARITY = { 1: '普通', 2: '稀有', 3: '閃耀', 4: '傳說' };
+  DK.RARITY = { 1: '普通', 2: '稀有', 3: '閃耀', 4: '傳說', 5: '王者' }; // 5 王者：只有 js/ultimate.js 的隱藏卡（mbh-v50）
   DK.STARTER_CARDS = Object.keys(DK.CARDS).filter((k) => DK.CARDS[k].starter);
   DK.PACK_POOL = Object.keys(DK.CARDS).filter((k) => !DK.CARDS[k].bossOnly && !DK.CARDS[k].synth); // 合成卡只有合成拿得到
   DK.FRAGMENTS_PER_PACK = 5;
@@ -86,10 +86,11 @@
   //   stage：型態 1～3；evo：達到下一型態的等級後，再答對的題數（進化後歸零）
   DK.EGG_HATCH = 10;
   DK.EVO = { 2: { level: 3, need: 10 }, 3: { level: 5, need: 20 } };
-  DK.STAGE_BOOST = { 1: 0, 2: 0.1, 3: 0.2 }; // 進化後的能力加成
-  DK.STAGE_NAME = { 1: '第一型態', 2: '第二型態', 3: '第三型態' };
-  DK.ROLE = { attack: '攻擊', shield: '防守', heal: '治療', support: '輔助' }; // 卡上的小標籤，只是顯示
-  DK.cardStage = (child, k) => Math.min(3, Math.max(1, ((child.cards[k] || {}).stage) || 1));
+  DK.STAGE_BOOST = { 1: 0, 2: 0.1, 3: 0.2, 4: 0.3 }; // 進化後的能力加成（第 4 型態只有卡上寫 maxStage: 4 的卡才有，mbh-v50）
+  DK.STAGE_NAME = { 1: '第一型態', 2: '第二型態', 3: '第三型態', 4: '究極型態' };
+  DK.ROLE = { attack: '攻擊', shield: '防守', heal: '治療', support: '輔助', all: '全能' }; // 卡上的小標籤，只是顯示
+  DK.maxStage = (k) => (DK.CARDS[k] && DK.CARDS[k].maxStage) || 3; // 一般卡 3 個型態；隱藏卡 4 個（mbh-v50）
+  DK.cardStage = (child, k) => Math.min(DK.maxStage(k), Math.max(1, ((child.cards[k] || {}).stage) || 1));
   DK.cardName = (child, k) => { const c = DK.CARDS[k]; return (c.names && c.names[DK.cardStage(child, k) - 1]) || c.name; };
   // 第二、三型態的圖是 art/<圖>_2.png、_3.png；還沒放圖時先用第一型態的圖
   DK.cardArt = (child, k) => {
@@ -102,9 +103,11 @@
   // 下一次進化的狀態：{ next, level, need, have, ready, waitLevel }；已經是第三型態回傳 null
   DK.evoState = (child, k) => {
     const o = child.cards[k]; if (!o || DK.isEgg(child, k)) return null;
-    const next = DK.cardStage(child, k) + 1; if (next > 3) return null;
-    const e = DK.EVO[next], have = Math.min(e.need, o.evo || 0);
-    return { next, level: e.level, need: e.need, have, waitLevel: o.level < e.level, ready: o.level >= e.level && have >= e.need };
+    const next = DK.cardStage(child, k) + 1; if (next > DK.maxStage(k)) return null;
+    const e = (DK.CARDS[k].evo && DK.CARDS[k].evo[next]) || DK.EVO[next], have = Math.min(e.need, o.evo || 0);
+    // boss：這一步還要「帶著牠在勇者難度打倒一隻墨水王」（o.heroBoss，js/ultimate.js 記）
+    const waitBoss = !!e.boss && !o.heroBoss;
+    return { next, level: e.level, need: e.need, have, waitLevel: o.level < e.level, boss: !!e.boss, waitBoss, ready: o.level >= e.level && have >= e.need && !waitBoss };
   };
   DK.Growth = {
     // 拿到一張卡：沒有的話先變成蛋；已經有（不管是不是蛋）就升 1 級
@@ -137,9 +140,9 @@
           return;
         }
         const s = DK.evoState(child, k);
-        if (!s || s.waitLevel || s.ready) return;
+        if (!s || s.waitLevel || s.ready || (o.evo || 0) >= s.need) return; // 題數夠了、只差打倒墨水王的，不再往上加
         o.evo = (o.evo || 0) + 1;
-        if (o.evo >= s.need) out.ready.push(k);
+        if (o.evo >= s.need && !s.waitBoss) out.ready.push(k);
       });
       return out;
     },
@@ -190,6 +193,7 @@
       const o = child.cards[k], c = DK.CARDS[k];
       if (!o || !c) return '還沒有這張卡';
       if (DK.isEgg(child, k)) return '還是蛋';
+      if (c.rarity >= 5) return '王者卡不能合成';
       if (c.bossOnly || c.rarity >= 4) return '傳說卡不能合成';
       if (o.locked) return '上鎖了';
       if ((o.level || 1) < 2) return '要 Lv.2 以上';
@@ -256,7 +260,8 @@
   DK.cardPower = (child, cardId) => {
     const c = child.cards[cardId] || { level: 1 };
     const el = DK.CARDS[cardId].element;
-    const correct = (child.stats.byElement && child.stats.byElement[el]) || 0;
+    const by = child.stats.byElement || {};
+    const correct = DK.CARDS[cardId].allSubjects ? Math.max(0, ...Object.values(by).map((n) => n || 0)) : by[el] || 0; // 全科的卡：用答對最多的那一科算（mbh-v50）
     const elBonus = Math.min(0.3, Math.floor(correct / 10) * 0.01);
     const stage = DK.cardStage(child, cardId), boost = DK.STAGE_BOOST[stage] || 0;
     return { mult: (1 + (c.level - 1) * 0.15 + elBonus) * (1 + boost), level: c.level, elBonus, stage, boost };
