@@ -1,0 +1,87 @@
+/* 測試版 mbh-v54：假 3D 看卡、魔王圖鑑、書房生物轉身和影子（只在測試版載入） */
+
+/* ---------- 看卡／看魔王的視窗 ---------- */
+.dx-overlay { z-index: 46; background: rgba(40, 28, 70, .62); }
+.dx-panel { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.dx-stage { width: 420px; height: 360px; perspective: 900px; display: grid; place-items: center; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.dx-stage:active { cursor: grabbing; }
+.dx-spin { position: relative; transform-style: preserve-3d; will-change: transform; }
+.dx-info { background: #fff; border: 3px solid var(--choco); border-radius: 16px; padding: 6px 16px; font-size: 16px; line-height: 1.45; text-align: center; min-width: 300px; max-width: 520px; }
+.dx-sub { font-size: 14px; opacity: .85; }
+.dx-tip { font-size: 12px; opacity: .6; }
+
+/* 卡牌：220×300，厚 10px */
+.dx-card { position: relative; width: 220px; height: 300px; transform-style: preserve-3d; }
+.dx-face { position: absolute; inset: 0; border: 4px solid var(--choco); border-radius: 14px; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
+.dx-front { transform: translateZ(5px); background: #fff; box-shadow: inset 0 0 0 5px var(--el); display: flex; flex-direction: column; align-items: center; padding: 8px 10px; }
+.dx-card.r2 .dx-front { background: #f1fbff; } .dx-card.r3 .dx-front { background: #fff8e1; } .dx-card.r4 .dx-front, .dx-card.r5 .dx-front { background: linear-gradient(#fff1a8, #e6dcff); }
+.dx-card.st2 .dx-front { box-shadow: inset 0 0 0 5px var(--el), inset 0 0 0 9px #a88bff; }
+.dx-card.st3 .dx-front, .dx-card.st4 .dx-front { box-shadow: inset 0 0 0 5px var(--el), inset 0 0 0 9px #ffd166, inset 0 0 26px rgba(255, 209, 102, .8); }
+.dx-front .card-top { font-size: 13px; }
+.dx-window { width: 172px; height: 172px; margin-top: 6px; border-radius: 14px; background: radial-gradient(circle at 50% 60%, #fff, #efe8ff 72%); background: radial-gradient(circle at 50% 60%, rgba(255, 255, 255, .95), color-mix(in srgb, var(--el) 30%, #fff) 72%); box-shadow: inset 0 2px 8px rgba(61, 44, 94, .25); }
+.dx-name { margin-top: 10px; font-size: 19px; }
+.dx-stg { font-size: 13px; opacity: .8; }
+.dx-pop { position: absolute; left: 22px; top: 34px; width: 176px; height: 176px; transform: translateZ(26px); backface-visibility: hidden; -webkit-backface-visibility: hidden; pointer-events: none; filter: drop-shadow(0 8px 6px rgba(61, 44, 94, .35)); }
+.dx-back { transform: rotateY(180deg) translateZ(5px); background: radial-gradient(circle at 50% 45%, #a88bff, #5b3f9a); background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--el) 70%, #fff), color-mix(in srgb, var(--el) 85%, #3d2c5e)); display: grid; place-items: center; }
+.dx-book { width: 168px; height: 248px; border: 3px dashed rgba(255, 255, 255, .85); border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  background: repeating-linear-gradient(45deg, rgba(255, 255, 255, .08) 0 10px, rgba(255, 255, 255, 0) 10px 20px); }
+.dx-star { width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center; font-size: 56px; color: #fff6dd; background: rgba(61, 44, 94, .25); border: 3px solid #fff6dd; text-shadow: 0 2px 6px rgba(61, 44, 94, .5); }
+.dx-title { font-size: 20px; font-weight: 700; color: #fff; letter-spacing: 4px; text-shadow: 0 2px 0 rgba(61, 44, 94, .5); }
+.dx-edge { position: absolute; background: #6b4f8f; background: linear-gradient(90deg, #6b4f8f, color-mix(in srgb, var(--el) 60%, #3d2c5e), #6b4f8f); }
+.dx-edge.dx-l, .dx-edge.dx-r { width: 10px; height: 280px; top: 10px; left: 105px; }
+.dx-edge.dx-l { transform: rotateY(-90deg) translateZ(110px); }
+.dx-edge.dx-r { transform: rotateY(90deg) translateZ(110px); }
+.dx-edge.dx-t, .dx-edge.dx-b { width: 200px; height: 10px; left: 10px; top: 145px; }
+.dx-edge.dx-t { transform: rotateX(90deg) translateZ(150px); }
+.dx-edge.dx-b { transform: rotateX(-90deg) translateZ(150px); }
+/* 轉的時候會反光（位置跟著角度走） */
+.dx-shine { position: absolute; inset: 0; pointer-events: none; opacity: var(--shop, .4); mix-blend-mode: screen;
+  background: linear-gradient(105deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, .85) 48%, rgba(255, 255, 255, 0) 64%); background-size: 260% 100%; background-position: var(--sh, 50%) 0; }
+
+/* 魔王：魔法台＋疊起來的圖 */
+.dx-boss { width: 300px; height: 320px; }
+.dx-bossfig { position: absolute; left: 20px; top: 0; width: 260px; height: 260px; transform-style: preserve-3d; }
+.dx-ly { position: absolute; inset: 0; width: 100%; height: 100%; filter: brightness(.5) saturate(.8); pointer-events: none; }
+.dx-ly-front { filter: none; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.dx-ly-back { transform: translateZ(-6.5px) rotateY(180deg) scaleX(-1); filter: brightness(.32) saturate(.6); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.dx-podium { position: absolute; left: 10px; top: 120px; width: 280px; height: 280px; transform: rotateX(90deg); border-radius: 50%;
+  background: radial-gradient(circle, #fff6dd 0 30%, #c9b6ff 31% 56%, #7b5cff 57% 66%, #3d2c5e 67% 70%, rgba(61, 44, 94, 0) 71%); box-shadow: 0 0 30px rgba(123, 92, 255, .5); }
+.dx-ring { position: absolute; inset: 16%; border-radius: 50%; border: 4px dotted #fff6dd; opacity: .8; }
+
+/* ---------- 魔王圖鑑清單 ---------- */
+#bossDex { z-index: 44; }
+.bd-panel { width: 900px; max-width: 94%; height: 500px; max-height: 94%; display: flex; flex-direction: column; padding: 12px 18px; }
+.bd-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.bd-head h3 { margin: 0; }
+.bd-count { font-size: 14px; opacity: .8; }
+.bd-grid { flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; align-content: start; padding: 2px; }
+.bd-boss { border: 3px solid var(--choco); border-radius: 14px; background: linear-gradient(#fff, #efe8ff); padding: 4px 2px 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; font: inherit; cursor: pointer; box-shadow: 0 3px 0 var(--choco); }
+.bd-boss img { width: 86px; height: 86px; object-fit: contain; }
+.bd-boss b { font-size: 13px; line-height: 1.2; }
+.bd-boss.unknown { background: #e9e4f2; }
+.bd-boss.unknown img { filter: brightness(0) opacity(.3); }
+.bd-boss.tap-shake img { animation: eggWobble .6s ease-in-out; }
+
+/* ---------- 書房生物：轉身（左右）、地上的影子 ---------- */
+.pet .pet-turn { position: absolute; inset: 0; display: block; transform-style: preserve-3d; transition: transform .45s ease-in-out; }
+.pet.left .pet-turn { transform: rotateY(180deg); }
+.pet .pet-shadow { position: absolute; left: 14%; right: 14%; bottom: -5px; height: 14px; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(61, 44, 94, .35), rgba(61, 44, 94, 0) 70%); pointer-events: none; }
+/* 轉身改用外層，裡面的圖不用再左右翻 */
+.pet.left img { transform: none; }
+.pet.left.walk img { animation-name: petWalk; }
+.pet.left.hop img { animation: tapHop .55s ease-out; transform: none; }
+.pet.left.sleep img { animation: petSleep 2.6s ease-in-out infinite; transform: none; }
+
+/* ---------- 書房：換生物、全部收起 ---------- */
+#petPick { z-index: 44; }
+.pp-panel { width: 880px; max-width: 94%; height: 500px; max-height: 94%; display: flex; flex-direction: column; padding: 12px 18px; }
+.pp-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.pp-head h3 { margin: 0; }
+.pp-note { margin: 2px 0 6px; font-size: 14px; opacity: .85; }
+.pp-grid { flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; align-content: start; padding: 2px; }
+.pp-pet { position: relative; border: 3px solid var(--line); border-radius: 12px; background: #fff; padding: 2px 2px 4px; display: flex; flex-direction: column; align-items: center; font: inherit; font-size: 12px; cursor: pointer; }
+.pp-pet img { width: 64px; height: 64px; }
+.pp-pet.on { border-color: #4cc9f0; background: #e6f8ff; }
+.pp-pet.on::after { content: '✓'; position: absolute; right: 4px; top: 2px; font-weight: 700; color: #1b9bd1; }
+.pp-foot { display: flex; justify-content: center; gap: 10px; margin-top: 8px; }
+.rt-all { white-space: nowrap; }
