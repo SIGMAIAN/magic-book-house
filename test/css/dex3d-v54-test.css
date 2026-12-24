@@ -85,3 +85,9 @@
 .pp-pet.on::after { content: '✓'; position: absolute; right: 4px; top: 2px; font-weight: 700; color: #1b9bd1; }
 .pp-foot { display: flex; justify-content: center; gap: 10px; margin-top: 8px; }
 .rt-all { white-space: nowrap; }
+/* 書房飾品（mbh-v54 測試版）：收起來的東西很多時，那一排可以左右滑；魔王圖鑑寫送的飾品 */
+.room-tools .rt-stored { flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; justify-content: flex-end; }
+.rt-stored > span { flex: 0 0 auto; }
+.rt-scroll { display: flex; gap: 6px; overflow-x: auto; overflow-y: hidden; min-width: 0; max-width: 100%; padding-bottom: 2px; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+.rt-scroll .rt-item { flex: 0 0 auto; }
+.dx-deco img { width: 26px; height: 26px; vertical-align: middle; margin-right: 4px; }

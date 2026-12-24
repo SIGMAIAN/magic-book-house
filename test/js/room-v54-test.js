@@ -1,5 +1,6 @@
 // 測試版 mbh-v54 副本（正式版是 js/ui/room.js）：書房最多放 10 隻生物（「換生物」自己選，可以一隻都不放）、點生物拿起來轉著看、
-// 生物走路換方向時會轉身、地上有影子；擺設多了「全部收起」，收起墨水井或魔法暖爐前會提醒每天的小禮物會沒有。
+// 生物走路換方向時會轉身、地上有影子；擺設多了「全部收起」，收起墨水井或魔法暖爐前會提醒每天的小禮物會沒有；
+// 書房飾品：點一下說是哪隻魔王送的，「收起來的」很多時可以左右滑。
 // 我的書房畫面：孵化的生物在房間裡走來走去、睡覺、跳一下；蛋在蛋籃裡搖；戰利品牆；「擺設」可以拖家具、換顏色、收起來。
 // 存檔只在按「擺好了」（或擺設到一半直接離開書房）時寫一次；每天第一次進來拿小加成時也寫一次。
 (function (DK) {
@@ -14,6 +15,10 @@
 
   const fmtDay = (t) => { if (!t) return '更早以前'; const d = new Date(t); return `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日`; };
   const hueCss = (h) => (h ? `hue-rotate(${h}deg)` : 'none');
+  const decoBoss = (art) => { // 送這件飾品的魔王名字（巨大版的名字去掉「巨大」）
+    for (const m of Object.values(DK.MAPS || {})) for (const st of m.stages || []) if (st.kind === 'boss' && st.boss && (st.boss.art || 'boss') === art) return st.boss.name.replace(/^巨大/, '');
+    return '';
+  };
   const trophyBoss = (tk) => { const id = Object.keys(DK.ROOM_BOSS_GIFTS).find((s) => DK.ROOM_BOSS_GIFTS[s].trophy === tk); return id ? DK.Room.bossName(id) : ''; };
 
   // ---------- 畫面 ----------
@@ -31,6 +36,8 @@
       const msg = [];
       if (day.frag) msg.push(`墨水井送你 1 片書頁碎片${day.packs ? '，湊滿一張神秘書頁了' : ''}`);
       if (day.eggs) msg.push(`魔法暖爐讓 ${day.eggs} 顆蛋暖暖的，各多 1 題`);
+      const kept = [...fresh].filter((k) => DK.FURNITURE[k] && DK.FURNITURE[k].deco && r.items[k] && !r.items[k].placed).length; // mbh-v54 測試版：一次拿到太多飾品
+      if (kept) msg.push(`新的飾品有 ${kept} 件先收起來了，按「擺設」就能拿出來`);
       if (msg.length) setTimeout(() => UI.flash(msg.join('；')), 400);
     }
     const area = $('#screen-room .room-area');
@@ -59,7 +66,8 @@
       el.addEventListener('click', () => {
         if (edit) return;
         const f = DK.FURNITURE[el.dataset.k], o = items[el.dataset.k];
-        DK.Sound.tap(); bubble(o.x, o.y - f.w, `<b>${esc(f.name)}</b>${f.bonus ? `<br>${esc(f.bonus)}` : ''}`);
+        const from = f.deco ? decoBoss(f.boss) : ''; // mbh-v54 測試版：飾品說是哪隻魔王送的
+        DK.Sound.tap(); bubble(o.x, o.y - f.w, `<b>${esc(f.name)}</b>${f.bonus ? `<br>${esc(f.bonus)}` : ''}${from ? `<br>打倒${esc(from)}送的` : ''}`);
       });
     });
   };
@@ -183,7 +191,7 @@
     tools.innerHTML = `<div class="rt-sel">${sel ? `<b>${esc(DK.FURNITURE[sel].name)}</b>
         <span class="rt-colors">${DK.ROOM_COLORS.map((h) => `<button class="rt-color${(it[sel].hue || 0) === h ? ' on' : ''}" data-h="${h}" type="button" aria-label="換顏色"><img src="${DK.Art.url(DK.FURNITURE[sel].art)}" alt="" style="filter:${hueCss(h)}"></button>`).join('')}</span>
         <button class="btn small" id="rtStore" type="button">收起</button>` : '<span class="rt-tip">拖家具換位置；點一下家具可以換顏色或收起來</span>'}</div>
-      <div class="rt-stored">${stored.length ? '<span>收起來的：</span>' + stored.map((k) => `<button class="rt-item" data-k="${k}" type="button"><img src="${DK.Art.url(DK.FURNITURE[k].art)}" alt=""><span>${esc(DK.FURNITURE[k].name)}</span></button>`).join('') : ''}${placedKeys(it).length ? '<button class="btn small rt-all" id="rtStoreAll" type="button">全部收起</button>' : ''}</div>`;
+      <div class="rt-stored">${stored.length ? `<span>收起來的：</span><div class="rt-scroll">${stored.map((k) => `<button class="rt-item" data-k="${k}" type="button"><img src="${DK.Art.url(DK.FURNITURE[k].art)}" alt=""><span>${esc(DK.FURNITURE[k].name)}</span></button>`).join('')}</div>` : ''}${placedKeys(it).length ? '<button class="btn small rt-all" id="rtStoreAll" type="button">全部收起</button>' : ''}</div>`; // mbh-v54 測試版：收起來的很多時可以左右滑
     tools.querySelectorAll('.rt-color').forEach((b) => b.addEventListener('click', () => {
       it[sel].hue = Number(b.dataset.h); edit.dirty = true; DK.Sound.tap(); redrawEdit(c);
     }));

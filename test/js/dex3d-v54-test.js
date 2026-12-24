@@ -3,6 +3,7 @@
 // - 魔王圖鑑：卡牌圖鑑上方的「魔王圖鑑」按鈕。28 隻魔王（巨大版算在原本那隻裡面）；打倒過的可以點開放在會轉的魔法台上看，
 //   還沒打倒的只有黑影和「？？？」。魔王的厚度是同一張圖疊 10 層，背面是變暗、左右相反的影子。
 // - 書房：點一隻生物，跳一下、冒愛心，然後拿起來放大看（同一個看卡畫面，按「放回去」）。
+// - 魔王圖鑑點開打倒過的魔王，會寫牠送你的書房飾品。
 // - 手機設定「減少動態效果」時不自己轉，只能用手拖。
 // 隱藏卡：這裡只會打開「自己已經有的」卡，不列出任何卡的清單，所以沒拿到的隱藏卡不會出現。
 (function (DK) {
@@ -132,6 +133,11 @@
     return true;
   };
 
+  // 書房飾品（mbh-v54 測試版）：打倒過的魔王送的飾品；只在打倒過的魔王這裡顯示
+  const decoLine = (art) => {
+    const k = DK.Room && DK.Room.decoOf ? DK.Room.decoOf(art) : '', f = k && DK.FURNITURE[k];
+    return f ? `<br><span class="dx-sub dx-deco"><img src="${DK.Art.url(f.art)}" alt="">送你的飾品：${esc(f.name)}（在書房）</span>` : '';
+  };
   // 魔王：魔法台＋同一張圖疊 10 層，最後面是變暗、左右相反的影子
   const openBoss = (art) => {
     const c = child(); if (!c) return false;
@@ -144,7 +150,7 @@
       layers += `<img class="dx-ly${front ? ' dx-ly-front' : ''}" src="${src}" alt="${front ? esc(e.name) : ''}" draggable="false" style="transform:translateZ(${z.toFixed(2)}px)">`;
     }
     const html = `<div class="dx-podium"><i class="dx-ring"></i></div><div class="dx-bossfig">${layers}<img class="dx-ly dx-ly-back" src="${src}" alt="" draggable="false"></div>`;
-    const info = `<b>${esc(e.name)}</b>　打倒 ${s.wins} 次<br><span class="dx-sub">出現在：${esc(e.books.join('、'))}</span>${e.big.length ? `<br><span class="dx-sub">巨大版：${s.bigBeaten ? '也打倒了！' : '還沒打倒'}</span>` : ''}<br><span class="dx-tip">左右拖可以轉</span>`;
+    const info = `<b>${esc(e.name)}</b>　打倒 ${s.wins} 次<br><span class="dx-sub">出現在：${esc(e.books.join('、'))}</span>${e.big.length ? `<br><span class="dx-sub">巨大版：${s.bigBeaten ? '也打倒了！' : '還沒打倒'}</span>` : ''}${decoLine(e.art)}<br><span class="dx-tip">左右拖可以轉</span>`;
     openView('boss', html, info);
     return true;
   };
