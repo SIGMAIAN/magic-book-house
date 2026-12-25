@@ -1,6 +1,6 @@
 // 測試版的 service worker（範圍只有 test/）。先上網拿最新的檔案，拿不到才用快取，題庫更新後馬上看得到。
 // 正式版的 sw.js 不受影響。
-const CACHE = 'mbh-test-v5';
+const CACHE = 'mbh-test-v6';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(
   caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('mbh-test-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())

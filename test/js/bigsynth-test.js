@@ -138,7 +138,7 @@
     const [a, b] = st.sel;
     const maxS = B.maxShards(c);
     st.shards = Math.max(0, Math.min(st.shards, maxS));
-    const mats = Object.keys(IN_BIG).filter((k) => c.cards[k] && !DK.isEgg(c, k));
+    const mats = Object.keys(IN_BIG).filter((k) => c.cards[k] && !DK.isEgg(c, k) && !(DK.Breed && DK.Breed.isAway(c, k))); // 測試版培育屋：在培育屋陪蛋的卡不列出來
     $('#screen-synth .synth-pick').innerHTML = mats.map((k) => {
       const card = DK.CARDS[k], why = B.whyNot(c, k), on = st.sel.indexOf(k);
       return `<button class="mini-card r${card.rarity} ${on >= 0 ? 'on' : ''} ${why ? 'off' : ''}" data-k="${k}" type="button" ${why ? 'aria-disabled="true"' : ''}><img src="${img(c, k)}" alt=""><b>${nm(c, k)}</b><span>Lv.${c.cards[k].level}　${why ? esc(why) : DK.STAGE_NAME[DK.cardStage(c, k)]}</span>${on >= 0 ? `<i>${on + 1}</i>` : ''}</button>`;
