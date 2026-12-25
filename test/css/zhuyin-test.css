@@ -17,3 +17,7 @@
 .ask.zy-on .ask-feedback .hint { font-size: 19px; line-height: 1.8; }
 .ask.zy-on .ask-visual .passage { line-height: 2.05; }
 .ask.zy-on .ask-visual .life-big .zy-b, .ask.zy-on .ask-visual .word-big .zy-b { font-size: .3em; }
+/* 有注音的字比較寬：卡片和右邊選項欄放寬，四個字的選項（健康中心）才不會斷成兩行 */
+.ask.zy-on:not(.wide) .ask-card { width: 760px; }
+.ask.zy-on:not([data-type=order]) .ask-body { grid-template-columns: minmax(0, 1fr) 340px; }
+.ask.zy-on .choices button { padding: 6px 8px; }
