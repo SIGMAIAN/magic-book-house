@@ -50,6 +50,7 @@
     '.lb-world [data-place="cards"], .lb-world [data-place="synth"] { z-index: 2; }',
     '.lb-world .lb-bld.locked, .lb-world .lb-bld.off { filter: grayscale(.75); opacity: .85; }',
     '.lb-world .lb-bld.locked .lb-tag small, .lb-world .lb-bld.off .lb-tag small { white-space: normal; max-width: 9em; text-align: center; }',
+    '.lb-world .lb-bld.locked[data-place="breed"] .lb-tag small { white-space: nowrap; max-width: none; }', // 培育屋招牌：名牌只拿到小屋一半寬，鎖住的短句不折行，才不會被畫面底邊切掉
     // 今日任務、學期書櫃、活動：字寫在建築上的木板和招牌
     '.lb-world .lb-on { position: absolute; left: 50%; transform: translate(-50%, -50%); font-weight: 700; white-space: nowrap; color: #5a3a1a; text-shadow: 0 1px 0 #fff8e6; pointer-events: none; text-align: center; line-height: 1.2; }',
     '.lb-world .lb-on b { display: block; }',
