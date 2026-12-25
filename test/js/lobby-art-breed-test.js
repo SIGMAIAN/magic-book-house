@@ -147,6 +147,7 @@
   };
 
   const BREED_LOCK = '打倒第一個 Boss 就能打開';
+  const BREED_LOCK_SIGN = '打倒 Boss 才打開'; // 招牌上的短句：培育屋在畫面最下面，長句會折成三行被切掉；點下去還是跳出完整那句
   const breedOpen = (c) => !!(c && DK.Room && (DK.Room.fix(c).open || DK.Room.bossesBeaten(c).length > 0));
   const render0 = UI.render.lobby;
   UI.render.lobby = function () {
@@ -182,7 +183,7 @@
     if (!evBox.classList.contains('hidden')) { if (evs.length) fillEv(); else closeEv(); }
     fill(B.parent, 'parent', '家長', '');
     const bo = breedOpen(DK.Store && DK.Store.child ? DK.Store.child() : null); // 和書房同一個條件：打倒第一個 Boss 才打開
-    fill(B.breed, 'breed', '培育屋', bo ? '' : BREED_LOCK);
+    fill(B.breed, 'breed', '培育屋', bo ? '' : BREED_LOCK_SIGN);
     B.breed.classList.toggle('locked', !bo);
     const c = DK.Store && DK.Store.child ? DK.Store.child() : null;
     if (c) hero.src = DK.Art.url(DK.Art.hero(c));
