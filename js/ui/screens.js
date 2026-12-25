@@ -1,4 +1,5 @@
 // 各個畫面：開始、選角色、冒險地圖、關卡準備、結算、卡牌圖鑑、打開神秘書頁、家長設定。
+// 培育屋（mbh-v56，2026-12-25）：關卡準備（在培育屋陪蛋的卡不能選）、卡牌圖鑑（陪蛋標示、培育寶寶 0/12、寶寶的提示）。
 (function (DK) {
   const $ = DK.$, esc = DK.esc;
   // 現在看的是哪一本書（地圖上方分頁切換，記在小孩的 settings.book；不認得的值一律回到數字之書）
@@ -272,10 +273,11 @@
 
   // ---------- 關卡準備 ----------
   let prep = { i: 0, mode: 'normal', deck: [] };
+  const away = (c, k) => !!(DK.Breed && DK.Breed.isAway(c, k)); // 培育屋：在培育屋陪蛋的卡
   const openPrep = (i) => {
     const c = child();
     prep.i = i;
-    const hatched = (k) => c.cards[k] && DK.CARDS[k] && !DK.isEgg(c, k); // 蛋還不能上場
+    const hatched = (k) => c.cards[k] && DK.CARDS[k] && !DK.isEgg(c, k) && !away(c, k); // 蛋還不能上場；在培育屋陪蛋的卡也不能（培育屋）
     prep.deck = (c.deck || []).filter(hatched).slice(0, 5);
     if (!prep.deck.length) prep.deck = Object.keys(c.cards).filter(hatched).slice(0, 5);
     UI.show('prep');
@@ -297,13 +299,14 @@
     modes.innerHTML = Object.entries(DK.MODES).map(([k, m]) => `<button class="mode ${k === prep.mode ? 'on' : ''}" data-m="${k}" type="button"><b>${m.name}</b><span>${k === 'easy' ? '答題時遊戲會停下來' : k === 'normal' ? '答題時遊戲變慢動作' : '墨水怪更多更快更硬'}</span><span class="rw">獎勵 ${'★'.repeat(m.reward)}</span></button>`).join('');
     modes.querySelectorAll('.mode').forEach((b) => b.addEventListener('click', () => { prep.mode = b.dataset.m; DK.Sound.tap(); UI.render.prep(); }));
     $('#deckTitle').textContent = `帶 ${prep.deck.length} / 5 張卡出發（點卡片選擇）`;
-    const owned = Object.keys(DK.CARDS).filter((k) => c.cards[k] && !DK.isEgg(c, k));
+    const owned = Object.keys(DK.CARDS).filter((k) => c.cards[k] && !DK.isEgg(c, k) && !away(c, k));
+    const awayN = Object.keys(DK.CARDS).filter((k) => c.cards[k] && !DK.isEgg(c, k) && away(c, k)).length;
     const eggs = Object.keys(DK.CARDS).filter((k) => DK.isEgg(c, k)).length;
     const dp = $('#screen-prep .deck-pick');
     dp.innerHTML = owned.map((k) => {
       const card = DK.CARDS[k], on = prep.deck.includes(k), pw = DK.cardPower(c, k);
       return `<button class="mini-card r${card.rarity} ${on ? 'on' : ''}" data-k="${k}" type="button"><img src="${DK.Art.url(DK.cardArt(c, k))}" alt=""><b>${esc(DK.cardName(c, k))}</b><span>Lv.${pw.level}　${st.kind === 'boss' ? esc(card.battle.text) : esc(card.desc)}</span>${on ? `<i>${prep.deck.indexOf(k) + 1}</i>` : ''}</button>`;
-    }).join('') + (eggs ? `<p class="egg-note"><img src="${DK.Art.url('egg_1')}" alt="">還有 ${eggs} 顆蛋，答對題目就會孵化，孵化後才能帶上場。</p>` : '');
+    }).join('') + (awayN ? `<p class="egg-note">還有 ${awayN} 張卡在培育屋陪蛋，明天回來。</p>` : '') + (eggs ? `<p class="egg-note"><img src="${DK.Art.url('egg_1')}" alt="">還有 ${eggs} 顆蛋，答對題目就會孵化，孵化後才能帶上場。</p>` : '');
     dp.querySelectorAll('.mini-card[data-k]').forEach((b) => b.addEventListener('click', () => {
       const k = b.dataset.k, at = prep.deck.indexOf(k);
       if (at >= 0) { if (prep.deck.length > 1) prep.deck.splice(at, 1); }
@@ -397,7 +400,7 @@
     $('#btnOpenPack').innerHTML = `打開神秘書頁（${c.packs}）`;
     $('#btnOpenPack').disabled = !c.packs;
     const col = DK.Synth.collect(c);
-    $('#screen-cards .collect-count').textContent = `二上收集 ${col.have}/${col.total}`;
+    $('#screen-cards .collect-count').textContent = `二上收集 ${col.have}/${col.total}` + (DK.Breed ? `　培育寶寶 ${DK.Breed.collect(c).have}/${DK.Breed.collect(c).total}` : '');
     $('#screen-cards .elements').innerHTML = Object.entries(DK.ELEMENTS).map(([k, e]) => {
       const n = c.stats.byElement[k] || 0, bonus = Math.min(30, Math.floor(n / 10));
       return `<div class="el ${e.active ? '' : 'off'}" style="--el:${e.color}"><b>${e.name}屬性</b><span>${e.active ? `答對 ${n} 題・卡牌 +${bonus}%` : '之後開放'}</span></div>`;
@@ -414,7 +417,7 @@
       }
       if (!own) {
         return `<div class="card unknown r${card.rarity}" style="--el:${el}"><div class="card-top"><span>${DK.RARITY[card.rarity]}</span><span></span></div>
-          <img src="${DK.Art.url(card.art)}" alt=""><b>？？？</b><p>${card.synth ? '合成才拿得到' : card.bossOnly ? `打倒${card.bossFrom || '頭目'}才拿得到` : '打開神秘書頁可能得到牠的蛋'}</p></div>`;
+          <img src="${DK.Art.url(card.art)}" alt=""><b>？？？</b><p>${card.breed ? '培育屋才拿得到' : card.synth ? '合成才拿得到' : card.bossOnly ? `打倒${card.bossFrom || '頭目'}才拿得到` : '打開神秘書頁可能得到牠的蛋'}</p></div>`;
       }
       const stg = DK.cardStage(c, k), e = DK.evoState(c, k), role = DK.ROLE[card.battle.kind];
       const evoHtml = !e ? '<p class="evo-done">已經是最終型態</p>'
@@ -428,7 +431,7 @@
         <div class="card-tags">${role ? `<span class="role ${card.battle.kind}">${role}</span>` : ''}<span class="stage">${DK.STAGE_NAME[stg]}</span></div>
         <img src="${DK.Art.url(DK.cardArt(c, k))}" alt=""><b>${esc(DK.cardName(c, k))}</b>
         <p>${esc(card.desc)}</p>
-        <p class="bt">卡牌戰：${esc(card.battle.text)}${stg > 1 ? `（進化 +${Math.round(DK.STAGE_BOOST[stg] * 100)}%）` : ''}</p>${evoHtml}</div>`;
+        <p class="bt">卡牌戰：${esc(card.battle.text)}${stg > 1 ? `（進化 +${Math.round(DK.STAGE_BOOST[stg] * 100)}%）` : ''}</p>${away(c, k) ? '<p class="evo-wait br-away">在培育屋陪蛋，明天回來</p>' : ''}${evoHtml}</div>`;
     }).join('');
     DK.$$('#screen-cards [data-evo]').forEach((b) => b.addEventListener('click', () => evolve(b.dataset.evo)));
     DK.$$('#screen-cards [data-lock]').forEach((b) => b.addEventListener('click', () => {

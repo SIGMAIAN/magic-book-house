@@ -23,6 +23,7 @@
     shelf: { x: 63.4, y: 66.7, w: 9.4, img: 'shelf' },
     event: { x: 35.0, y: 88.9, w: 10.6, img: 'event' },
     parent: { x: 66.9, y: 92.2, w: 7.5, img: 'parent' },
+    breed: { x: 50.6, y: 98.6, w: 9.2, img: 'breed' }, // 培育屋
   };
   const IMGS = ['defense', 'cards', 'synth', 'room', 'pack', 'daily', 'shelf', 'event', 'parent'];
   const src = (k) => `art/lobby_${k}.png`;
@@ -48,12 +49,14 @@
     '.lb-world [data-place="cards"], .lb-world [data-place="synth"] { z-index: 2; }',
     '.lb-world .lb-bld.locked, .lb-world .lb-bld.off { filter: grayscale(.75); opacity: .85; }',
     '.lb-world .lb-bld.locked .lb-tag small, .lb-world .lb-bld.off .lb-tag small { white-space: normal; max-width: 9em; text-align: center; }',
+    '.lb-world .lb-bld.locked[data-place="breed"] .lb-tag small { white-space: nowrap; max-width: none; }', // 培育屋招牌：名牌只拿到小屋一半寬，鎖住的短句不折行，才不會被畫面底邊切掉
     // 今日任務、學期書櫃、活動：字寫在建築上的木板和招牌
     '.lb-world .lb-on { position: absolute; left: 50%; transform: translate(-50%, -50%); font-weight: 700; white-space: nowrap; color: #5a3a1a; text-shadow: 0 1px 0 #fff8e6; pointer-events: none; text-align: center; line-height: 1.2; }',
     '.lb-world .lb-on b { display: block; }',
     '.lb-world [data-place="daily"] .lb-on { top: 54%; left: 46%; font-size: .8em; }',
     '.lb-world [data-place="shelf"] .lb-on { top: 33%; left: 48%; font-size: .7em; }',
     '.lb-world [data-place="event"] .lb-on { top: 76%; font-size: .85em; }',
+    '.lb-world [data-place="breed"] .lb-tag { top: 64%; }', // 培育屋在畫面最下面：名牌放在小屋前面，才不會被切掉
     '.lb-world [data-place="daily"] .daily-dot { top: 18%; right: 8%; }',
     '.lb-world .lb-hero2 { position: absolute; transform: translate(-50%, -100%); pointer-events: none; animation: lbBreath2 3s ease-in-out infinite; filter: drop-shadow(0 6px 4px rgba(61,44,94,.35)); }',
     '@keyframes lbBreath2 { 0%, 100% { transform: translate(-50%, -100%) scale(1); } 50% { transform: translate(-50%, -100%) scale(1.03); } }',
@@ -71,7 +74,7 @@
 
   // ---------- 先把圖下載好 ----------
   let ready = false, failed = false;
-  const need = [BG].concat(IMGS.map(src));
+  const need = [BG].concat(IMGS.map(src), [src('breed')]);
   let left = need.length;
   need.forEach((u) => {
     const im = new Image();
@@ -95,6 +98,7 @@
   ['map', 'cards', 'synth', 'room', 'pack'].forEach((k) => { B[k] = mk(k, k); });
   B.daily = mk('daily', '今日任務'); B.shelf = mk('shelf', '學期書櫃');
   B.event = mk('event', '活動'); B.parent = mk('parent', '家長');
+  B.breed = mk('breed', '培育屋');
   const hero = document.createElement('img');
   hero.className = 'lb-hero2'; hero.alt = '';
   hero.style.left = '50.3%'; hero.style.top = '77%'; hero.style.width = '7%';
@@ -142,6 +146,9 @@
     if (badge) b.appendChild(badge);
   };
 
+  const BREED_LOCK = '打倒第一個 Boss 就能打開';
+  const BREED_LOCK_SIGN = '打倒 Boss 才打開'; // 招牌上的短句：培育屋在畫面最下面，長句會折成三行被切掉；點下去還是跳出完整那句
+  const breedOpen = (c) => !!(c && DK.Room && (DK.Room.fix(c).open || DK.Room.bossesBeaten(c).length > 0));
   const render0 = UI.render.lobby;
   UI.render.lobby = function () {
     const out = render0.apply(this, arguments);
@@ -175,6 +182,9 @@
     B.event.setAttribute('aria-label', evs.length ? `活動，有 ${evs.length} 個` : '活動，現在沒有活動');
     if (!evBox.classList.contains('hidden')) { if (evs.length) fillEv(); else closeEv(); }
     fill(B.parent, 'parent', '家長', '');
+    const bo = breedOpen(DK.Store && DK.Store.child ? DK.Store.child() : null); // 和書房同一個條件：打倒第一個 Boss 才打開
+    fill(B.breed, 'breed', '培育屋', bo ? '' : BREED_LOCK_SIGN);
+    B.breed.classList.toggle('locked', !bo);
     const c = DK.Store && DK.Store.child ? DK.Store.child() : null;
     if (c) hero.src = DK.Art.url(DK.Art.hero(c));
     return out;
@@ -187,6 +197,11 @@
     if (k === 'shelf') { const s = document.getElementById('lobbyShelf'); if (s) s.click(); return; }
     if (k === 'parent') { const p = document.getElementById('lobbyParent'); if (p) p.click(); return; }
     if (k === 'event') { if (DK.Sound) DK.Sound.tap(); openEv(); return; }
+    if (k === 'breed') {
+      if (DK.Sound) DK.Sound.tap();
+      if (!breedOpen(DK.Store && DK.Store.child ? DK.Store.child() : null)) { if (UI.flash) UI.flash(BREED_LOCK); return; }
+      if (DK.BreedUI) DK.BreedUI.open(); return;
+    }
     // 其他五棟：js/lobby.js 對整個大廳的點擊處理會看 data-place，做原本的事
   });
   DK.LobbyArt = { SPOT, ready: () => ready, fit, openEvents: openEv };

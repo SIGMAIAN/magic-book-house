@@ -11,7 +11,7 @@
   const img = (c, k) => DK.Art.url(DK.cardArt(c, k));
 
   // 可以拿來看的卡：已經孵化的卡（傳說卡也列出來，但不能選）
-  const ownedHatched = (c) => Object.keys(DK.CARDS).filter((k) => c.cards[k] && !DK.isEgg(c, k));
+  const ownedHatched = (c) => Object.keys(DK.CARDS).filter((k) => c.cards[k] && !DK.isEgg(c, k) && !(DK.Breed && (DK.Breed.isAway(c, k) || DK.Breed.isBaby(k)))); // 培育屋：在培育屋陪蛋的卡、培育寶寶不列出來
 
   UI.render.synth = () => {
     const c = child();
