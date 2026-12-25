@@ -146,6 +146,8 @@
     if (badge) b.appendChild(badge);
   };
 
+  const BREED_LOCK = '打倒第一個 Boss 就能打開';
+  const breedOpen = (c) => !!(c && DK.Room && (DK.Room.fix(c).open || DK.Room.bossesBeaten(c).length > 0));
   const render0 = UI.render.lobby;
   UI.render.lobby = function () {
     const out = render0.apply(this, arguments);
@@ -179,7 +181,9 @@
     B.event.setAttribute('aria-label', evs.length ? `活動，有 ${evs.length} 個` : '活動，現在沒有活動');
     if (!evBox.classList.contains('hidden')) { if (evs.length) fillEv(); else closeEv(); }
     fill(B.parent, 'parent', '家長', '');
-    fill(B.breed, 'breed', '培育屋', '');
+    const bo = breedOpen(DK.Store && DK.Store.child ? DK.Store.child() : null); // 和書房同一個條件：打倒第一個 Boss 才打開
+    fill(B.breed, 'breed', '培育屋', bo ? '' : BREED_LOCK);
+    B.breed.classList.toggle('locked', !bo);
     const c = DK.Store && DK.Store.child ? DK.Store.child() : null;
     if (c) hero.src = DK.Art.url(DK.Art.hero(c));
     return out;
@@ -192,7 +196,11 @@
     if (k === 'shelf') { const s = document.getElementById('lobbyShelf'); if (s) s.click(); return; }
     if (k === 'parent') { const p = document.getElementById('lobbyParent'); if (p) p.click(); return; }
     if (k === 'event') { if (DK.Sound) DK.Sound.tap(); openEv(); return; }
-    if (k === 'breed') { if (DK.Sound) DK.Sound.tap(); if (DK.BreedUI) DK.BreedUI.open(); return; }
+    if (k === 'breed') {
+      if (DK.Sound) DK.Sound.tap();
+      if (!breedOpen(DK.Store && DK.Store.child ? DK.Store.child() : null)) { if (UI.flash) UI.flash(BREED_LOCK); return; }
+      if (DK.BreedUI) DK.BreedUI.open(); return;
+    }
     // 其他五棟：js/lobby.js 對整個大廳的點擊處理會看 data-place，做原本的事
   });
   DK.LobbyArt = { SPOT, ready: () => ready, fit, openEvents: openEv };

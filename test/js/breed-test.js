@@ -90,6 +90,7 @@
     // 這張卡現在能不能放進培育屋：可以回傳 ''，不行回傳原因
     whyNot(c, k) {
       if (!c.cards[k] || !DK.CARDS[k]) return '還沒有這張卡';
+      if (DK.CARDS[k].breed) return '培育寶寶不能當爸媽'; // 正式版選 4B：寶寶不能當爸媽
       if (DK.isEgg(c, k)) return '還是蛋';
       if (NO_BREED[k]) return '這張卡不能培育';
       if (!famOf(k)) return '這張卡不能培育';
@@ -271,4 +272,37 @@
   };
   const open = () => { const c = child(); if (!c) return; ensure(); state(c); st = { sel: [], result: null }; box.classList.remove('hidden'); render(); };
   DK.BreedUI = { open, close, render, isOpen: () => !!box && !box.classList.contains('hidden') };
+
+  // 測試版才有：給一組可以培育的卡（兩組配對、都到第二型態，任務星補到 3 顆），也算打倒過第一個 Boss（書房也會打開）
+  const GIVE = ['zh_crane', 'macaron', 'honey', 'lf_deer'];
+  const testGive = () => {
+    const c = child(); if (!c) return '';
+    GIVE.forEach((k) => {
+      if (!DK.CARDS[k]) return;
+      const x = c.cards[k];
+      if (!x) c.cards[k] = { level: 3, count: 1, stage: 2, evo: 0 }; // 沒有 egg 欄位＝已經孵化
+      else { delete x.egg; x.stage = Math.max(2, x.stage || 1); x.level = Math.max(3, x.level || 1); }
+    });
+    c.taskStars = Math.max(STARS, c.taskStars || 0);
+    if (DK.Room && !DK.Room.bossesBeaten(c).length) {
+      const m = Object.values(DK.MAPS || {}).find((mm) => mm.stages.some((s) => s.kind === 'boss'));
+      const bs = m && m.stages.find((s) => s.kind === 'boss');
+      if (bs) { const p = c.progress.stages[bs.id] || (c.progress.stages[bs.id] = { stars: 0, clears: 0 }); p.clears = Math.max(1, p.clears || 0); p.stars = Math.max(1, p.stars || 0); }
+      if (DK.Room.refresh) DK.Room.refresh(c);
+    }
+    DK.Store.touch(c); DK.Store.flush();
+    const n = (k) => (DK.CARDS[k] ? DK.cardName(c, k) : k);
+    return `給好了：${n('zh_crane')}＋${n('macaron')}、${n('honey')}＋${n('lf_deer')}都到第二型態，任務星 ${c.taskStars} 顆，培育屋和書房都打開了`;
+  };
+  Breed.testGive = testGive;
+  const giveBtn = () => {
+    if (document.getElementById('breedGive')) return;
+    const st2 = document.createElement('style');
+    st2.textContent = '#breedGive{position:fixed;left:6px;bottom:34px;z-index:9999;font-size:11px;padding:2px 6px;border-radius:10px;border:2px solid #2e7d32;background:#f3fff0;color:#2e7d32;font-weight:700}';
+    document.head.appendChild(st2);
+    const b = document.createElement('button'); b.id = 'breedGive'; b.type = 'button'; b.textContent = '測試：給一組可以培育的卡';
+    b.onclick = () => { const m = testGive(); if (m) flash(m); if (DK.UI.cur && DK.UI.render[DK.UI.cur]) DK.UI.render[DK.UI.cur](); if (DK.BreedUI.isOpen()) render(); };
+    document.body.appendChild(b);
+  };
+  if (document.body) giveBtn(); else document.addEventListener('DOMContentLoaded', giveBtn);
 })(window.DK);
