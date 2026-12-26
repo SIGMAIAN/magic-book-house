@@ -42,6 +42,7 @@
     }
     // 離開前存檔
     document.addEventListener('visibilitychange', () => { if (document.hidden) DK.Store.flush(); });
+    window.addEventListener('pagehide', () => DK.Store.flush()); // mbh-v62：關掉分頁或跳走時也存
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })(window.DK);

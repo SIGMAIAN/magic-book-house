@@ -53,7 +53,7 @@
     if (st.access === 'pending') return '已登入，但這個帳號還沒開通雲端存檔，進度只留到關掉這個分頁。';
     if (st.access === 'pending-offline') return '已登入，但雲端暫時連不上，進度先留在這個分頁。';
     if (st.access === 'ok') return st.cloudBlocked ? '已登入，但雲端進度暫時讀不到，先用這台裝置的進度。' : `已用 ${p.displayName} 的 Google 帳號登入，進度會存到雲端。`;
-    return '不登入也可以直接玩，但進度只留到關掉這個分頁。要存進度，請用 Google 登入（帳號要先經過管理者核准）。';
+    return '不登入也可以直接玩，但進度只留到關掉這個分頁。要存進度，請用 Google 登入（帳號要先經過管理者核准）。登入只會存家長的 Google 名字、Email 和遊戲進度，說明在家長專區。';
   };
   // 帳號還沒核准時的說明和按鈕（開頭畫面和家長專區都用這一塊）
   const accessBoxHtml = () => {
@@ -524,6 +524,12 @@
         <section><h3>帳號與存檔</h3>${cloudHtml}
           <div class="row"><button class="btn small" id="pExport" type="button">複製存檔文字</button><button class="btn small danger" id="pReset" type="button">清除 ${esc(c.name)} 的進度</button><button class="btn small danger" id="pDelete" type="button">刪除這個角色</button></div>
           <textarea id="pExportBox" class="hidden" readonly></textarea>
+          <details class="privacy"><summary>隱私說明</summary>
+            <p class="note">存了什麼：小孩的暱稱、頭像和遊戲進度（過關、卡牌、答對答錯、錯題）。用 Google 登入時，另外記下家長的 Google 名字和 Email，只用來核准帳號。</p>
+            <p class="note">存在哪裡：沒登入時只在這台裝置的瀏覽器裡；登入後存在 Google 的 Firebase 雲端資料庫。</p>
+            <p class="note">誰看得到：遊戲裡只有登入的這個家長帳號能讀寫自己的進度。管理者在後台看得到申請的 Google 名字、Email 和存檔，只用來核准帳號和處理問題，不會給別人。</p>
+            <p class="note">怎麼刪除：用上面的「刪除這個角色」可以刪掉角色和雲端進度；要連帳號申請紀錄一起刪，請告訴管理者。</p>
+          </details>
         </section>
       </div>
       <div class="pcol">

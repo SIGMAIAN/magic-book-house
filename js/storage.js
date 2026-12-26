@@ -8,6 +8,7 @@
 (function (DK) {
   const KEY = 'dessertKingdom.save.v1';
   const SCHEMA = 1;
+  const CLOUD_EVERY = 5 * 60 * 1000; // mbh-v62：平常最多每 5 分鐘存一次雲端
 
   DK.newChild = (name, avatar) => {
     const cards = {};
@@ -127,6 +128,8 @@
   const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
   const FirebaseAdapter = {
     ready: false, user: null, fb: null,
+    // mbh-v62：lastAt = 這次開遊戲最後一次存上雲端的時間；lastActive = 雲端家長資料裡記的 activeChildId（一樣就不再寫家長資料）
+    lastAt: 0, lastActive: undefined,
     configured() { const c = DK.FIREBASE_CONFIG || {}; return !!(c.apiKey && c.projectId && c.appId); },
     async init(onUser) {
       if (!this.configured()) return false;
@@ -147,7 +150,7 @@
       try { await authM.signInWithPopup(auth, provider); }
       catch (e) { if (String(e.code).includes('popup')) await authM.signInWithRedirect(auth, provider); else throw e; }
     },
-    async signOut() { await this.fb.authM.signOut(this.fb.auth); },
+    async signOut() { this.lastAt = 0; this.lastActive = undefined; await this.fb.authM.signOut(this.fb.auth); },
     async load() {
       const { fsM, db } = this.fb, uid = this.user.uid;
       const pRef = fsM.doc(db, 'parents', uid);
@@ -156,16 +159,23 @@
       const data = emptySave();
       data.parent = { uid, displayName: this.user.displayName || '家長', mode: 'cloud' };
       if (pSnap.exists()) data.activeChildId = pSnap.data().activeChildId || null;
+      this.lastActive = pSnap.exists() ? data.activeChildId : undefined;
       kids.forEach((d) => (data.children[d.id] = d.data()));
       return migrate(data);
     },
     async save(data, changedChildIds) {
       const { fsM, db } = this.fb, uid = this.user.uid;
       const batch = fsM.writeBatch(db);
-      batch.set(fsM.doc(db, 'parents', uid), { activeChildId: data.activeChildId || null, updatedAt: DK.now(), schema: SCHEMA }, { merge: true });
+      const active = data.activeChildId || null;
+      // mbh-v62：家長資料只在第一次存、整份存、或換了在玩的小孩時才寫（每寫一份文件都算一次免費額度）
+      const writeParent = !changedChildIds || this.lastActive === undefined || this.lastActive !== active;
+      if (writeParent) batch.set(fsM.doc(db, 'parents', uid), { activeChildId: active, updatedAt: DK.now(), schema: SCHEMA }, { merge: true });
       const ids = (changedChildIds || Object.keys(data.children)).filter((id) => data.children[id]);
       ids.forEach((id) => batch.set(fsM.doc(db, 'parents', uid, 'children', id), clean(data.children[id])));
+      if (!writeParent && !ids.length) return; // 沒有東西要存
       await batch.commit();
+      this.lastAt = DK.now();
+      if (writeParent) this.lastActive = active;
       // 存上雲端成功後，記下這個小孩屬於哪個帳號（之後在雲端刪掉，本機的舊副本就不會再傳回去）
       let marked = false;
       ids.forEach((id) => { const c = data.children[id]; if (c && c.cloudUid !== uid) { c.cloudUid = uid; marked = true; } });
@@ -385,9 +395,15 @@
       await this.flush();
     },
     touch(child) { child.updatedAt = DK.now(); this.dirty.add(child.id); this.saveSoon(); },
+    // mbh-v62：平常（每答一題）只存在這台裝置；雲端在過關、離開或關掉頁面（flush）時存，
+    // 或是有沒存上雲端的進度、離上次存雲端已經超過 5 分鐘時補存一次
     saveSoon() {
       clearTimeout(this.timer);
-      this.timer = setTimeout(() => this.flush(), 600);
+      this.timer = setTimeout(() => {
+        const due = DK.now() - (FirebaseAdapter.lastAt || 0) >= CLOUD_EVERY;
+        const parentChanged = FirebaseAdapter.lastActive !== undefined && FirebaseAdapter.lastActive !== (this.data.activeChildId || null);
+        if (due && (this.dirty.size || parentChanged)) this.flush(); else LocalAdapter.save(this.data);
+      }, 600);
     },
     async flush() {
       LocalAdapter.save(this.data);
