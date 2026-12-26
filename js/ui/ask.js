@@ -5,6 +5,7 @@
 // 英語新增：big:'en' 英文放大、big:'pic' 選項是單字圖（選項的值是單字代號，圖由 DK.EN.pic 畫）；
 //           圖示區有「🔊 再聽一次」(.en-say) 的題目，打開時自動用英文聲音唸一次。
 // DK.Ask.open(q, { title, onDone(correct, ms) })
+// 一年級題目加注音：用 DK.ZY（js/zhuyin.js，讀音表 js/zhuyin-g1-data.js）；二年級以上的題目照舊。
 (function (DK) {
   let el, state = null;
   const build = () => {
@@ -25,6 +26,10 @@
     document.addEventListener('keydown', onKey);
   };
   const close = () => { if (el) el.classList.add('hidden'); state = null; };
+  // 有注音的題目：一般文字用 Z()，題目和解說用 ZQ()（「」裡可能不加）；沒有注音就照舊跳脫
+  const Z = (s) => (state && state.zy ? DK.ZY.html(s) : DK.esc(s));
+  const ZQ = (s) => (state && state.zy ? DK.ZY.htmlQ(s, DK.ZY.ansBare(state.zy, state.q), state.zy.fill) : DK.esc(s));
+  const ZO = (s) => (state && state.zy && !state.zy.optsBare ? DK.ZY.html(s) : DK.esc(s));
 
   const submit = (val) => {
     if (!state || state.answered) return;
@@ -44,8 +49,8 @@
     } else {
       DK.Sound.wrong();
       fb.className = 'ask-feedback bad';
-      const ans = q.big === 'pic' && DK.EN ? DK.EN.picAnswer(q.answer) : `${DK.esc(q.answer)}${q.slot ? DK.esc(q.slot) : ''}${q.unit ? ' ' + DK.esc(q.unit) : ''}`;
-      fb.innerHTML = `<div><b>再想想看</b>　正確答案是 <b class="ans">${ans}</b></div><div class="hint">提示：${DK.esc(q.hint || '')}</div><button class="btn primary" type="button">知道了</button>`;
+      const ans = q.big === 'pic' && DK.EN ? DK.EN.picAnswer(q.answer) : `${ZO(q.answer)}${q.slot ? Z(q.slot) : ''}${q.unit ? ' ' + Z(q.unit) : ''}`;
+      fb.innerHTML = `<div><b>再想想看</b>　正確答案是 <b class="ans">${ans}</b></div><div class="hint">提示：${ZQ(q.hint || '')}</div><button class="btn primary" type="button">知道了</button>`;
       const btn = fb.querySelector('button');
       btn.addEventListener('click', () => { const s = state; close(); s && s.opts.onDone(false, ms); });
       setTimeout(() => btn.focus(), 30);
@@ -54,13 +59,13 @@
   };
 
   const renderNum = (right, q) => {
-    right.innerHTML = `<div class="num-display"><span class="num-val"></span><span class="num-unit">${DK.esc(q.unit || '')}</span></div>
+    right.innerHTML = `<div class="num-display"><span class="num-val"></span><span class="num-unit">${Z(q.unit || '')}</span></div>
       <div class="numpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button type="button" data-k="${n}">${n}</button>`).join('')}<button type="button" data-k="del" class="del">刪除</button><button type="button" data-k="0">0</button><button type="button" data-k="ok" class="ok">確定</button></div>`;
     right.querySelectorAll('.numpad button').forEach((b) => b.addEventListener('click', () => press(b.dataset.k)));
   };
   // 排句子：上面是排好的句子（點一下拿回來），下面是詞語卡
   const renderOrder = (right, q) => {
-    right.innerHTML = `<div class="order-line" aria-live="polite"></div><div class="order-tiles">${q.tiles.map((t, i) => `<button type="button" data-i="${i}"><small>${i + 1}</small>${DK.esc(t)}</button>`).join('')}</div>
+    right.innerHTML = `<div class="order-line" aria-live="polite"></div><div class="order-tiles">${q.tiles.map((t, i) => `<button type="button" data-i="${i}"><small>${i + 1}</small>${Z(t)}</button>`).join('')}</div>
       <div class="row center"><button type="button" class="btn small ghost order-clear">重排</button><button type="button" class="btn small primary order-ok">確定</button></div>`;
     right.querySelectorAll('.order-tiles button').forEach((b) => b.addEventListener('click', () => orderPick(Number(b.dataset.i))));
     right.querySelector('.order-clear').addEventListener('click', () => { if (!state || state.answered) return; state.picked = []; drawOrder(); });
@@ -69,7 +74,7 @@
   };
   const drawOrder = () => {
     const q = state.q, line = el.querySelector('.order-line');
-    line.innerHTML = state.picked.map((i, k) => `<button type="button" data-k="${k}">${DK.esc(q.tiles[i])}</button>`).join('') + (state.picked.length < q.tiles.length ? '<span class="order-gap"></span>' : '') + (q.slot ? `<span class="order-end">${DK.esc(q.slot)}</span>` : '');
+    line.innerHTML = state.picked.map((i, k) => `<button type="button" data-k="${k}">${Z(q.tiles[i])}</button>`).join('') + (state.picked.length < q.tiles.length ? '<span class="order-gap"></span>' : '') + (q.slot ? `<span class="order-end">${Z(q.slot)}</span>` : '');
     line.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { if (!state || state.answered) return; state.picked.splice(Number(b.dataset.k), 1); DK.Sound.tap(); drawOrder(); }));
     el.querySelectorAll('.order-tiles button').forEach((b) => (b.disabled = state.picked.includes(Number(b.dataset.i))));
     el.querySelector('.order-ok').disabled = state.picked.length < q.tiles.length;
@@ -122,7 +127,7 @@
     window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
   };
   const renderChoice = (right, q) => {
-    const label = (o) => (q.big === 'pic' && DK.EN ? DK.EN.pic(o) : DK.esc(o));
+    const label = (o) => (q.big === 'pic' && DK.EN ? DK.EN.pic(o) : ZO(o));
     right.innerHTML = `<div class="choices ${q.options.length > 3 ? 'four' : ''} ${q.big ? 'big-' + q.big : ''}">${q.options.map((o, i) => `<button type="button" data-v="${DK.esc(o)}"><small>${i + 1}</small>${label(o)}</button>`).join('')}</div>`;
     right.querySelectorAll('.choices button').forEach((b) => b.addEventListener('click', () => submit(b.dataset.v)));
   };
@@ -163,15 +168,18 @@
   DK.Ask = {
     open(q, opts) {
       if (!el) build();
-      state = { q, opts, val: '', picked: [], part: null, t0: DK.now(), answered: false };
+      state = { q, opts, val: '', picked: [], part: null, t0: DK.now(), answered: false, zy: DK.ZY ? DK.ZY.rules(q) : null };
+      el.classList.toggle('zy-on', !!state.zy);
       el.querySelector('.ask-title').textContent = opts.title || '回答問題';
       el.querySelector('.ask-tier').textContent = q.isReview ? '錯題複習' : DK.TIER_NAME[q.tier] || '';
       el.querySelector('.ask-tier').className = 'ask-tier t' + (q.isReview ? 'r' : q.tier);
       // 大小於題：「130 □ 91」這段算式單獨放一行、字放大，不會被拆成兩行
       const cmp = /^(.*?：)\s*(\d+\s*□\s*\d+)$/.exec(q.prompt || '');
-      if (cmp) el.querySelector('.ask-prompt').innerHTML = `${DK.esc(cmp[1])}<span class="cmp-expr">${DK.esc(cmp[2])}</span>`;
+      if (cmp) el.querySelector('.ask-prompt').innerHTML = `${ZQ(cmp[1])}<span class="cmp-expr">${DK.esc(cmp[2])}</span>`;
+      else if (state.zy) el.querySelector('.ask-prompt').innerHTML = ZQ(q.prompt);
       else el.querySelector('.ask-prompt').textContent = q.prompt;
       el.querySelector('.ask-visual').innerHTML = q.visual || '';
+      if (state.zy && !state.zy.visualBare) DK.ZY.markEl(el.querySelector('.ask-visual'));
       el.querySelector('.ask-visual').classList.toggle('big-grid', q.topic === 'area'); // 數格子的方格圖放大
       el.querySelector('.ask-visual').classList.toggle('hidden', !q.visual);
       el.querySelector('.ask-feedback').className = 'ask-feedback hidden';
