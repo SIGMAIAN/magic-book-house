@@ -479,7 +479,7 @@ code { background: #fff; padding: 1px 5px; border-radius: 5px; font-size: 13px; 
 .room-btn.locked { opacity: .75; }
 .room-btn { position: relative; }
 .news-dot { position: absolute; top: -8px; right: -8px; font-style: normal; font-size: 11px; background: #ef476f; color: #fff; border: 2px solid var(--choco); border-radius: 999px; padding: 0 5px; line-height: 16px; }
-.room-area { position: relative; width: 960px; height: 482px; overflow: hidden; flex: none;
+.room-area { position: relative; isolation: isolate; /* mbh-v58：書房自己一層，飾品和生物不會蓋住視窗 */ width: 960px; height: 482px; overflow: hidden; flex: none;
   background: linear-gradient(#f3eaff 0, #eadcff 205px, #cdb6f2 205px, #cdb6f2 215px, #f6dfbf 215px, #efcfa4 100%); }
 .room-area:not(.has-bg)::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 205px; pointer-events: none;
   background-image: radial-gradient(circle at 12px 12px, rgba(123, 92, 255, .12) 3px, transparent 4px); background-size: 48px 48px; }
