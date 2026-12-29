@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>魔法書屋搬家了</title>
+<meta http-equiv="refresh" content="6; url=https://magic-book-house.pages.dev/test/">
+<style>
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #e6dcff; color: #3d2a6b; font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; }
+  .box { max-width: 30em; margin: 1.5em; padding: 1.6em 1.8em; background: #fff; border: 4px solid #3d2a6b; border-radius: 22px; text-align: center; line-height: 1.7; }
+  h1 { margin: 0 0 .4em; font-size: 1.7em; }
+  .url { font-weight: bold; word-break: break-all; }
+  a.go { display: inline-block; margin: .8em 0 .4em; padding: .55em 1.6em; background: #7b5cff; color: #fff; border-radius: 999px; text-decoration: none; font-weight: bold; font-size: 1.15em; }
+  .small { font-size: .9em; color: #6a5a8f; }
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>魔法書屋搬家了！</h1>
+  <p>新的網址是<br><span class="url">magic-book-house.pages.dev/test/</span></p>
+  <p>再過幾秒會自動帶你過去。</p>
+  <a class="go" id="go" href="https://magic-book-house.pages.dev/test/">現在就去</a>
+  <p class="small">到了新網址，請用原本的 Google 帳號再登入一次，進度都還在。<br>也可以把新網址加到主畫面，再把舊的圖示刪掉。</p>
+</div>
+<script>
+(function () {
+  var target = 'https://magic-book-house.pages.dev/test/';
+  document.getElementById('go').href = target;
+  // 清掉舊網址存在這台裝置裡的遊戲快取和 service worker（只清魔法書屋自己的）
+  var base = location.origin + '/magic-book-house/';
+  var jobs = [];
+  try {
+    if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+      jobs.push(navigator.serviceWorker.getRegistrations().then(function (regs) {
+        return Promise.all(regs.filter(function (r) { return r.scope.indexOf(base) === 0; }).map(function (r) { return r.unregister(); }));
+      }));
+    }
+    if (window.caches && caches.keys) {
+      jobs.push(caches.keys().then(function (keys) {
+        return Promise.all(keys.filter(function (k) { return k.indexOf('mbh-') === 0; }).map(function (k) { return caches.delete(k); }));
+      }));
+    }
+  } catch (e) {}
+  var done = Promise.all(jobs).catch(function () {});
+  var wait = new Promise(function (ok) { setTimeout(ok, 3000); });
+  Promise.all([done, wait]).then(function () { location.replace(target); });
+})();
+</script>
+</body>
+</html>
